@@ -3137,8 +3137,27 @@ PODS:
     - ReactCommon/turbomodule/bridging
     - ReactCommon/turbomodule/core
     - Yoga
-  - RNPermissions (3.0.0):
+  - RNPermissions (3.10.1):
+    - DoubleConversion
+    - glog
+    - hermes-engine
+    - RCT-Folly (= 2024.11.18.00)
+    - RCTRequired
+    - RCTTypeSafety
     - React-Core
+    - React-debug
+    - React-Fabric
+    - React-featureflags
+    - React-graphics
+    - React-ImageManager
+    - React-NativeModulesApple
+    - React-RCTFabric
+    - React-rendererdebug
+    - React-utils
+    - ReactCodegen
+    - ReactCommon/turbomodule/bridging
+    - ReactCommon/turbomodule/core
+    - Yoga
   - RNScreens (4.9.2):
     - DoubleConversion
     - glog
@@ -3592,12 +3611,12 @@ SPEC CHECKSUMS:
   RNFBStorage: d2e434e473c1b2def4ac00f7cd3a9842e110d0ae
   RNGestureHandler: f7b3a72c099e1e29b5b81688678bc9108d44057c
   RNGoogleSignin: 1a215139c537bb0430abdb9ff9a8e437578e515d
-  RNPermissions: f2ea660d475bf96198ffdd27bb4382c35d152265
+  RNPermissions: e68f15af8a190ae4aac66ac58cfa965b0194c475
   RNScreens: 2e4870e8f9cb4a77e5a51530729f2762868316df
   SocketRocket: d4aabe649be1e368d1318fdf28a022d714d65748
   VisionCamera: f56eaedde0d3fa095143b78374d29e89e71735f9
   Yoga: be02ca501b03c79d7027a6bbbd0a8db985034f11
 
-PODFILE CHECKSUM: 6b2acb09f3e86dab3a2d0eb7d071b74c50847569
+PODFILE CHECKSUM: 62ca5377c24d9336032a58f62cb380af3dd37a6e
 
 COCOAPODS: 1.16.2

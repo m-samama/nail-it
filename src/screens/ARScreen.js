@@ -1,5 +1,5 @@
 import React, {useEffect, useRef} from 'react';
-import {View, StyleSheet} from 'react-native';
+import {View, Text, StyleSheet} from 'react-native';
 import {EngineView, useEngine} from '@babylonjs/react-native';
 import {
   Scene,
@@ -14,13 +14,17 @@ export default function ARScreen() {
   const sceneRef = useRef(null);
 
   useEffect(() => {
-    if (!engine) return;
+    console.log('🔍 Babylon Engine Check:', engine);
 
-    // Create Babylon.js scene
+    if (!engine) {
+      console.error('🚨 Babylon Engine is NOT initialized! Trying again...');
+      return;
+    }
+
+    console.log('✅ Babylon Engine Initialized!');
     const scene = new Scene(engine);
     sceneRef.current = scene;
 
-    // Add a camera
     const camera = new ArcRotateCamera(
       'camera',
       Math.PI / 2,
@@ -31,22 +35,32 @@ export default function ARScreen() {
     );
     camera.attachControl(true);
 
-    // Add lighting
     new HemisphericLight('light', new Vector3(0, 1, 0), scene);
 
-    // Add test object (replace with nails later)
     const sphere = MeshBuilder.CreateSphere('nail', {diameter: 0.05}, scene);
     sphere.position = new Vector3(0, 0, 0);
   }, [engine]);
 
   return (
     <View style={styles.container}>
-      <EngineView style={styles.engineView} cameraBehavior="follow" />
+      {engine ? (
+        <EngineView style={styles.engineView} cameraBehavior="follow" />
+      ) : (
+        <Text style={styles.errorText}>
+          🚨 Error: Babylon.js Engine Not Initialized
+        </Text>
+      )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {flex: 1, backgroundColor: 'black'},
+  container: {
+    flex: 1,
+    backgroundColor: 'black',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
   engineView: {flex: 1},
+  errorText: {color: 'red', fontSize: 18},
 });
