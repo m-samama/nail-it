@@ -1,0 +1,10 @@
+{
+  "react-native": {
+    "android": {
+      "enableDangerousExperimentalLeanBuilds": true
+    },
+    "ios": {
+      "disableRecaptcha": true
+    }
+  }
+}

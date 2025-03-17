@@ -12,24 +12,41 @@ linkage = ENV['USE_FRAMEWORKS']
 if linkage != nil
   Pod::UI.puts "Configuring Pod with #{linkage}ally linked Frameworks".green
   use_frameworks! :linkage => linkage.to_sym
+else
+  use_frameworks! :linkage => :static # ✅ Ensure TurboModules work
 end
 
 target 'nailit' do
   config = use_native_modules!
-
+  use_frameworks! :linkage => :static
+  $RNFirebaseAsStaticFramework = true
   use_react_native!(
     :path => config[:reactNativePath],
     # An absolute path to your application root.
     :app_path => "#{Pod::Config.instance.installation_root}/.."
   )
 
+  # ✅ Firebase Dependencies
+  pod 'Firebase/Core'
+  pod 'Firebase/Auth'
+  pod 'Firebase/Firestore'
+  pod 'Firebase/Storage'
+  pod 'GoogleSignIn'
+
+
+  # ✅ Ensure correct permissions are installed
+  permissions_path = '../node_modules/react-native-permissions/ios'
+  pod 'RNPermissions', :path => '../node_modules/react-native-permissions'
+
+  # ✅ Only include permissions if they exist
+  pod 'Permission-Camera', :path => "#{permissions_path}/Permission-Camera" if File.exist?("#{permissions_path}/Permission-Camera")
+  pod 'Permission-PhotoLibrary', :path => "#{permissions_path}/Permission-PhotoLibrary" if File.exist?("#{permissions_path}/Permission-PhotoLibrary")
+
   post_install do |installer|
-    # https://github.com/facebook/react-native/blob/main/packages/react-native/scripts/react_native_pods.rb#L197-L202
     react_native_post_install(
       installer,
       config[:reactNativePath],
-      :mac_catalyst_enabled => false,
-      # :ccache_enabled => true
+      :mac_catalyst_enabled => false
     )
   end
 end
