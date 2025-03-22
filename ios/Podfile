@@ -18,20 +18,21 @@ end
 
 target 'nailit' do
   config = use_native_modules!
+  use_frameworks! :linkage => :static
   $RNFirebaseAsStaticFramework = true
-
   use_react_native!(
     :path => config[:reactNativePath],
     # An absolute path to your application root.
     :app_path => "#{Pod::Config.instance.installation_root}/.."
   )
 
-  # ✅ Firebase Dependencies
-  pod 'Firebase/Core'
-  pod 'Firebase/Auth'
-  pod 'Firebase/Firestore'
-  pod 'Firebase/Storage'
+# ✅ React Native Firebase pods
+pod 'RNFBApp', :path => '../node_modules/@react-native-firebase/app'
+pod 'RNFBAuth', :path => '../node_modules/@react-native-firebase/auth'
+pod 'RNFBFirestore', :path => '../node_modules/@react-native-firebase/firestore'
+pod 'RNFBStorage', :path => '../node_modules/@react-native-firebase/storage'
   pod 'GoogleSignIn'
+
 
   # ✅ Ensure correct permissions are installed
   permissions_path = '../node_modules/react-native-permissions/ios'
@@ -41,19 +42,11 @@ target 'nailit' do
   pod 'Permission-Camera', :path => "#{permissions_path}/Permission-Camera" if File.exist?("#{permissions_path}/Permission-Camera")
   pod 'Permission-PhotoLibrary', :path => "#{permissions_path}/Permission-PhotoLibrary" if File.exist?("#{permissions_path}/Permission-PhotoLibrary")
 
-  # ✅ Move `post_install` inside the `target` and close it properly
   post_install do |installer|
     react_native_post_install(
       installer,
       config[:reactNativePath],
       :mac_catalyst_enabled => false
     )
-
-    # ✅ Babylon.js manual linking (Fix missing Podspec)
-    installer.pods_project.targets.each do |target|
-      if target.name == 'nailit'
-        target.add_system_frameworks(["BabylonReactNative"], { :path => '../node_modules/@babylonjs/react-native' })
-      end
-    end
   end
-end  # ✅ This `end` properly closes the `target 'nailit'` block
+end

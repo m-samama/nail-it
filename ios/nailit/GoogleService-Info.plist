@@ -6,6 +6,8 @@
 	<string>332780014749-sjheegrd05ovflh0hq5de9t1rkpa4trj.apps.googleusercontent.com</string>
 	<key>REVERSED_CLIENT_ID</key>
 	<string>com.googleusercontent.apps.332780014749-sjheegrd05ovflh0hq5de9t1rkpa4trj</string>
+	<key>ANDROID_CLIENT_ID</key>
+	<string>332780014749-kfekh9mt4h9t44d4bobpnqn6olte175n.apps.googleusercontent.com</string>
 	<key>API_KEY</key>
 	<string>AIzaSyDPUHZH5FQE23g0gyKQrvMLSdXOebnO2x8</string>
 	<key>GCM_SENDER_ID</key>
@@ -30,24 +32,5 @@
 	<true></true>
 	<key>GOOGLE_APP_ID</key>
 	<string>1:332780014749:ios:1727414cd98d7cac9f1874</string>
-	<key>CFBundleURLTypes</key>
-<array>
-    <dict>
-        <key>CFBundleURLSchemes</key>
-        <array>
-            <string>com.googleusercontent.apps.332780014749-sjheegrd05ovflh0hq5de9t1rkpa4trj</string>
-        </array>
-    </dict>
-</array>
-
-<key>LSApplicationQueriesSchemes</key>
-<array>
-    <string>google</string>
-    <string>googlechrome</string>
-    <string>com.google.gpp.app</string>
-    <string>com.google.gpp.apps</string>
-    <string>com.google.chrome.ios</string>
-</array>
-
 </dict>
 </plist>

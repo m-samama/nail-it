@@ -144,6 +144,7 @@ const EditProfileScreen = ({navigation}) => {
               value={name}
               onChangeText={setName}
               placeholder="Enter your name"
+              placeholderTextColor="black"
             />
 
             {/* 🔥 Country Selector (Dropdown) */}
@@ -157,6 +158,7 @@ const EditProfileScreen = ({navigation}) => {
                 setValue={setCountry}
                 setItems={setCountries}
                 placeholder="Select your country"
+                placeholderTextColor="black"
                 style={styles.dropdown}
                 dropDownContainerStyle={styles.dropdownContainer}
                 textStyle={styles.dropdownText}
@@ -173,6 +175,7 @@ const EditProfileScreen = ({navigation}) => {
                 value={bio}
                 onChangeText={handleBioChange}
                 placeholder="Write something about yourself..."
+                placeholderTextColor="black"
                 multiline
               />
               <Text style={styles.charCount}>

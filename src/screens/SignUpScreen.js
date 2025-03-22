@@ -62,6 +62,7 @@ const SignUpScreen = ({navigation}) => {
             <TextInput
               style={[generalStyles.marginStrtSM, generalStyles.textInput]}
               placeholder="Enter your name"
+              placeholderTextColor="black"
               value={name}
               onChangeText={setName}
               returnKeyType="next"
@@ -75,6 +76,7 @@ const SignUpScreen = ({navigation}) => {
               ref={emailInputRef}
               style={generalStyles.textInput}
               placeholder="Enter email address"
+              placeholderTextColor="black"
               value={email}
               onChangeText={setEmail}
               keyboardType="email-address"
@@ -89,6 +91,7 @@ const SignUpScreen = ({navigation}) => {
               ref={passwordInputRef}
               style={generalStyles.textInput}
               placeholder="Enter password"
+              placeholderTextColor="black"
               value={password}
               onChangeText={setPassword}
               secureTextEntry
@@ -105,6 +108,7 @@ const SignUpScreen = ({navigation}) => {
               ref={repeatPasswordInputRef}
               style={generalStyles.textInput}
               placeholder="Enter password again"
+              placeholderTextColor="black"
               value={repeatPassword}
               onChangeText={setRepeatPassword}
               secureTextEntry

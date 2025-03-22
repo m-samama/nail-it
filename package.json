@@ -10,9 +10,6 @@
     "test": "jest"
   },
   "dependencies": {
-    "@babylonjs/core": "^7.53.3",
-    "@babylonjs/loaders": "^7.53.3",
-    "@babylonjs/react-native": "^1.8.6",
     "@mediapipe/drawing_utils": "^0.3.1675466124",
     "@mediapipe/hands": "^0.4.1675469240",
     "@react-native-async-storage/async-storage": "^1.24.0",
@@ -34,10 +31,11 @@
     "react-native-dropdown-picker": "^5.4.6",
     "react-native-fbsdk-next": "^13.4.1",
     "react-native-gesture-handler": "^2.24.0",
+    "react-native-gradle-plugin": "^0.71.19",
     "react-native-image-picker": "^8.2.0",
     "react-native-keyboard-aware-scroll-view": "^0.9.5",
     "react-native-mmkv": "^3.2.0",
-    "react-native-permissions": "^3.0.0",
+    "react-native-permissions": "^3.10.1",
     "react-native-safe-area-context": "^5.3.0",
     "react-native-screens": "^4.9.1",
     "react-native-vision-camera": "^4.6.4",

@@ -2,20 +2,22 @@ import UIKit
 import React
 import React_RCTAppDelegate
 import ReactAppDependencyProvider
-import Firebase  // ✅ Import Firebase
+import FirebaseCore
 
 @main
 class AppDelegate: RCTAppDelegate {
   override func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey : Any]? = nil) -> Bool {
     self.moduleName = "nailit"
     self.dependencyProvider = RCTAppDependencyProvider()
+    self.initialProps = [:]
 
     // ✅ Initialize Firebase
-    FirebaseApp.configure()
-
-    // You can add your custom initial props in the dictionary below.
-    // They will be passed down to the ViewController used by React Native.
-    self.initialProps = [:]
+    if FirebaseApp.app() == nil {
+      FirebaseApp.configure()
+      print("✅ Firebase configured in Swift")
+    } else {
+      print("⚠️ Firebase was already configured")
+    }
 
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }

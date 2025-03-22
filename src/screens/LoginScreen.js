@@ -132,6 +132,7 @@ const LoginScreen = ({navigation}) => {
           <TextInput
             style={generalStyles.textInput}
             placeholder="Enter email address"
+            placeholderTextColor="black"
             value={email}
             onChangeText={setEmail}
             returnKeyType="next"
@@ -146,6 +147,7 @@ const LoginScreen = ({navigation}) => {
           <TextInput
             style={generalStyles.textInput}
             placeholder="Enter password"
+            placeholderTextColor="black"
             value={password}
             onChangeText={setPassword}
             secureTextEntry

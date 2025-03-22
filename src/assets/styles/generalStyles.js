@@ -1,4 +1,4 @@
-import { StyleSheet } from 'react-native';
+import {StyleSheet} from 'react-native';
 
 const generalStyles = StyleSheet.create({
   // Container Styles ----------------------------------------
@@ -91,7 +91,7 @@ const generalStyles = StyleSheet.create({
     width: '30%',
     height: 41,
   },
-  buttonFollow: { backgroundColor: '#000', width: '30%', height: 41 },
+  buttonFollow: {backgroundColor: '#000', width: '30%', height: 41},
 
   // Text Styles ---------------------------------------
   // Inputs
@@ -105,6 +105,7 @@ const generalStyles = StyleSheet.create({
     textAlign: 'start',
     alignSelf: 'center',
     width: '90%',
+    color: 'black',
   },
   inputContainer: {
     flexDirection: 'row',
@@ -124,6 +125,7 @@ const generalStyles = StyleSheet.create({
     flex: 1,
     fontSize: 16,
     color: 'black',
+
     padding: 0,
   },
   // Text
@@ -139,7 +141,7 @@ const generalStyles = StyleSheet.create({
     fontWeight: 300,
     fontSize: 28,
   },
-  titleHeaderSmall: { fontSize: 24 },
+  titleHeaderSmall: {fontSize: 24},
 });
 
 export default generalStyles;

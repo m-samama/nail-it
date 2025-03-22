@@ -15,6 +15,8 @@ import {
   IOS_CLIENT_ID,
 } from '@env';
 
+globalThis.RNFB_SILENCE_MODULAR_DEPRECATION_WARNINGS = true;
+
 const firebaseConfig = {
   apiKey: API_KEY,
   authDomain: AUTH_DOMAIN,

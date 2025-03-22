@@ -24,7 +24,7 @@ import logo from '../assets/icons/logo.png';
 import UploadPreviewScreen from '../screens/UploadPreviewScreen';
 import InstructionsScreen from '../screens/InstructionsScreen';
 import TryItOnScreen from '../screens/TryItOn';
-import ARScreen from '../screens/ARScreen';
+// import ARScreen from '../screens/ARScreen';
 
 const Tab = createBottomTabNavigator();
 const HomeStack = createStackNavigator();
@@ -38,7 +38,7 @@ const HomeStackNavigator = () => (
     <HomeStack.Screen name="UploadPreview" component={UploadPreviewScreen} />
     <HomeStack.Screen name="Instructions" component={InstructionsScreen} />
     <HomeStack.Screen name="TryItOn" component={TryItOnScreen} />
-    <HomeStack.Screen name="ARScreen" component={ARScreen} />
+    {/* <HomeStack.Screen name="ARScreen" component={ARScreen} /> */}
   </HomeStack.Navigator>
 );
 

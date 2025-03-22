@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, {useState} from 'react';
 import {
   View,
   Text,
@@ -12,13 +12,13 @@ import {
   TouchableWithoutFeedback,
   Keyboard,
 } from 'react-native';
-import { sendPasswordResetEmail } from 'firebase/auth';
-import { auth } from '../firebase';
+import {sendPasswordResetEmail} from 'firebase/auth';
+import {auth} from '../firebase';
 import generalStyles from '../assets/styles/generalStyles';
 import AppIcon from '../components/AppIcon';
 import hashIcon from '../assets/icons/hashtag.png';
 import forgotPass from '../assets/images/forgotPass.png';
-const ForgotPasswordScreen = ({ navigation }) => {
+const ForgotPasswordScreen = ({navigation}) => {
   const [email, setEmail] = useState('');
 
   const handlePasswordReset = async () => {
@@ -30,7 +30,7 @@ const ForgotPasswordScreen = ({ navigation }) => {
       await sendPasswordResetEmail(auth, email);
       Alert.alert(
         'Success',
-        'Password reset email sent. Please check your inbox.'
+        'Password reset email sent. Please check your inbox.',
       );
       navigation.navigate('Login');
     } catch (error) {
@@ -42,8 +42,7 @@ const ForgotPasswordScreen = ({ navigation }) => {
     <KeyboardAvoidingView
       style={styles.container}
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      keyboardVerticalOffset={20}
-    >
+      keyboardVerticalOffset={20}>
       <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
         <View style={styles.container}>
           <View style={styles.topContainer}>
@@ -60,7 +59,8 @@ const ForgotPasswordScreen = ({ navigation }) => {
             <View style={generalStyles.inputContainer}>
               <AppIcon iconSource={hashIcon} color={'black'} size={20} />
               <TextInput
-                placeholder="enter email address"
+                placeholder="Enter email address"
+                placeholderTextColor="black"
                 value={email}
                 onChangeText={setEmail}
                 style={generalStyles.textInput}
@@ -73,8 +73,7 @@ const ForgotPasswordScreen = ({ navigation }) => {
                 generalStyles.smallerButton,
                 generalStyles.marginTopSM,
               ]}
-              onPress={handlePasswordReset}
-            >
+              onPress={handlePasswordReset}>
               <Text style={generalStyles.buttonText}>Send Code</Text>
             </TouchableOpacity>
           </View>
