@@ -185,6 +185,7 @@ const UserDetailsScreen = ({route, navigation}) => {
           containerStyle={[styles.dropdownWrapper, {zIndex: 999}]}
           closeOnBackPressed={true}
           closeOnBlur={true}
+          dropDownDirection="BOTTOM"
         />
         <TouchableOpacity
           style={[

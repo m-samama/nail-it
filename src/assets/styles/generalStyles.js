@@ -66,7 +66,7 @@ const generalStyles = StyleSheet.create({
     backgroundColor: '#fff',
   },
   buttonBlack: {
-    backgroundColor: '#000',
+    backgroundColor: '#616681',
     height: 48,
     width: '90%',
   },
@@ -91,7 +91,7 @@ const generalStyles = StyleSheet.create({
     width: '30%',
     height: 41,
   },
-  buttonFollow: {backgroundColor: '#000', width: '30%', height: 41},
+  buttonFollow: {backgroundColor: '#616681', width: '30%', height: 41},
 
   // Text Styles ---------------------------------------
   // Inputs
@@ -142,6 +142,11 @@ const generalStyles = StyleSheet.create({
     fontSize: 28,
   },
   titleHeaderSmall: {fontSize: 24},
+  instructions: {
+    fontSize: 26,
+    fontWeight: 300,
+    textAlign: 'center',
+  },
 });
 
 export default generalStyles;

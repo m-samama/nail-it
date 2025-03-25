@@ -11,6 +11,7 @@ import UserProvider, {UserContext} from './src/context/UserContext';
 import UserDetailsScreen from './src/screens/userDetailsScreen';
 import EditProfileScreen from './src/screens/EditProfileScreen';
 import {checkUserAuth} from './src/utils/auth';
+import {GoogleSignin} from '@react-native-google-signin/google-signin';
 
 const Stack = createNativeStackNavigator();
 

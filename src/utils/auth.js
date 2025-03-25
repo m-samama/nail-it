@@ -22,19 +22,22 @@ export const checkUserAuth = (setUser, setIsLoading) => {
 
 export const loginWithGoogle = async setUser => {
   try {
-    await GoogleSignin.hasPlayServices({showPlayServicesUpdateDialog: true});
+    await GoogleSignin.hasPlayServices();
 
     const signInResult = await GoogleSignin.signIn();
-    let idToken = signInResult.idToken || signInResult.data?.idToken;
+    console.log('SignIn result:', JSON.stringify(signInResult, null, 2));
+
+    const idToken = signInResult.idToken || signInResult?.data?.idToken;
 
     if (!idToken) {
-      throw new Error('No ID token found');
+      throw new Error('Google Sign-in returned no ID token');
     }
 
     const googleCredential = auth.GoogleAuthProvider.credential(idToken);
     const signInResponse = await auth().signInWithCredential(googleCredential);
+    console.log(signInResponse);
     const {user} = signInResponse;
-    console.log('Google Sign-in Successful:', user);
+    console.log('✅ Google Sign-in Successful:', user);
 
     let userDoc = await getUserDocument(user.uid);
 
@@ -51,11 +54,12 @@ export const loginWithGoogle = async setUser => {
     }
 
     setUser({...user, ...userDoc});
-
-    console.log('User authenticated & data stored successfully!');
+    console.log('✅ User authenticated & data stored successfully!');
     return user;
   } catch (error) {
-    console.error('Google Sign-in Error:', error);
-    throw error;
+    console.error('❌ Google Sign-in Error:', JSON.stringify(error, null, 2));
+    throw new Error(
+      error?.message || 'Google Sign-in failed. Please try again.',
+    );
   }
 };

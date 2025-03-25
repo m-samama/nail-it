@@ -51,7 +51,7 @@ const InstructionsScreen = ({navigation}) => {
         />
       </View>
       <View style={[styles.bottomContainer, generalStyles.marginTopLG]}>
-        <Text style={[generalStyles.title, generalStyles.marginBtmMD]}>
+        <Text style={[generalStyles.instructions, generalStyles.marginBtmMD]}>
           {steps[currentStep].title}
         </Text>
         <TouchableOpacity
@@ -73,6 +73,7 @@ const InstructionsScreen = ({navigation}) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    marginTop: 32,
   },
   topContainer: {
     flex: 0.5,

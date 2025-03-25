@@ -7,20 +7,12 @@
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:332780014749:android:8189c88922d436549f1874",
+        "mobilesdk_app_id": "1:332780014749:android:97fddc020d73a97a9f1874",
         "android_client_info": {
           "package_name": "com.nailit"
         }
       },
       "oauth_client": [
-        {
-          "client_id": "332780014749-kfekh9mt4h9t44d4bobpnqn6olte175n.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.nailit",
-            "certificate_hash": "ca5a2849cff6feae3c47048b9eac66251a373cff"
-          }
-        },
         {
           "client_id": "332780014749-fd35l1f2uqa11tu8fk1hjgv61ua5h9dd.apps.googleusercontent.com",
           "client_type": 3

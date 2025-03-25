@@ -1,4 +1,3 @@
-# Resolve react_native_pods.rb with node to allow for hoisting
 require Pod::Executable.execute_command('node', ['-p',
   'require.resolve(
     "react-native/scripts/react_native_pods.rb",
@@ -10,37 +9,28 @@ prepare_react_native_project!
 
 linkage = ENV['USE_FRAMEWORKS']
 if linkage != nil
-  Pod::UI.puts "Configuring Pod with #{linkage}ally linked Frameworks".green
   use_frameworks! :linkage => linkage.to_sym
 else
-  use_frameworks! :linkage => :static # ✅ Ensure TurboModules work
+  use_frameworks! :linkage => :static
 end
 
 target 'nailit' do
   config = use_native_modules!
-  use_frameworks! :linkage => :static
   $RNFirebaseAsStaticFramework = true
+
   use_react_native!(
     :path => config[:reactNativePath],
-    # An absolute path to your application root.
     :app_path => "#{Pod::Config.instance.installation_root}/.."
   )
+  pod 'VisionCamera', :path => '../node_modules/react-native-vision-camera'
 
-# ✅ React Native Firebase pods
-pod 'RNFBApp', :path => '../node_modules/@react-native-firebase/app'
-pod 'RNFBAuth', :path => '../node_modules/@react-native-firebase/auth'
-pod 'RNFBFirestore', :path => '../node_modules/@react-native-firebase/firestore'
-pod 'RNFBStorage', :path => '../node_modules/@react-native-firebase/storage'
+
+  # ✅ Firebase
+  pod 'RNFBApp', :path => '../node_modules/@react-native-firebase/app'
+  pod 'RNFBAuth', :path => '../node_modules/@react-native-firebase/auth'
+  pod 'RNFBFirestore', :path => '../node_modules/@react-native-firebase/firestore'
+  pod 'RNFBStorage', :path => '../node_modules/@react-native-firebase/storage'
   pod 'GoogleSignIn'
-
-
-  # ✅ Ensure correct permissions are installed
-  permissions_path = '../node_modules/react-native-permissions/ios'
-  pod 'RNPermissions', :path => '../node_modules/react-native-permissions'
-
-  # ✅ Only include permissions if they exist
-  pod 'Permission-Camera', :path => "#{permissions_path}/Permission-Camera" if File.exist?("#{permissions_path}/Permission-Camera")
-  pod 'Permission-PhotoLibrary', :path => "#{permissions_path}/Permission-PhotoLibrary" if File.exist?("#{permissions_path}/Permission-PhotoLibrary")
 
   post_install do |installer|
     react_native_post_install(

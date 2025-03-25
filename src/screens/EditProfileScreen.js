@@ -11,14 +11,14 @@ import {
 } from 'react-native';
 import {UserContext} from '../context/UserContext';
 import {updateUserProfile} from '../utils/firestore';
-import {getStorage, ref, uploadBytes, getDownloadURL} from 'firebase/storage';
-// import * as ImagePicker from 'expo-image-picker';
+import {launchImageLibrary} from 'react-native-image-picker';
 import AppIcon from '../components/AppIcon';
 import cameraIcon from '../assets/icons/camera.png';
 import generalStyles from '../assets/styles/generalStyles';
 import Header from '../components/Header';
 import DropDownPicker from 'react-native-dropdown-picker';
 import {COUNTRIES} from '../utils/constants';
+import {uploadProfileImage} from '../utils/storage';
 
 const MAX_BIO_LENGTH = 50;
 
@@ -32,86 +32,70 @@ const EditProfileScreen = ({navigation}) => {
   const [countryOpen, setCountryOpen] = useState(false);
 
   const [countries, setCountries] = useState(
-    COUNTRIES.map(country => ({
-      label: country,
-      value: country,
+    COUNTRIES.map(c => ({
+      label: c,
+      value: c,
     })),
   );
 
-  // 🔥 Handle Profile Image Update
-  // const handleImagePick = async () => {
-  //   const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
-  //   if (status !== 'granted') {
-  //     Alert.alert('Permission Required', 'Allow access to media library');
-  //     return;
-  //   }
+  const handleImagePick = async () => {
+    const result = await launchImageLibrary({
+      mediaType: 'photo',
+      quality: 1,
+      selectionLimit: 1,
+    });
 
-  //   const result = await ImagePicker.launchImageLibraryAsync({
-  //     mediaTypes: 'images',
-  //     allowsEditing: true,
-  //     aspect: [1, 1],
-  //     quality: 1,
-  //   });
+    if (result.didCancel) return;
 
-  //   if (!result.canceled && result.assets.length > 0) {
-  //     setProfileImage(result.assets[0].uri);
-  //   }
-  // };
+    if (result.assets && result.assets.length > 0) {
+      setProfileImage(result.assets[0].uri);
+    } else {
+      Alert.alert('Error', 'Image selection failed');
+    }
+  };
 
-  // // 🔥 Upload Image to Firebase Storage
-  // const uploadImage = async (uri) => {
-  //   try {
-  //     setUploading(true);
-  //     const storage = getStorage();
-  //     const response = await fetch(uri);
-  //     const blob = await response.blob();
-  //     const storageRef = ref(storage, `profileImages/${user.uid}.jpg`);
-  //     await uploadBytes(storageRef, blob);
-  //     const downloadUrl = await getDownloadURL(storageRef);
-  //     return downloadUrl;
-  //   } catch (error) {
-  //     console.error('Error uploading image:', error);
-  //     return null;
-  //   } finally {
-  //     setUploading(false);
-  //   }
-  // };
+  const handleBioChange = text => {
+    if (text.length <= MAX_BIO_LENGTH) {
+      setBio(text);
+    }
+  };
 
-  // // 🔥 Handle Bio Character Limit
-  // const handleBioChange = (text) => {
-  //   if (text.length <= MAX_BIO_LENGTH) {
-  //     setBio(text);
-  //   }
-  // };
+  const handleSave = async () => {
+    let updatedProfileImage = profileImage;
 
-  // // 🔥 Handle Save Profile Changes
-  // const handleSave = async () => {
-  //   let updatedProfileImage = profileImage;
+    if (profileImage !== user.profileImage) {
+      try {
+        setUploading(true);
+        updatedProfileImage = await uploadProfileImage(user.uid, profileImage);
+        if (!updatedProfileImage) {
+          Alert.alert('Upload Failed', 'Profile image update failed');
+          return;
+        }
+      } catch (error) {
+        console.error('Image upload error:', error);
+        Alert.alert('Upload Failed', 'Something went wrong uploading image');
+        return;
+      } finally {
+        setUploading(false);
+      }
+    }
 
-  //   if (profileImage !== user.profileImage) {
-  //     updatedProfileImage = await uploadImage(profileImage);
-  //     if (!updatedProfileImage) {
-  //       Alert.alert('Upload Failed', 'Profile image update failed');
-  //       return;
-  //     }
-  //   }
+    const updates = {
+      name,
+      country,
+      bio,
+      profileImage: updatedProfileImage,
+    };
 
-  //   const updates = {
-  //     name,
-  //     country,
-  //     bio,
-  //     profileImage: updatedProfileImage,
-  //   };
-
-  //   const success = await updateUserProfile(user.uid, updates);
-  //   if (success) {
-  //     setUser((prevUser) => ({ ...prevUser, ...updates }));
-  //     Alert.alert('Profile Updated', 'Your changes have been saved.');
-  //     navigation.goBack();
-  //   } else {
-  //     Alert.alert('Error', 'Failed to update profile.');
-  //   }
-  // };
+    const result = await updateUserProfile(user.uid, updates);
+    if (result.success) {
+      setUser(prevUser => ({...prevUser, ...updates}));
+      Alert.alert('Profile Updated', 'Your changes have been saved.');
+      navigation.goBack();
+    } else {
+      Alert.alert('Error', result.message || 'Failed to update profile.');
+    }
+  };
 
   return (
     <View style={styles.container}>
@@ -225,6 +209,12 @@ const styles = StyleSheet.create({
     height: 120,
     borderRadius: 60,
     backgroundColor: '#ddd',
+  },
+  placeholderAvatar: {
+    width: 120,
+    height: 120,
+    borderRadius: 60,
+    backgroundColor: '#ccc',
   },
   cameraIcon: {
     position: 'absolute',

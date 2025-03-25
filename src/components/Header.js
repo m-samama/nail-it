@@ -1,4 +1,4 @@
-import { useContext, useEffect, useState } from 'react';
+import {useContext, useEffect, useState} from 'react';
 import {
   StyleSheet,
   Text,
@@ -6,21 +6,21 @@ import {
   TouchableOpacity,
   SafeAreaView,
 } from 'react-native';
-import { UserContext } from '../context/UserContext';
+import {UserContext} from '../context/UserContext';
 import generalStyles from '../assets/styles/generalStyles';
-import { useNavigationState, useNavigation } from '@react-navigation/native';
+import {useNavigationState, useNavigation} from '@react-navigation/native';
 import AppIcon from './AppIcon';
 import backIcon from '../assets/icons/goBackIcon.png';
 import editIcon from '../assets/icons/editIcon.png';
 
-const Header = ({ isFollowing, onFollowToggle }) => {
-  const { user } = useContext(UserContext);
+const Header = ({isFollowing, onFollowToggle}) => {
+  const {user} = useContext(UserContext);
   const nav = useNavigation();
   const [headerText, setHeaderText] = useState('');
   const [headerStyle, setHeaderStyle] = useState([]); // ✅ Keeping headerStyle as state
   const [headerIcon, setHeaderIcon] = useState(null);
 
-  const currentScreen = useNavigationState((state) => {
+  const currentScreen = useNavigationState(state => {
     return state?.routes[state?.index]?.name || 'Home';
   });
 
@@ -85,8 +85,7 @@ const Header = ({ isFollowing, onFollowToggle }) => {
           {headerIcon && (
             <TouchableOpacity
               style={styles.iconContainer}
-              onPress={() => nav.goBack()}
-            >
+              onPress={() => nav.goBack()}>
               <AppIcon iconSource={headerIcon} color={'black'} size={28} />
             </TouchableOpacity>
           )}
@@ -94,8 +93,7 @@ const Header = ({ isFollowing, onFollowToggle }) => {
           {currentScreen === 'MyProfile' && (
             <TouchableOpacity
               style={styles.editIconContainer}
-              onPress={() => nav.navigate('EditProfile')}
-            >
+              onPress={() => nav.navigate('EditProfile')}>
               <AppIcon iconSource={editIcon} color={'#040404'} size={24} />
             </TouchableOpacity>
           )}
@@ -108,8 +106,7 @@ const Header = ({ isFollowing, onFollowToggle }) => {
                   ? [generalStyles.buttonFollowing]
                   : [generalStyles.buttonFollow],
               ]}
-              onPress={onFollowToggle}
-            >
+              onPress={onFollowToggle}>
               <Text style={generalStyles.buttonTextSM}>
                 {isFollowing ? 'Following' : 'Follow'}
               </Text>

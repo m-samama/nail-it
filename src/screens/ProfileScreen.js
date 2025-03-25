@@ -22,7 +22,12 @@ import {
   getSavedDesigns,
   getUserById,
 } from '../utils/firestore';
-import Header from '../components/Header';
+import AppIcon from '../components/AppIcon';
+
+// Icons
+import schedularIcon from '../assets/icons/schedular.png';
+import editIcon from '../assets/icons/editIcon.png';
+import paletteIcon from '../assets/icons/palette.png';
 
 const screenWidth = Dimensions.get('window').width;
 const padding = 20;
@@ -36,7 +41,6 @@ const ProfileScreen = ({navigation}) => {
   const underlinePosition = useRef(new Animated.Value(15)).current;
   const [followersData, setFollowersData] = useState([]);
 
-  // 🔄 Move underline when switching tabs
   useEffect(() => {
     Animated.timing(underlinePosition, {
       toValue: activeTab === 'Gallery' ? 15 : tabWidth - 85,
@@ -45,7 +49,6 @@ const ProfileScreen = ({navigation}) => {
     }).start();
   }, [activeTab]);
 
-  // 🔄 Fetch designs whenever screen comes into focus
   useFocusEffect(
     useCallback(() => {
       const fetchData = async () => {
@@ -74,7 +77,6 @@ const ProfileScreen = ({navigation}) => {
         }
       };
 
-      // 🔄 Run both tasks concurrently for efficiency
       fetchData();
       fetchFollowers();
     }, [user]),
@@ -82,12 +84,30 @@ const ProfileScreen = ({navigation}) => {
 
   return (
     <View style={styles.container}>
-      <Header previousScreen="Profile" />
       <FlatList
         ListHeaderComponent={
           <View>
             {/* 🔥 Profile Info */}
             <View style={styles.profileHeader}>
+              {/* Icons on the left */}
+              <View style={styles.iconColumn}>
+                <TouchableOpacity
+                  onPress={() => navigation.navigate('EditProfile')}>
+                  <AppIcon iconSource={editIcon} color={'black'} size={20} />
+                </TouchableOpacity>
+                <TouchableOpacity onPress={() => {}}>
+                  <AppIcon iconSource={paletteIcon} color={'black'} size={20} />
+                </TouchableOpacity>
+                <TouchableOpacity onPress={() => {}}>
+                  <AppIcon
+                    iconSource={schedularIcon}
+                    color={'black'}
+                    size={20}
+                  />
+                </TouchableOpacity>
+              </View>
+
+              {/* Avatar in center */}
               {user.profileImage ? (
                 <Image
                   source={{uri: user.profileImage}}
@@ -96,21 +116,25 @@ const ProfileScreen = ({navigation}) => {
               ) : (
                 <View style={styles.placeholderAvatar} />
               )}
-              <Text style={styles.name}>{user.name}</Text>
-              <Text style={styles.bio}>{user.bio || 'No bio yet'}</Text>
 
-              {/* 🔥 Followers & Following */}
-              <View style={styles.followContainer}>
-                <Text style={styles.followText}>
-                  {(user?.nailCrewFollowers ?? []).length} Followers
-                </Text>
-                <Text style={styles.followText}>
-                  {(user?.nailCrewFollowing ?? []).length} Following
-                </Text>
+              {/* Name + Bio on right */}
+              <View style={styles.nameBioContainer}>
+                <Text style={styles.name}>{user.name}</Text>
+                <Text style={styles.bio}>{user.bio || 'No bio yet'}</Text>
               </View>
             </View>
 
-            {/* 🔥 My Nail Art Crew (Followers List) */}
+            {/* Followers */}
+            <View style={styles.followContainer}>
+              <Text style={styles.followText}>
+                {(user?.nailCrewFollowers ?? []).length} Followers
+              </Text>
+              <Text style={styles.followText}>
+                {(user?.nailCrewFollowing ?? []).length} Following
+              </Text>
+            </View>
+
+            {/* Followers list */}
             <View style={styles.sectionContainer}>
               <View style={styles.sectionHeader}>
                 <Text style={styles.sectionTitle}>My Nail Art Crew</Text>
@@ -137,9 +161,7 @@ const ProfileScreen = ({navigation}) => {
                     onPress={() =>
                       navigation.navigate('Home', {
                         screen: 'UserProfile',
-                        params: {
-                          userId: item.id,
-                        },
+                        params: {userId: item.id},
                       })
                     }>
                     {item.profileImage ? (
@@ -155,7 +177,7 @@ const ProfileScreen = ({navigation}) => {
               />
             </View>
 
-            {/* 🔥 Tabs for Gallery & My Designs */}
+            {/* Tabs */}
             <View style={styles.navContainer}>
               <TouchableOpacity
                 style={[
@@ -165,7 +187,6 @@ const ProfileScreen = ({navigation}) => {
                 onPress={() => setActiveTab('Gallery')}>
                 <Text style={styles.navText}>Gallery</Text>
               </TouchableOpacity>
-
               <TouchableOpacity
                 style={[
                   styles.navButton,
@@ -174,7 +195,6 @@ const ProfileScreen = ({navigation}) => {
                 onPress={() => setActiveTab('My Designs')}>
                 <Text style={styles.navText}>My Designs</Text>
               </TouchableOpacity>
-
               <Animated.View
                 style={[
                   styles.underline,
@@ -230,8 +250,16 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
   },
   profileHeader: {
+    flexDirection: 'row',
     alignItems: 'center',
     marginVertical: 20,
+    paddingHorizontal: 15,
+  },
+  iconColumn: {
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    height: 100,
+    marginRight: 10,
   },
   avatar: {
     width: 100,
@@ -245,22 +273,23 @@ const styles = StyleSheet.create({
     borderRadius: 50,
     backgroundColor: '#ccc',
   },
+  nameBioContainer: {
+    flex: 1,
+    marginLeft: 15,
+  },
   name: {
     fontSize: 22,
     fontWeight: 'bold',
-    marginTop: 10,
   },
   bio: {
     fontSize: 14,
     color: 'gray',
-    textAlign: 'center',
-    marginHorizontal: 20,
     marginTop: 5,
   },
   followContainer: {
     flexDirection: 'row',
     justifyContent: 'center',
-    marginVertical: 10,
+    marginBottom: 10,
   },
   followText: {
     marginHorizontal: 15,
@@ -297,10 +326,6 @@ const styles = StyleSheet.create({
     height: 50,
     borderRadius: 25,
     backgroundColor: '#ddd',
-  },
-  followerName: {
-    fontSize: 12,
-    marginTop: 5,
   },
   navContainer: {
     flexDirection: 'row',

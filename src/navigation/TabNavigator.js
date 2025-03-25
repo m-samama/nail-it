@@ -1,7 +1,17 @@
-import React, {useContext, useEffect, useState} from 'react';
+import React, {useContext, useState} from 'react';
 import {createBottomTabNavigator} from '@react-navigation/bottom-tabs';
 import {createStackNavigator} from '@react-navigation/stack';
-import {View, TouchableOpacity, Image, StyleSheet} from 'react-native';
+import {
+  View,
+  TouchableOpacity,
+  Image,
+  StyleSheet,
+  Platform,
+  Dimensions,
+  StatusBar,
+} from 'react-native';
+
+// Screens
 import HomeScreen from '../screens/HomeScreen';
 import SingleDesignScreen from '../screens/SingleDesignScreen';
 import ProfileScreen from '../screens/ProfileScreen';
@@ -9,6 +19,11 @@ import SavedScreen from '../screens/SavedScreen';
 import NotificationScreen from '../screens/NotificationScreen';
 import UserProfileScreen from '../screens/UserProfileScreen';
 import FollowersListScreen from '../screens/FollowerListScreen';
+import UploadPreviewScreen from '../screens/UploadPreviewScreen';
+import InstructionsScreen from '../screens/InstructionsScreen';
+import CameraScreen from '../screens/CameraScreen';
+
+// Components
 import UploadModal from '../components/UploadModal';
 import AppIcon from '../components/AppIcon';
 import {UserContext} from '../context/UserContext';
@@ -19,15 +34,18 @@ import profileIcon from '../assets/icons/profile.png';
 import savedIcon from '../assets/icons/heart.png';
 import plusIcon from '../assets/icons/plusIcon.png';
 import notificationIcon from '../assets/icons/notification.png';
-import messageIcon from '../assets/icons/message.png';
+
 import logo from '../assets/icons/logo.png';
-import UploadPreviewScreen from '../screens/UploadPreviewScreen';
-import InstructionsScreen from '../screens/InstructionsScreen';
-import TryItOnScreen from '../screens/TryItOn';
-// import ARScreen from '../screens/ARScreen';
+import logoTxt from '../assets/icons/logoTxt.png';
+import {useSafeAreaInsets} from 'react-native-safe-area-context';
 
 const Tab = createBottomTabNavigator();
 const HomeStack = createStackNavigator();
+const {height: screenHeight} = Dimensions.get('window');
+const ANDROID_HEADER_HEIGHT = Math.min(
+  70, // max
+  Math.max(40, Math.round(screenHeight * 0.07)), // roughly 6% of screen height
+);
 
 const HomeStackNavigator = () => (
   <HomeStack.Navigator screenOptions={{headerShown: false}}>
@@ -37,95 +55,90 @@ const HomeStackNavigator = () => (
     <HomeStack.Screen name="FollowersList" component={FollowersListScreen} />
     <HomeStack.Screen name="UploadPreview" component={UploadPreviewScreen} />
     <HomeStack.Screen name="Instructions" component={InstructionsScreen} />
-    <HomeStack.Screen name="TryItOn" component={TryItOnScreen} />
-    {/* <HomeStack.Screen name="ARScreen" component={ARScreen} /> */}
+    <HomeStack.Screen name="ARScreen" component={CameraScreen} />
   </HomeStack.Navigator>
 );
 
 const TabNavigator = () => {
   const {user} = useContext(UserContext);
-  const [modalVisible, setModalVisible] = useState(false); // ✅ Control modal visibility
+  const [modalVisible, setModalVisible] = useState(false);
+  const insets = useSafeAreaInsets();
 
   return (
     <>
-      <Tab.Navigator
-        screenOptions={({route}) => ({
-          animation: 'fade',
-          tabBarIcon: ({focused}) => {
-            let iconSource;
-            let size = null;
+      <View style={{flex: 1, backgroundColor: 'transparent'}}>
+        <Tab.Navigator
+          screenOptions={({route}) => ({
+            animation: 'fade',
+            tabBarIcon: ({focused}) => {
+              let iconSource;
 
-            if (route.name === 'Home') {
-              iconSource = homeIcon;
-            } else if (route.name === 'MyProfile') {
-              iconSource = profileIcon;
-            } else if (route.name === 'Saved') {
-              iconSource = savedIcon;
-            } else if (route.name === 'Notifications') {
-              iconSource = notificationIcon;
-            }
+              if (route.name === 'Home') {
+                iconSource = homeIcon;
+              } else if (route.name === 'MyProfile') {
+                iconSource = profileIcon;
+              } else if (route.name === 'Saved') {
+                iconSource = savedIcon;
+              } else if (route.name === 'Notifications') {
+                iconSource = notificationIcon;
+              }
 
-            const activeColor = focused ? 'white' : 'black';
-            return (
-              <AppIcon
-                iconSource={iconSource}
-                color={activeColor}
-                size={size}
-              />
-            );
-          },
-          tabBarStyle: {
-            backgroundColor: '#C85D7C',
-            paddingBottom: 5,
-          },
-          tabBarShowLabel: false,
-          headerStyle: {
-            backgroundColor: '#C85D7C',
-            borderBottomLeftRadius: 20,
-            borderBottomRightRadius: 20,
-            height: 116,
-            shadowColor: '#C85D7C',
-            shadowOffset: {width: 0, height: 2},
-            shadowOpacity: 0.5,
-            shadowRadius: 3,
-          },
-          headerTitle: '',
-          headerLeft: () => <Image source={logo} style={styles.logo} />,
-          headerRight: () => (
-            <View style={styles.headerIcons}>
-              <TouchableOpacity>
-                <AppIcon iconSource={messageIcon} color={'black'} />
-              </TouchableOpacity>
-            </View>
-          ),
-        })}>
-        <Tab.Screen name="Home" component={HomeStackNavigator} />
-        <Tab.Screen name="Notifications" component={NotificationScreen} />
+              const activeColor = focused ? 'black' : '#C85D7C';
+              return <AppIcon iconSource={iconSource} color={activeColor} />;
+            },
 
-        {/* ✅ Upload Button replaces the CameraScreen */}
-        <Tab.Screen
-          name="Upload"
-          component={View}
-          options={{
-            headerTransparent: true,
-            tabBarButton: () => (
-              <TouchableOpacity
-                style={styles.uploadButton}
-                onPress={() => setModalVisible(true)}
-                activeOpacity={1}>
-                <View style={styles.iconWrapper}>
-                  <AppIcon iconSource={plusIcon} size={42} color={'#C85D7C'} />
-                </View>
-              </TouchableOpacity>
+            tabBarStyle: {
+              backgroundColor: 'transparent',
+              paddingBottom: Platform.OS === 'ios' ? insets.bottom + 8 : 2, // ✅ Extra padding only on iOS
+              height: Platform.OS === 'ios' ? 40 + insets.bottom : 54, // ✅ Adjust height accordingly
+              position: 'absolute', // ✅ Required to float on top of content
+              borderTopWidth: 0, // ✅ Remove default border
+              elevation: 0, // ✅ Remove Android shadow
+              shadowOpacity: 0,
+            },
+            tabBarBackground: () => <View style={styles.tabBarBackground} />,
+            tabBarShowLabel: false,
+            headerStyle: {
+              backgroundColor: '#FAD7D5',
+              borderBottomLeftRadius: 20,
+              borderBottomRightRadius: 20,
+              shadowColor: '#FAD7D5',
+              shadowOffset: {width: 0, height: 2},
+              shadowOpacity: 0.5,
+              shadowRadius: 3,
+              height:
+                Platform.OS === 'android' ? ANDROID_HEADER_HEIGHT : undefined,
+            },
+            headerTitle: '',
+            headerLeft: () => (
+              <View style={styles.headerLeftLogoSet}>
+                <Image source={logo} style={styles.logo} />
+                <Image source={logoTxt} style={styles.logoText} />
+              </View>
             ),
-          }}
-        />
+          })}>
+          <Tab.Screen name="Home" component={HomeStackNavigator} />
+          <Tab.Screen name="Notifications" component={NotificationScreen} />
+          <Tab.Screen
+            name="Upload"
+            component={View}
+            options={{
+              headerTransparent: true,
+              tabBarButton: () => (
+                <TouchableOpacity
+                  style={styles.uploadButton}
+                  onPress={() => setModalVisible(true)}
+                  activeOpacity={1}>
+                  <AppIcon iconSource={plusIcon} size={42} color={'white'} />
+                </TouchableOpacity>
+              ),
+            }}
+          />
+          <Tab.Screen name="Saved" component={SavedScreen} />
+          <Tab.Screen name="MyProfile" component={ProfileScreen} />
+        </Tab.Navigator>
+      </View>
 
-        <Tab.Screen name="Saved" component={SavedScreen} />
-        <Tab.Screen name="MyProfile" component={ProfileScreen} />
-      </Tab.Navigator>
-
-      {/* ✅ Upload Modal */}
       <UploadModal
         visible={modalVisible}
         onClose={() => setModalVisible(false)}
@@ -137,34 +150,46 @@ const TabNavigator = () => {
 export default TabNavigator;
 
 const styles = StyleSheet.create({
-  logo: {
-    width: 67,
-    height: 33,
-    resizeMode: 'contain',
-    marginStart: 12,
-  },
-  headerIcons: {
+  headerLeftLogoSet: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginEnd: 12,
-    gap: 10,
+    paddingLeft: 8, // ✅ Minimal safe left padding
+    marginLeft: 0, // ✅ Remove any built-in margins
+    // paddingTop: 6, // ✅ Top breathing room
+    // paddingBottom: 6,
+  },
+  logo: {
+    width: 32,
+    height: 26,
+    resizeMode: 'contain',
+    marginRight: 6,
+  },
+  logoText: {
+    width: 70,
+    height: 20,
+    resizeMode: 'contain',
   },
   uploadButton: {
     position: 'absolute',
-    top: -30, // ✅ Moves button slightly above tab bar
-    borderWidth: 2,
-    width: 72, // ✅ Adjust size to fit the icon circle properly
-    height: 72,
-    borderRadius: 35, // ✅ Ensures it remains a perfect circle
-    borderColor: '#C85D7C',
-    backgroundColor: 'white',
+    top: -40,
+    left: '50%',
+    transform: [{translateX: -35}],
+    width: 70,
+    height: 70,
+    borderRadius: 35,
+    backgroundColor: '#C85D7C',
     justifyContent: 'center',
     alignItems: 'center',
-    padding: 10, // ✅ Adds internal spacing
-    elevation: 5,
-    shadowColor: '#000',
-    shadowOffset: {width: 0, height: 2},
-    shadowOpacity: 0.2,
-    shadowRadius: 3,
+    elevation: 0,
+  },
+  tabBarBackground: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    backgroundColor: 'rgba(255,255,255,0.9)', // ✅ soft white glow
+    height: Platform.OS === 'ios' ? 80 : 60,
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
   },
 });

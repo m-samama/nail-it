@@ -109,9 +109,12 @@ const UserProfileScreen = ({route, navigation}) => {
 
       {/* 🔥 Bio Section */}
       <View style={styles.bioContainer}>
-        <Text style={styles.bioText}>
-          {profileUser.bio ? profileUser.bio : 'No bio yet'}
-        </Text>
+        <Text style={styles.sectionTitle}>Bio</Text>
+        <View style={styles.bioBox}>
+          <Text style={styles.bioText}>
+            {profileUser.bio ? profileUser.bio : 'No bio yet'}
+          </Text>
+        </View>
       </View>
 
       {/* 🔥 Designs Section */}
@@ -202,7 +205,7 @@ const styles = StyleSheet.create({
   },
   bioText: {
     fontSize: 14,
-    color: 'gray',
+    color: '#111',
     textAlign: 'center',
   },
   designsContainer: {
@@ -231,5 +234,11 @@ const styles = StyleSheet.create({
   emptyText: {
     fontSize: 16,
     color: 'gray',
+  },
+  bioBox: {
+    padding: 12,
+    borderWidth: 0.8,
+    borderColor: '#111',
+    marginTop: 6,
   },
 });

@@ -5,94 +5,54 @@ import {
   Modal,
   TouchableOpacity,
   StyleSheet,
-  PermissionsAndroid,
-  Platform,
   Alert,
 } from 'react-native';
 import {launchCamera, launchImageLibrary} from 'react-native-image-picker';
 import {useNavigation} from '@react-navigation/native';
 import generalStyles from '../assets/styles/generalStyles';
-import {check, request, PERMISSIONS, RESULTS} from 'react-native-permissions';
+import {PermissionsAndroid, Platform} from 'react-native';
 
+const requestAndroidCameraPermission = async () => {
+  if (Platform.OS === 'android') {
+    try {
+      const granted = await PermissionsAndroid.request(
+        PermissionsAndroid.PERMISSIONS.CAMERA,
+        {
+          title: 'Camera Permission',
+          message: 'We need access to your camera to take photos.',
+          buttonNeutral: 'Ask Me Later',
+          buttonNegative: 'Cancel',
+          buttonPositive: 'OK',
+        },
+      );
+      return granted === PermissionsAndroid.RESULTS.GRANTED;
+    } catch (err) {
+      console.warn('Permission error:', err);
+      return false;
+    }
+  }
+  return true;
+};
 const UploadModal = ({visible, onClose}) => {
   const navigation = useNavigation();
 
-  // ✅ Request Camera Permissions for Android
-  const requestCameraPermission = async () => {
-    if (Platform.OS === 'android') {
-      try {
-        const granted = await PermissionsAndroid.request(
-          PermissionsAndroid.PERMISSIONS.CAMERA,
-          {
-            title: 'Camera Permission',
-            message: 'Nail It needs access to your camera to take photos.',
-            buttonNeutral: 'Ask Me Later',
-            buttonNegative: 'Cancel',
-            buttonPositive: 'OK',
-          },
-        );
-        return granted === PermissionsAndroid.RESULTS.GRANTED;
-      } catch (err) {
-        console.warn(err);
-        return false;
-      }
-    }
-    return true;
-  };
-
   // ✅ Handle Image Selection
-  const checkPhotoLibraryPermission = async () => {
-    if (Platform.OS === 'ios') {
-      const result = await check(PERMISSIONS.IOS.PHOTO_LIBRARY);
-      console.log('Photo Library Permission:', result); // ✅ Debug log
-
-      if (result === RESULTS.GRANTED) return true;
-      if (result === RESULTS.DENIED) {
-        const requestResult = await request(PERMISSIONS.IOS.PHOTO_LIBRARY);
-        return requestResult === RESULTS.GRANTED;
-      }
-      return false;
-    }
-    return true;
-  };
-
-  const checkCameraPermission = async () => {
-    if (Platform.OS === 'ios') {
-      const result = await check(PERMISSIONS.IOS.CAMERA);
-      console.log('Camera Permission:', result); // ✅ Debug log
-
-      if (result === RESULTS.GRANTED) return true;
-      if (result === RESULTS.DENIED) {
-        const requestResult = await request(PERMISSIONS.IOS.CAMERA);
-        return requestResult === RESULTS.GRANTED;
-      }
-      return false;
-    }
-    return true;
-  };
 
   const handleImagePick = async fromCamera => {
-    console.log('Opening Image Picker...'); // ✅ Debug log
+    console.log('Opening Image Picker...');
 
-    let hasPermission;
-    if (fromCamera) {
-      hasPermission = await checkCameraPermission();
-    } else {
-      hasPermission = await checkPhotoLibraryPermission();
-    }
-
-    if (!hasPermission) {
-      Alert.alert(
-        'Permission Denied',
-        'Please enable camera and photo permissions in Settings.',
-      );
-      return;
+    if (fromCamera && Platform.OS === 'android') {
+      const hasPermission = await requestAndroidCameraPermission();
+      if (!hasPermission) {
+        Alert.alert('Permission Denied', 'Camera access is required.');
+        return;
+      }
     }
 
     const options = {
       mediaType: 'photo',
       quality: 1,
-      saveToPhotos: false, // ❌ Avoid iOS storage issue
+      saveToPhotos: false,
     };
 
     let result;
@@ -115,6 +75,16 @@ const UploadModal = ({visible, onClose}) => {
       if (result.assets && result.assets.length > 0 && result.assets[0].uri) {
         const imageUri = result.assets[0].uri;
         console.log('Image selected:', imageUri);
+
+        onClose(); // ✅ Close the modal before navigation
+
+        navigation.navigate('Main', {
+          screen: 'Home',
+          params: {
+            screen: 'UploadPreview',
+            params: {imageUri},
+          },
+        });
       }
     } catch (error) {
       console.error('Image pick error:', error);

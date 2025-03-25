@@ -82,6 +82,8 @@ const SingleDesignScreen = ({route, navigation}) => {
   };
 
   const handleDownload = () => {
+    console.log(design.imageUrl);
+    console.log(design);
     downloadImage(design.imageUrl, setDownloading);
   };
 

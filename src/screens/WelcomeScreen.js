@@ -8,7 +8,7 @@ import {
 } from 'react-native';
 import welcome from '../assets/images/welcome.png';
 import generalStyles from '../assets/styles/generalStyles';
-const WelcomeScreen = ({ navigation }) => {
+const WelcomeScreen = ({navigation}) => {
   return (
     <View style={styles.container}>
       <ImageBackground source={welcome} style={styles.image}>
@@ -19,14 +19,16 @@ const WelcomeScreen = ({ navigation }) => {
               generalStyles.buttonMain,
               generalStyles.marginBtmSM,
             ]}
-            onPress={() => navigation.navigate('Login')}
-          >
+            onPress={() => navigation.navigate('Login')}>
             <Text style={[styles.buttonText, styles.textLogin]}>Log in</Text>
           </TouchableOpacity>
           <TouchableOpacity
-            style={[generalStyles.button, generalStyles.buttonWhite]}
-            onPress={() => navigation.navigate('SignUp')}
-          >
+            style={[
+              generalStyles.button,
+              generalStyles.buttonWhite,
+              styles.signUp,
+            ]}
+            onPress={() => navigation.navigate('SignUp')}>
             <Text style={[styles.buttonText, styles.textSignup]}>Sign up</Text>
           </TouchableOpacity>
         </View>
@@ -59,6 +61,10 @@ const styles = StyleSheet.create({
   },
   textSignup: {
     color: '#C85D7C',
+  },
+  signUp: {
+    borderWidth: 0.2,
+    borderColor: '#C85D7C',
   },
 });
 

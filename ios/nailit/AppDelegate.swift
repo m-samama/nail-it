@@ -3,6 +3,7 @@ import React
 import React_RCTAppDelegate
 import ReactAppDependencyProvider
 import FirebaseCore
+import VisionCamera
 
 @main
 class AppDelegate: RCTAppDelegate {
@@ -10,6 +11,9 @@ class AppDelegate: RCTAppDelegate {
     self.moduleName = "nailit"
     self.dependencyProvider = RCTAppDependencyProvider()
     self.initialProps = [:]
+//    registerPlugins()
+
+
 
     // ✅ Initialize Firebase
     if FirebaseApp.app() == nil {

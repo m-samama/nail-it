@@ -5,7 +5,6 @@ import {
   StyleSheet,
   TextInput,
   TouchableOpacity,
-  Keyboard,
   Platform,
   Alert,
 } from 'react-native';
@@ -20,7 +19,7 @@ import {UserContext} from '../context/UserContext';
 import generalStyles from '../assets/styles/generalStyles';
 import {getUserDocument} from '../utils/firestore';
 import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
-import {loginWithGoogle, loginWithEmail} from '../utils/auth'; // ✅ Import Google login function
+import {loginWithGoogle} from '../utils/auth'; // ✅ Import Google login function
 
 const LoginScreen = ({navigation}) => {
   const [email, setEmail] = useState('');
@@ -127,7 +126,7 @@ const LoginScreen = ({navigation}) => {
             </View>
           </TouchableOpacity>
         )}
-        <View style={generalStyles.inputContainer}>
+        <View style={[generalStyles.inputContainer, generalStyles.marginTopMD]}>
           <AppIcon iconSource={hashIcon} color={'black'} size={20} />
           <TextInput
             style={generalStyles.textInput}

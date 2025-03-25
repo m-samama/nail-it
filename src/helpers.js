@@ -1,4 +1,8 @@
 import {Timestamp} from '@react-native-firebase/firestore';
+import RNFS from 'react-native-fs';
+import {PermissionsAndroid, Platform, Alert} from 'react-native';
+import Share from 'react-native-share';
+import CameraRoll from '@react-native-camera-roll/camera-roll';
 /**
  * Capitalize the first letter of a string.
  */
@@ -44,115 +48,66 @@ export const downloadImage = async (imageUri, setDownloading) => {
   try {
     setDownloading(true);
 
-    const {status} = await MediaLibrary.requestPermissionsAsync();
-    if (status !== 'granted') {
-      Alert.alert('Permission required to save images.');
-      setDownloading(false);
-      return;
+    // ✅ Ask for permissions
+    if (Platform.OS === 'android') {
+      const granted =
+        Platform.Version >= 33
+          ? await PermissionsAndroid.request(
+              PermissionsAndroid.PERMISSIONS.READ_MEDIA_IMAGES,
+            )
+          : await PermissionsAndroid.request(
+              PermissionsAndroid.PERMISSIONS.WRITE_EXTERNAL_STORAGE,
+            );
+
+      if (granted !== PermissionsAndroid.RESULTS.GRANTED) {
+        Alert.alert('Permission Denied', 'Media access is required.');
+        setDownloading(false);
+        return;
+      }
     }
 
-    const isLocalFile = imageUri.startsWith('file://');
-    let fileUri = imageUri;
+    // ✅ Prepare filename and destination
+    const cleanUrl = imageUri.split('?')[0];
+    let rawName = decodeURIComponent(cleanUrl.split('/').pop());
 
-    if (!isLocalFile) {
-      const fileName = imageUri.split('/').pop();
-      fileUri = `${FileSystem.documentDirectory}${fileName}`;
-      const downloadedFile = await FileSystem.downloadAsync(imageUri, fileUri);
-      fileUri = downloadedFile.uri;
+    // If Firebase URL includes %2F, get last segment only
+    const fileName = rawName.includes('%2F')
+      ? rawName.split('%2F').pop()
+      : rawName;
+
+    // 📍 Use consistent filename path
+    const destinationPath = `${RNFS.TemporaryDirectoryPath}/${fileName}`;
+    let sourcePath = imageUri;
+
+    // ✅ Save local file
+    if (imageUri.startsWith('file://')) {
+      sourcePath = imageUri.replace('file://', '');
+      await RNFS.copyFile(sourcePath, destinationPath);
     }
 
-    const asset = await MediaLibrary.createAssetAsync(fileUri);
-    await MediaLibrary.createAlbumAsync('Nail It Designs', asset, false);
-    Alert.alert('✅ Download Successful!', 'Image saved to your gallery.');
+    // ✅ Download remote file
+    else if (imageUri.startsWith('http')) {
+      const result = await RNFS.downloadFile({
+        fromUrl: imageUri,
+        toFile: destinationPath,
+      }).promise;
+
+      if (result.statusCode !== 200) {
+        throw new Error('Download failed.');
+      }
+    } else {
+      throw new Error('Unsupported image URI.');
+    }
+
+    // ✅ Save to gallery (cross-platform)
+    await CameraRoll.save(destinationPath, {type: 'photo'});
+
+    Alert.alert('✅ Saved!', 'Image is now in your gallery.');
   } catch (error) {
-    console.log('❌ Error downloading image:', error);
-    Alert.alert('Error', 'Failed to download image.');
+    console.error('❌ Error saving image:', error);
+    Alert.alert('Error', error.message || 'Failed to save image.');
   } finally {
     setDownloading(false);
-  }
-};
-
-export const shareToInstagram = async imageUri => {
-  try {
-    // ✅ Ensure permissions
-    const permission = await MediaLibrary.requestPermissionsAsync();
-    if (!permission || permission.status !== 'granted') {
-      Alert.alert('Permission Denied', 'Please enable media permissions.');
-      return;
-    }
-
-    // 🖼️ Prepare the image
-    const fileName = imageUri.split('/').pop();
-    const fileUri = `${FileSystem.documentDirectory}${fileName}`;
-    const fileInfo = await FileSystem.getInfoAsync(fileUri);
-
-    // 🔄 Download the file if needed
-    if (!fileInfo.exists) {
-      const download = await FileSystem.downloadAsync(imageUri, fileUri);
-      if (download.status !== 200) {
-        throw new Error('Failed to download image.');
-      }
-    }
-
-    // 🚀 Open Instagram directly
-    const instagramURL = `instagram-stories://share?source=${fileUri}`;
-    const canOpen = await Linking.canOpenURL(instagramURL);
-
-    if (canOpen) {
-      await Linking.openURL(instagramURL);
-      console.log('✅ Shared directly to Instagram!');
-    } else {
-      Alert.alert(
-        'Instagram Not Installed',
-        'Please install Instagram to share directly.',
-      );
-    }
-  } catch (error) {
-    console.error('❌ Failed to share directly to Instagram:', error);
-    Alert.alert('Error', 'Unable to share directly. Please try again.');
-  }
-};
-
-export const shareToFacebook = async imageUri => {
-  try {
-    // ✅ Step 1: Ensure media permissions
-    const permission = await MediaLibrary.requestPermissionsAsync();
-    if (!permission || permission.status !== 'granted') {
-      Alert.alert('Permission Denied', 'Please enable media permissions.');
-      return;
-    }
-
-    // 🖼️ Step 2: Prepare the image file
-    const fileName = imageUri.split('/').pop();
-    const fileUri = `${FileSystem.documentDirectory}${fileName}`;
-    const fileInfo = await FileSystem.getInfoAsync(fileUri);
-
-    // 🔄 Step 3: Download image if it doesn't exist locally
-    if (!fileInfo.exists) {
-      const download = await FileSystem.downloadAsync(imageUri, fileUri);
-      if (download.status !== 200) {
-        throw new Error('Failed to download image.');
-      }
-    }
-
-    // 🚀 Step 4: Open Facebook with the shared image
-    const facebookURL = `fb://facewebmodal/f?href=${encodeURIComponent(
-      fileUri,
-    )}`;
-    const canOpen = await Linking.canOpenURL(facebookURL);
-
-    if (canOpen) {
-      await Linking.openURL(facebookURL);
-      console.log('✅ Shared directly to Facebook!');
-    } else {
-      Alert.alert(
-        'Facebook Not Installed',
-        'Please install Facebook to share directly.',
-      );
-    }
-  } catch (error) {
-    console.error('❌ Failed to share directly to Facebook:', error);
-    Alert.alert('Error', 'Unable to share directly. Please try again.');
   }
 };
 
@@ -161,38 +116,14 @@ export const shareToWhatsApp = async (
   message = 'Check out this nail design!',
 ) => {
   try {
-    // ✅ Step 1: Ensure permission
-    const {granted} = await MediaLibrary.requestPermissionsAsync();
-    if (!granted) {
-      Alert.alert('Permission Denied', 'Please enable media permissions.');
-      return;
-    }
-
-    // 🖼️ Step 2: Prepare file
-    const fileName = imageUri.split('/').pop();
-    const fileUri = `${FileSystem.documentDirectory}${fileName}`;
-    const fileInfo = await FileSystem.getInfoAsync(fileUri);
-
-    // 🔄 Step 3: Download if missing
-    if (!fileInfo.exists) {
-      const download = await FileSystem.downloadAsync(imageUri, fileUri);
-      if (download.status !== 200) {
-        throw new Error('Failed to download image.');
-      }
-    }
-
-    // 🚀 Step 4: Attempt to open WhatsApp
-    const whatsappURL = `whatsapp://send?text=${encodeURIComponent(message)}`;
-    const canOpen = await Linking.canOpenURL(whatsappURL);
-
-    if (canOpen) {
-      await Linking.openURL(whatsappURL);
-      console.log('✅ Shared to WhatsApp!');
-    } else {
-      Alert.alert('WhatsApp Not Installed', 'Please install WhatsApp.');
-    }
+    const shareOptions = {
+      url: imageUri,
+      social: Share.Social.WHATSAPP,
+      message,
+    };
+    await Share.shareSingle(shareOptions);
   } catch (error) {
-    console.error('❌ WhatsApp Sharing Failed:', error);
+    console.log('❌ WhatsApp share error:', error);
     Alert.alert('Error', 'Unable to share to WhatsApp.');
   }
 };
