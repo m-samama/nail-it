@@ -19,7 +19,7 @@ import Header from '../components/Header';
 import DropDownPicker from 'react-native-dropdown-picker';
 import {COUNTRIES} from '../utils/constants';
 import {uploadProfileImage} from '../utils/storage';
-
+import auth from '@react-native-firebase/auth';
 const MAX_BIO_LENGTH = 50;
 
 const EditProfileScreen = ({navigation}) => {
@@ -86,7 +86,7 @@ const EditProfileScreen = ({navigation}) => {
       bio,
       profileImage: updatedProfileImage,
     };
-
+    console.log('Auth UID:', auth().currentUser?.uid);
     const result = await updateUserProfile(user.uid, updates);
     if (result.success) {
       setUser(prevUser => ({...prevUser, ...updates}));

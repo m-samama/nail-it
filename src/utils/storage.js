@@ -18,7 +18,9 @@ export const uploadFile = async (path, uri) => {
 };
 
 export const uploadProfileImage = async (userId, uri) => {
-  return await uploadFile(`profileImages/${userId}.jpg`, uri);
+  const filename = uri.split('/').pop();
+  const path = `profileImages/${userId}/${filename}`;
+  return await uploadFile(path, uri);
 };
 
 export const uploadNailDesign = async (designId, uri) => {

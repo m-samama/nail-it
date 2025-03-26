@@ -3,6 +3,7 @@ import RNFS from 'react-native-fs';
 import {PermissionsAndroid, Platform, Alert} from 'react-native';
 import Share from 'react-native-share';
 import CameraRoll from '@react-native-camera-roll/camera-roll';
+import {check, request, PERMISSIONS, RESULTS} from 'react-native-permissions';
 /**
  * Capitalize the first letter of a string.
  */
@@ -44,11 +45,27 @@ export const timeAgo = timestamp => {
   return `${diffDays} day${diffDays !== 1 ? 's' : ''} ago`;
 };
 
+const isLocalFile = uri => uri.startsWith('file://');
+
+// ✅ Helper: extract safe filename
+const extractFileName = uri => {
+  const cleanUrl = uri.split('?')[0];
+  const lastSegment = decodeURIComponent(cleanUrl.split('/').pop());
+  return lastSegment.includes('%2F')
+    ? lastSegment.replace(/%2F/g, '_')
+    : lastSegment;
+};
+
+// ✅ Final function
 export const downloadImage = async (imageUri, setDownloading) => {
   try {
     setDownloading(true);
 
-    // ✅ Ask for permissions
+    const fileName = extractFileName(imageUri);
+    const isLocal = isLocalFile(imageUri);
+    const destPath = `${RNFS.CachesDirectoryPath}/${fileName}`;
+
+    // ✅ Permissions
     if (Platform.OS === 'android') {
       const granted =
         Platform.Version >= 33
@@ -58,54 +75,40 @@ export const downloadImage = async (imageUri, setDownloading) => {
           : await PermissionsAndroid.request(
               PermissionsAndroid.PERMISSIONS.WRITE_EXTERNAL_STORAGE,
             );
-
       if (granted !== PermissionsAndroid.RESULTS.GRANTED) {
-        Alert.alert('Permission Denied', 'Media access is required.');
-        setDownloading(false);
+        Alert.alert('Permission Required', 'Please allow storage permission.');
         return;
       }
     }
 
-    // ✅ Prepare filename and destination
-    const cleanUrl = imageUri.split('?')[0];
-    let rawName = decodeURIComponent(cleanUrl.split('/').pop());
-
-    // If Firebase URL includes %2F, get last segment only
-    const fileName = rawName.includes('%2F')
-      ? rawName.split('%2F').pop()
-      : rawName;
-
-    // 📍 Use consistent filename path
-    const destinationPath = `${RNFS.TemporaryDirectoryPath}/${fileName}`;
-    let sourcePath = imageUri;
-
-    // ✅ Save local file
-    if (imageUri.startsWith('file://')) {
-      sourcePath = imageUri.replace('file://', '');
-      await RNFS.copyFile(sourcePath, destinationPath);
+    if (Platform.OS === 'ios') {
+      const status = await request(PERMISSIONS.IOS.PHOTO_LIBRARY_ADD_ONLY);
+      if (status !== RESULTS.GRANTED) {
+        Alert.alert('Permission Required', 'Please allow photo access.');
+        return;
+      }
     }
 
-    // ✅ Download remote file
-    else if (imageUri.startsWith('http')) {
+    // ✅ Copy or download
+    if (isLocal) {
+      const src = imageUri.replace('file://', '');
+      await RNFS.copyFile(src, destPath);
+    } else {
       const result = await RNFS.downloadFile({
         fromUrl: imageUri,
-        toFile: destinationPath,
+        toFile: destPath,
       }).promise;
-
       if (result.statusCode !== 200) {
-        throw new Error('Download failed.');
+        throw new Error('Failed to download image.');
       }
-    } else {
-      throw new Error('Unsupported image URI.');
     }
 
-    // ✅ Save to gallery (cross-platform)
-    await CameraRoll.save(destinationPath, {type: 'photo'});
-
-    Alert.alert('✅ Saved!', 'Image is now in your gallery.');
-  } catch (error) {
-    console.error('❌ Error saving image:', error);
-    Alert.alert('Error', error.message || 'Failed to save image.');
+    // ✅ Save to Gallery
+    await CameraRoll.save(destPath, {type: 'photo'});
+    Alert.alert('✅ Saved!', 'Image has been added to your gallery.');
+  } catch (err) {
+    console.error('❌ Download Error:', err);
+    Alert.alert('Error', err.message || 'Failed to save image.');
   } finally {
     setDownloading(false);
   }
