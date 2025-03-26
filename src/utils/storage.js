@@ -1,5 +1,7 @@
 import storage from '@react-native-firebase/storage';
-
+import {launchImageLibrary} from 'react-native-image-picker';
+import uuid from 'react-native-uuid'; // For unique filename
+import {Platform} from 'react-native';
 /**
  * Upload a file to Firebase Storage.
  * @param {string} path - The path in Firebase Storage.
@@ -43,4 +45,17 @@ export const fetchNailDesigns = async () => {
   } catch (error) {
     throw new Error('Error fetching nail designs: ' + error.message);
   }
+};
+
+export const uploadImageToStorage = async (uri, userId) => {
+  const filename = `${Date.now()}.jpg`; // or use uuid if preferred
+  const path = `nailDesigns/${userId}/${filename}`;
+
+  const reference = storage().ref(path);
+  const pathToFile = Platform.OS === 'ios' ? uri.replace('file://', '') : uri;
+
+  console.log('🚀 Upload path:', path);
+  await reference.putFile(pathToFile);
+
+  return await reference.getDownloadURL();
 };

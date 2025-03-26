@@ -32,14 +32,15 @@ const SingleDesignScreen = ({route, navigation}) => {
   const [downloading, setDownloading] = useState(false);
   const [isLiked, setIsLiked] = useState(false);
   const [likesCount, setLikesCount] = useState(design.likes);
-
+  const [currentDesign, setCurrentDesign] = useState({});
   // ✅ Handle Android Back Button
   useEffect(() => {
     const fetchUpdatedDesign = async () => {
       try {
         const updatedDesign = await getDesignById(design.id); // ✅ Fetch from Firestore
         if (updatedDesign) {
-          setIsLiked(updatedDesign.likedBy?.includes(user.uid)); // ✅ Update like state
+          setCurrentDesign(updatedDesign);
+          setIsLiked(updatedDesign.likedBy?.includes(user._user.uid)); // ✅ Update like state
           setLikesCount(updatedDesign.likes); // ✅ Update like count
         }
       } catch (error) {
@@ -57,7 +58,7 @@ const SingleDesignScreen = ({route, navigation}) => {
 
     fetchUpdatedDesign(); // ✅ Fetch latest likes state
     fetchRelatedDesigns();
-  }, [design.id]);
+  });
 
   const shareDesign = async design => {
     try {
@@ -143,7 +144,7 @@ const SingleDesignScreen = ({route, navigation}) => {
                       <Text style={styles.secondaryText}>
                         {likesCount} likes
                       </Text>
-                      <Text style={styles.title}>{design.title}</Text>
+                      <Text style={styles.title}>{currentDesign.title}</Text>
                       <TouchableOpacity
                         onPress={() => {
                           if (design.creatorId !== user.uid) {
@@ -155,11 +156,12 @@ const SingleDesignScreen = ({route, navigation}) => {
                           }
                         }}>
                         <Text style={styles.creatorText}>
-                          {design.creatorName}, {design.creatorCountry}
+                          {currentDesign.creatorName},{' '}
+                          {currentDesign.creatorCountry}
                         </Text>
                       </TouchableOpacity>
                       <Text style={styles.secondaryText}>
-                        {timeAgo(design.createdAt)}
+                        {timeAgo(currentDesign.createdAt)}
                       </Text>
                     </View>
                     <View style={styles.iconContainer}>
@@ -172,7 +174,7 @@ const SingleDesignScreen = ({route, navigation}) => {
                       </TouchableOpacity>
                       <TouchableOpacity
                         onPress={() =>
-                          handleDownload(design.imageUrl, setDownloading)
+                          handleDownload(currentDesign.imageUrl, setDownloading)
                         }>
                         <AppIcon
                           iconSource={downloadIcon}
@@ -200,7 +202,9 @@ const SingleDesignScreen = ({route, navigation}) => {
                   generalStyles.smallerButton,
                 ]}
                 onPress={() =>
-                  navigation.navigate('TryItOn', {designImage: design.imageUrl})
+                  navigation.navigate('TryItOn', {
+                    designImage: currentDesign.imageUrl,
+                  })
                 }>
                 <Text style={[generalStyles.buttonText]}>Try It On</Text>
               </TouchableOpacity>

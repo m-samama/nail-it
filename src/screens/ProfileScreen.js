@@ -34,7 +34,7 @@ const padding = 20;
 const tabWidth = (screenWidth - padding) / 2;
 
 const ProfileScreen = ({navigation}) => {
-  const {user} = useContext(UserContext);
+  const {user, setUser} = useContext(UserContext);
   const [activeTab, setActiveTab] = useState('Gallery');
   const [galleryDesigns, setGalleryDesigns] = useState([]);
   const [savedDesigns, setSavedDesigns] = useState([]);
@@ -47,7 +47,7 @@ const ProfileScreen = ({navigation}) => {
       duration: 300,
       useNativeDriver: false,
     }).start();
-  }, [activeTab]);
+  });
 
   useFocusEffect(
     useCallback(() => {
@@ -58,6 +58,16 @@ const ProfileScreen = ({navigation}) => {
         const savedDesignsData = await getSavedDesigns(userId);
         setGalleryDesigns(uploadedDesigns);
         setSavedDesigns(savedDesignsData);
+      };
+      const refreshLoggedInUser = async () => {
+        try {
+          const updated = await getUserById(user._user.uid);
+          if (updated) {
+            setUser(prev => ({...prev, ...updated}));
+          }
+        } catch (err) {
+          console.error('Failed to refresh user:', err);
+        }
       };
 
       const fetchFollowers = async () => {
@@ -78,6 +88,7 @@ const ProfileScreen = ({navigation}) => {
       };
 
       fetchData();
+      refreshLoggedInUser();
       fetchFollowers();
     }, [user]),
   );

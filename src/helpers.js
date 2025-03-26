@@ -4,6 +4,7 @@ import {PermissionsAndroid, Platform, Alert} from 'react-native';
 import Share from 'react-native-share';
 import CameraRoll from '@react-native-camera-roll/camera-roll';
 import {check, request, PERMISSIONS, RESULTS} from 'react-native-permissions';
+
 /**
  * Capitalize the first letter of a string.
  */

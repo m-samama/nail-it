@@ -1,5 +1,4 @@
-import {firestore} from '../firebase';
-
+import firestore from '@react-native-firebase/firestore';
 /**
  * Create a new user document in Firestore.
  * @param {string} userId - The Firebase Auth user ID.
@@ -230,8 +229,6 @@ export const toggleLikeDesign = async (designId, userId) => {
       likes: alreadyLiked ? designData.likes - 1 : designData.likes + 1,
       likedBy: updatedLikedBy, // ✅ Sending a raw array instead of arrayUnion
     };
-
-    console.log('🔍 Firestore Update Data:', JSON.stringify(updateData));
 
     await designRef.update(updateData);
     return !alreadyLiked;

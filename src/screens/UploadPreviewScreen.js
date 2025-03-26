@@ -1,4 +1,5 @@
 import React, {useState, useContext} from 'react';
+import firestore from '@react-native-firebase/firestore';
 import {
   View,
   Text,
@@ -22,7 +23,8 @@ import {
   shareToInstagram,
   shareToFacebook,
   shareToWhatsApp,
-} from '../helpers';
+  uploadImageToStorage,
+} from '../utils/storage';
 import {UserContext} from '../context/UserContext';
 import {createDesign} from '../utils/firestore';
 import Spinner from '../components/Spinner';
@@ -41,6 +43,7 @@ const UploadPreviewScreen = ({navigation}) => {
   const [modalVisible, setModalVisible] = useState(false);
   const [designTitle, setDesignTitle] = useState('');
   const [uploadType, setUploadType] = useState(null);
+  const [uploading, setUploading] = useState(false);
   const insets = useSafeAreaInsets();
 
   const handleDownload = () => {
@@ -62,36 +65,51 @@ const UploadPreviewScreen = ({navigation}) => {
       return;
     }
 
-    const isPrivate = uploadType === 'private';
-    const designData = {
-      title: designTitle,
-      imageUrl: imageUri,
-      creatorId: user._user.uid,
-      creatorName: user.name,
-      creatorCountry: user.country || 'Unknown',
-      private: isPrivate,
-    };
-
-    const newDesign = await createDesign(designData);
-    if (newDesign) {
-      alert(
-        `Design ${
-          isPrivate ? 'saved to profile' : 'shared to inspirations'
-        } successfully!`,
-      );
+    try {
       setModalVisible(false);
-      setDesignTitle('');
-      navigation.reset({
-        index: 0,
-        routes: [
-          {
-            name: 'Main',
-            params: {screen: isPrivate ? 'MyProfile' : undefined},
-          },
-        ],
-      });
-    } else {
-      alert('Failed to upload design.');
+      setUploading(true); // 🔄 Start spinner
+
+      const isPrivate = uploadType === 'private';
+      const userId = user._user.uid;
+
+      const uploadedImageUrl = await uploadImageToStorage(imageUri, userId);
+
+      const designData = {
+        title: designTitle,
+        imageUrl: uploadedImageUrl,
+        creatorId: userId,
+        creatorName: user.name,
+        creatorCountry: user.country || 'Unknown',
+        private: isPrivate,
+      };
+
+      const newDesign = await createDesign(designData);
+
+      if (newDesign) {
+        alert(
+          `Design ${
+            isPrivate ? 'saved to profile' : 'shared to inspirations'
+          } successfully!`,
+        );
+        setModalVisible(false);
+        setDesignTitle('');
+        navigation.reset({
+          index: 0,
+          routes: [
+            {
+              name: 'Main',
+              params: {screen: isPrivate ? 'MyProfile' : undefined},
+            },
+          ],
+        });
+      } else {
+        alert('Failed to upload design.');
+      }
+    } catch (error) {
+      console.error('🔥 Upload failed:', error);
+      alert('Error uploading image.');
+    } finally {
+      setUploading(false); // ✅ Stop spinner
     }
   };
 
@@ -103,6 +121,14 @@ const UploadPreviewScreen = ({navigation}) => {
           <View style={styles.modalContent}>
             <Spinner />
             <Text style={styles.loadingText}>Downloading Image...</Text>
+          </View>
+        </View>
+      </Modal>
+      <Modal transparent={true} animationType="fade" visible={uploading}>
+        <View style={styles.modalBackground}>
+          <View style={styles.modalContent}>
+            <Spinner />
+            <Text style={styles.loadingText}>Uploading Design...</Text>
           </View>
         </View>
       </Modal>
@@ -193,6 +219,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#fff',
+    marginTop: 32,
   },
   imageContainer: {
     width: '100%',
@@ -229,7 +256,7 @@ const styles = StyleSheet.create({
   },
   modalContent: {
     backgroundColor: '#fff',
-    padding: 25,
+    padding: 30,
     borderRadius: 15,
     width: '85%',
     alignItems: 'center',
@@ -269,5 +296,17 @@ const styles = StyleSheet.create({
     color: '#999',
     fontSize: 14,
     textDecorationLine: 'underline',
+  },
+  loadingText: {
+    fontSize: 14,
+    color: 'gray',
+    textAlign: 'center',
+    marginTop: 10,
+  },
+  modalBackground: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    justifyContent: 'center',
+    alignItems: 'center',
   },
 });

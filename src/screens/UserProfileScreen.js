@@ -43,11 +43,10 @@ const UserProfileScreen = ({route, navigation}) => {
   // 🔥 Handle Follow/Unfollow Toggle
   const handleFollowToggle = async () => {
     if (!profileUser) return;
-
     if (isFollowing) {
-      await unfollowUser(loggedInUser.uid, userId);
+      await unfollowUser(loggedInUser._user.uid, userId);
     } else {
-      await followUser(loggedInUser.uid, userId);
+      await followUser(loggedInUser._user.uid, userId);
     }
 
     // ✅ Update the follow state

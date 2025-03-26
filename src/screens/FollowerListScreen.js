@@ -26,6 +26,7 @@ const FollowersListScreen = ({route, navigation}) => {
       try {
         const followersDetails = await Promise.all(
           followers.map(async followerId => {
+            console.log(followerId);
             const followerData = await getUserById(followerId);
             return {
               id: followerId,
@@ -52,9 +53,9 @@ const FollowersListScreen = ({route, navigation}) => {
         loggedInUser.nailCrewFollowing.includes(targetUserId);
 
       if (isCurrentlyFollowing) {
-        await unfollowUser(loggedInUser.uid, targetUserId);
+        await unfollowUser(loggedInUser._user.uid, targetUserId);
       } else {
-        await followUser(loggedInUser.uid, targetUserId);
+        await followUser(loggedInUser._user.uid, targetUserId);
       }
 
       // ✅ Update button state in the list
