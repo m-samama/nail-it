@@ -1,9 +1,8 @@
 import {Timestamp} from '@react-native-firebase/firestore';
+import {Platform, PermissionsAndroid, Alert, Linking} from 'react-native';
 import RNFS from 'react-native-fs';
-import {PermissionsAndroid, Platform, Alert} from 'react-native';
-import Share from 'react-native-share';
-import CameraRoll from '@react-native-camera-roll/camera-roll';
-import {check, request, PERMISSIONS, RESULTS} from 'react-native-permissions';
+import {request, PERMISSIONS, RESULTS} from 'react-native-permissions';
+import {Share} from 'react-native';
 
 /**
  * Capitalize the first letter of a string.
@@ -46,70 +45,78 @@ export const timeAgo = timestamp => {
   return `${diffDays} day${diffDays !== 1 ? 's' : ''} ago`;
 };
 
-const isLocalFile = uri => uri.startsWith('file://');
-
-// ✅ Helper: extract safe filename
-const extractFileName = uri => {
-  const cleanUrl = uri.split('?')[0];
-  const lastSegment = decodeURIComponent(cleanUrl.split('/').pop());
-  return lastSegment.includes('%2F')
-    ? lastSegment.replace(/%2F/g, '_')
-    : lastSegment;
+const getFileName = uri => {
+  const clean = uri.split('?')[0];
+  return decodeURIComponent(clean.split('/').pop());
 };
 
-// ✅ Final function
 export const downloadImage = async (imageUri, setDownloading) => {
   try {
     setDownloading(true);
+    const fileName = getFileName(imageUri);
 
-    const fileName = extractFileName(imageUri);
-    const isLocal = isLocalFile(imageUri);
-    const destPath = `${RNFS.CachesDirectoryPath}/${fileName}`;
-
-    // ✅ Permissions
+    // 1. Permissions
     if (Platform.OS === 'android') {
-      const granted =
+      const permission =
         Platform.Version >= 33
-          ? await PermissionsAndroid.request(
-              PermissionsAndroid.PERMISSIONS.READ_MEDIA_IMAGES,
-            )
-          : await PermissionsAndroid.request(
-              PermissionsAndroid.PERMISSIONS.WRITE_EXTERNAL_STORAGE,
-            );
+          ? PERMISSIONS.ANDROID.READ_MEDIA_IMAGES
+          : PERMISSIONS.ANDROID.WRITE_EXTERNAL_STORAGE;
+
+      const granted = await PermissionsAndroid.request(permission);
       if (granted !== PermissionsAndroid.RESULTS.GRANTED) {
-        Alert.alert('Permission Required', 'Please allow storage permission.');
+        Alert.alert('Permission Denied', 'Storage permission is required.');
         return;
       }
-    }
-
-    if (Platform.OS === 'ios') {
-      const status = await request(PERMISSIONS.IOS.PHOTO_LIBRARY_ADD_ONLY);
+    } else {
+      const status = await request(PERMISSIONS.IOS.MEDIA_LIBRARY);
       if (status !== RESULTS.GRANTED) {
-        Alert.alert('Permission Required', 'Please allow photo access.');
+        Alert.alert('Permission Denied', 'Media Library access required.');
         return;
       }
     }
 
-    // ✅ Copy or download
-    if (isLocal) {
-      const src = imageUri.replace('file://', '');
-      await RNFS.copyFile(src, destPath);
+    // 2. Define final path
+    const destinationPath =
+      Platform.OS === 'android'
+        ? `${RNFS.PicturesDirectoryPath}/NailIt/${fileName}`
+        : `${RNFS.TemporaryDirectoryPath}${fileName}`; // iOS: temp path to share
+
+    // 3. Ensure folder exists (Android)
+    if (Platform.OS === 'android') {
+      const folder = `${RNFS.PicturesDirectoryPath}/NailIt`;
+      const exists = await RNFS.exists(folder);
+      if (!exists) {
+        await RNFS.mkdir(folder);
+      }
+    }
+
+    // 4. Download or copy file
+    if (imageUri.startsWith('file://')) {
+      const source = imageUri.replace('file://', '');
+      await RNFS.copyFile(source, destinationPath);
     } else {
       const result = await RNFS.downloadFile({
         fromUrl: imageUri,
-        toFile: destPath,
+        toFile: destinationPath,
       }).promise;
+
       if (result.statusCode !== 200) {
-        throw new Error('Failed to download image.');
+        throw new Error('Download failed.');
       }
     }
 
-    // ✅ Save to Gallery
-    await CameraRoll.save(destPath, {type: 'photo'});
-    Alert.alert('✅ Saved!', 'Image has been added to your gallery.');
+    // 5. iOS: Open native save/share menu
+    if (Platform.OS === 'ios') {
+      await Share.open({
+        url: 'file://' + destinationPath,
+        type: 'image/jpeg',
+      });
+    }
+
+    Alert.alert('✅ Saved!', 'Image is now in your gallery or saved folder.');
   } catch (err) {
-    console.error('❌ Download Error:', err);
-    Alert.alert('Error', err.message || 'Failed to save image.');
+    console.error('❌ Download failed:', err);
+    Alert.alert('Error', err.message || 'Failed to download image.');
   } finally {
     setDownloading(false);
   }

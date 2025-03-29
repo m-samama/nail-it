@@ -1,15 +1,61 @@
-import {View, Text, StyleSheet, Button, TouchableOpacity} from 'react-native';
+import {Text, StyleSheet, TouchableOpacity} from 'react-native';
 import Header from '../components/Header';
-const NotificationScreen = ({navigation}) => {
+import React, {useState, useCallback} from 'react';
+import {ScrollView, RefreshControl} from 'react-native';
+import {useNavigation} from '@react-navigation/native';
+import generalStyles from '../assets/styles/generalStyles';
+import {auth} from '../firebase';
+const NotificationScreen = () => {
+  const navigation = useNavigation();
+  const [refreshing, setRefreshing] = useState(false);
+
+  const onRefresh = useCallback(() => {
+    if (refreshing) return;
+
+    setRefreshing(true);
+
+    setTimeout(() => {
+      navigation.reset({
+        index: 0,
+        routes: [{name: 'Home'}],
+      });
+
+      setRefreshing(false);
+    }, 1500);
+  }, [refreshing, navigation]);
+
+  const handleLogout = async () => {
+    try {
+      await auth().signOut();
+      console.log('User logged out successfully!');
+    } catch (error) {
+      console.error('Logout failed:', error);
+    }
+  };
   return (
-    <View style={styles.container}>
+    <ScrollView
+      contentContainerStyle={styles.container}
+      refreshControl={
+        <RefreshControl
+          refreshing={refreshing}
+          onRefresh={onRefresh} //
+          colors={['#C85D7C']} //
+          tintColor={'#C85D7C'} //
+        />
+      }>
       <Header />
+      <Text style={styles.text}>Pull down to refresh the app!</Text>
+      <TouchableOpacity
+        style={[generalStyles.button, generalStyles.buttonMain]}
+        onPress={() => handleLogout()}>
+        <Text style={generalStyles.buttonText}>Log Out</Text>
+      </TouchableOpacity>
       <Text>Notification Screen</Text>
       <TouchableOpacity
         onPress={() => navigation.navigate('Home', {screen: 'ARScreen'})}>
         <Text>Go To AR</Text>
       </TouchableOpacity>
-    </View>
+    </ScrollView>
   );
 };
 

@@ -21,6 +21,7 @@ import {
   getUserUploadedDesigns,
   getSavedDesigns,
   getUserById,
+  getLikedDesigns,
 } from '../utils/firestore';
 import AppIcon from '../components/AppIcon';
 
@@ -28,26 +29,33 @@ import AppIcon from '../components/AppIcon';
 import schedularIcon from '../assets/icons/schedular.png';
 import editIcon from '../assets/icons/editIcon.png';
 import paletteIcon from '../assets/icons/palette.png';
+import starIcon from '../assets/icons/star.png';
 
 const screenWidth = Dimensions.get('window').width;
-const padding = 20;
-const tabWidth = (screenWidth - padding) / 2;
+const horizontalPadding = 20;
 
 const ProfileScreen = ({navigation}) => {
   const {user, setUser} = useContext(UserContext);
-  const [activeTab, setActiveTab] = useState('Gallery');
+  const isProfessional = user?.type === 'professional';
+  const tabs = isProfessional
+    ? ['My Art', 'My Views', 'Favorites', 'My Designs']
+    : ['My Views', 'Favorites', 'My Designs'];
+
+  const [activeTab, setActiveTab] = useState(tabs[0]);
   const [galleryDesigns, setGalleryDesigns] = useState([]);
-  const [savedDesigns, setSavedDesigns] = useState([]);
-  const underlinePosition = useRef(new Animated.Value(15)).current;
+  const [likedDesigns, setLikedDesigns] = useState([]);
+  const underlinePosition = useRef(new Animated.Value(0)).current;
+  const tabWidth = (screenWidth - horizontalPadding * 2) / tabs.length;
   const [followersData, setFollowersData] = useState([]);
 
   useEffect(() => {
     Animated.timing(underlinePosition, {
-      toValue: activeTab === 'Gallery' ? 15 : tabWidth - 85,
+      toValue: tabs.indexOf(activeTab) * tabWidth + horizontalPadding,
       duration: 300,
       useNativeDriver: false,
+      isInteraction: true,
     }).start();
-  });
+  }, [activeTab]);
 
   useFocusEffect(
     useCallback(() => {
@@ -55,10 +63,11 @@ const ProfileScreen = ({navigation}) => {
         if (!user) return;
         const userId = user._user.uid;
         const uploadedDesigns = await getUserUploadedDesigns(userId);
-        const savedDesignsData = await getSavedDesigns(userId);
+        const likedDesignsData = await getLikedDesigns(userId);
         setGalleryDesigns(uploadedDesigns);
-        setSavedDesigns(savedDesignsData);
+        setLikedDesigns(likedDesignsData);
       };
+
       const refreshLoggedInUser = async () => {
         try {
           const updated = await getUserById(user._user.uid);
@@ -73,7 +82,6 @@ const ProfileScreen = ({navigation}) => {
       const fetchFollowers = async () => {
         if (!user.nailCrewFollowers || user.nailCrewFollowers.length === 0)
           return;
-
         try {
           const followersDetails = await Promise.all(
             user.nailCrewFollowers.map(async followerId => {
@@ -90,17 +98,28 @@ const ProfileScreen = ({navigation}) => {
       fetchData();
       refreshLoggedInUser();
       fetchFollowers();
-    }, [user]),
+    }, [user?._user?.uid]),
   );
+
+  const getTabData = () => {
+    if (activeTab === 'Favorites') return likedDesigns;
+    if (activeTab === 'My Designs') return galleryDesigns;
+    return [];
+  };
 
   return (
     <View style={styles.container}>
+      {user?.type && (
+        <View style={styles.userTypeContainer}>
+          <Text style={styles.userTypeText}>
+            {isProfessional ? 'Professional Account' : 'Personal Account'}
+          </Text>
+        </View>
+      )}
       <FlatList
         ListHeaderComponent={
           <View>
-            {/* 🔥 Profile Info */}
             <View style={styles.profileHeader}>
-              {/* Icons on the left */}
               <View style={styles.iconColumn}>
                 <TouchableOpacity
                   onPress={() => navigation.navigate('EditProfile')}>
@@ -118,24 +137,33 @@ const ProfileScreen = ({navigation}) => {
                 </TouchableOpacity>
               </View>
 
-              {/* Avatar in center */}
-              {user.profileImage ? (
-                <Image
-                  source={{uri: user.profileImage}}
-                  style={styles.avatar}
-                />
-              ) : (
-                <View style={styles.placeholderAvatar} />
-              )}
+              <View style={styles.avatarWrapper}>
+                {user.profileImage ? (
+                  <Image
+                    source={{uri: user.profileImage}}
+                    style={styles.avatar}
+                  />
+                ) : (
+                  <View style={styles.placeholderAvatar} />
+                )}
+                {isProfessional && (
+                  <View style={styles.proBadge}>
+                    <AppIcon
+                      iconSource={starIcon}
+                      size={12}
+                      tintColor="#FFD700"
+                    />
+                    <Text style={styles.proText}>P</Text>
+                  </View>
+                )}
+              </View>
 
-              {/* Name + Bio on right */}
               <View style={styles.nameBioContainer}>
                 <Text style={styles.name}>{user.name}</Text>
                 <Text style={styles.bio}>{user.bio || 'No bio yet'}</Text>
               </View>
             </View>
 
-            {/* Followers */}
             <View style={styles.followContainer}>
               <Text style={styles.followText}>
                 {(user?.nailCrewFollowers ?? []).length} Followers
@@ -145,7 +173,6 @@ const ProfileScreen = ({navigation}) => {
               </Text>
             </View>
 
-            {/* Followers list */}
             <View style={styles.sectionContainer}>
               <View style={styles.sectionHeader}>
                 <Text style={styles.sectionTitle}>My Nail Art Crew</Text>
@@ -188,49 +215,40 @@ const ProfileScreen = ({navigation}) => {
               />
             </View>
 
-            {/* Tabs */}
-            <View style={styles.navContainer}>
-              <TouchableOpacity
-                style={[
-                  styles.navButton,
-                  activeTab === 'Gallery' && styles.activeNav,
-                ]}
-                onPress={() => setActiveTab('Gallery')}>
-                <Text style={styles.navText}>Gallery</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={[
-                  styles.navButton,
-                  activeTab === 'My Designs' && styles.activeNav,
-                ]}
-                onPress={() => setActiveTab('My Designs')}>
-                <Text style={styles.navText}>My Designs</Text>
-              </TouchableOpacity>
-              <Animated.View
-                style={[
-                  styles.underline,
-                  {
-                    width: tabWidth - 40,
-                    left: underlinePosition,
-                    transform: [{translateX: underlinePosition}],
-                  },
-                ]}
-              />
+            <View style={styles.tabsWrapper}>
+              <View style={styles.navContainer}>
+                {tabs.map((tab, index) => (
+                  <TouchableOpacity
+                    key={tab}
+                    style={[styles.navButton, {width: tabWidth}]}
+                    onPress={() => setActiveTab(tab)}>
+                    <Text
+                      style={[
+                        styles.navText,
+                        activeTab === tab && styles.activeNav,
+                      ]}>
+                      {tab}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+                <Animated.View
+                  style={[
+                    styles.underline,
+                    {left: underlinePosition, width: tabWidth},
+                  ]}
+                />
+              </View>
             </View>
           </View>
         }
-        data={activeTab === 'Gallery' ? galleryDesigns : savedDesigns}
+        data={getTabData()}
         keyExtractor={item => item.id}
         numColumns={3}
         columnWrapperStyle={styles.row}
         showsVerticalScrollIndicator={false}
         ListEmptyComponent={
           <View style={styles.emptyContainer}>
-            <Text style={styles.emptyText}>
-              {activeTab === 'Gallery'
-                ? 'No designs uploaded yet.'
-                : 'No saved designs yet.'}
-            </Text>
+            <Text style={styles.emptyText}>No content yet.</Text>
           </View>
         }
         renderItem={({item, index}) => (
@@ -260,11 +278,41 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#fff',
   },
+  userTypeContainer: {
+    alignItems: 'center',
+    marginTop: 10,
+  },
+  userTypeText: {
+    fontSize: 14,
+    fontWeight: 'bold',
+    color: '#C85D7C',
+  },
   profileHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     marginVertical: 20,
     paddingHorizontal: 15,
+  },
+  avatarWrapper: {
+    position: 'relative',
+  },
+  proBadge: {
+    position: 'absolute',
+    bottom: 0,
+    right: -10,
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'white',
+    borderRadius: 12,
+    paddingHorizontal: 4,
+    paddingVertical: 2,
+    elevation: 4,
+  },
+  proText: {
+    fontSize: 10,
+    fontWeight: 'bold',
+    marginLeft: 2,
+    color: '#000',
   },
   iconColumn: {
     justifyContent: 'space-between',
@@ -338,24 +386,31 @@ const styles = StyleSheet.create({
     borderRadius: 25,
     backgroundColor: '#ddd',
   },
+  tabsWrapper: {
+    marginTop: 30,
+    marginBottom: 20,
+  },
   navContainer: {
     flexDirection: 'row',
-    width: '100%',
-    marginBottom: 20,
+    justifyContent: 'center',
+    alignItems: 'flex-end',
     position: 'relative',
+    paddingBottom: 10,
+    paddingHorizontal: horizontalPadding,
   },
   navButton: {
-    flex: 1,
     alignItems: 'center',
-    paddingVertical: 15,
   },
   navText: {
-    fontSize: 18,
-    fontWeight: '400',
+    fontSize: 15,
+    fontWeight: '500',
+  },
+  activeNav: {
+    color: '#C85D7C',
   },
   underline: {
     position: 'absolute',
-    bottom: 8,
+    bottom: 0,
     height: 1,
     backgroundColor: '#000',
     borderRadius: 5,

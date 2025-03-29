@@ -6,7 +6,6 @@ require Pod::Executable.execute_command('node', ['-p',
 
 platform :ios, min_ios_version_supported
 prepare_react_native_project!
-
 linkage = ENV['USE_FRAMEWORKS']
 if linkage != nil
   use_frameworks! :linkage => linkage.to_sym
@@ -31,6 +30,9 @@ target 'nailit' do
   pod 'RNFBFirestore', :path => '../node_modules/@react-native-firebase/firestore'
   pod 'RNFBStorage', :path => '../node_modules/@react-native-firebase/storage'
   pod 'GoogleSignIn'
+  
+
+
 
   post_install do |installer|
     react_native_post_install(

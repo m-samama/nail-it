@@ -1,4 +1,4 @@
-import React, {useState, useEffect, useContext, useCallback} from 'react';
+import React, {useState, useEffect, useContext, useRef} from 'react';
 import {
   View,
   Text,
@@ -10,6 +10,7 @@ import {
   Modal,
   Alert,
   Share,
+  Animated,
 } from 'react-native';
 import {UserContext} from '../context/UserContext';
 import {getDesigns, getDesignById, toggleLikeDesign} from '../utils/firestore';
@@ -20,11 +21,10 @@ import downloadIcon from '../assets/icons/downloadIcon.png';
 import heartIcon from '../assets/icons/heart.png';
 import filledHeartIcon from '../assets/icons/filledHeart.png';
 import Header from '../components/Header';
-import {timeAgo} from '../helpers';
+import {timeAgo, downloadImage} from '../helpers';
 import generalStyles from '../assets/styles/generalStyles';
 import Spinner from '../components/Spinner';
 
-import {downloadImage} from '../helpers';
 const SingleDesignScreen = ({route, navigation}) => {
   const {design, previousScreen} = route.params || {};
   const {user} = useContext(UserContext);
@@ -33,15 +33,54 @@ const SingleDesignScreen = ({route, navigation}) => {
   const [isLiked, setIsLiked] = useState(false);
   const [likesCount, setLikesCount] = useState(design.likes);
   const [currentDesign, setCurrentDesign] = useState({});
-  // ✅ Handle Android Back Button
+
+  const lastTap = useRef(null);
+  const heartScale = useRef(new Animated.Value(0)).current;
+  const heartOpacity = useRef(new Animated.Value(0)).current;
+  const heartPosition = useRef(new Animated.Value(0)).current;
+
+  const triggerLikeAnimation = () => {
+    heartScale.setValue(0.5);
+    heartOpacity.setValue(1);
+    heartPosition.setValue(0);
+
+    Animated.parallel([
+      Animated.timing(heartScale, {
+        toValue: 1.5,
+        duration: 300,
+        useNativeDriver: true,
+      }),
+      Animated.timing(heartOpacity, {
+        toValue: 0,
+        duration: 800,
+        useNativeDriver: true,
+      }),
+      Animated.timing(heartPosition, {
+        toValue: -50,
+        duration: 800,
+        useNativeDriver: true,
+      }),
+    ]).start();
+  };
+
+  const handleDoubleTap = () => {
+    const now = Date.now();
+    const DOUBLE_TAP_DELAY = 300;
+    if (lastTap.current && now - lastTap.current < DOUBLE_TAP_DELAY) {
+      toggleLike();
+      triggerLikeAnimation();
+    }
+    lastTap.current = now;
+  };
+
   useEffect(() => {
     const fetchUpdatedDesign = async () => {
       try {
-        const updatedDesign = await getDesignById(design.id); // ✅ Fetch from Firestore
+        const updatedDesign = await getDesignById(design.id);
         if (updatedDesign) {
           setCurrentDesign(updatedDesign);
-          setIsLiked(updatedDesign.likedBy?.includes(user._user.uid)); // ✅ Update like state
-          setLikesCount(updatedDesign.likes); // ✅ Update like count
+          setIsLiked(updatedDesign.likedBy?.includes(user._user.uid));
+          setLikesCount(updatedDesign.likes);
         }
       } catch (error) {
         console.error('Error fetching updated design:', error);
@@ -56,9 +95,9 @@ const SingleDesignScreen = ({route, navigation}) => {
       setRelatedDesigns(filteredDesigns.slice(0, 6));
     };
 
-    fetchUpdatedDesign(); // ✅ Fetch latest likes state
+    fetchUpdatedDesign();
     fetchRelatedDesigns();
-  });
+  }, []);
 
   const shareDesign = async design => {
     try {
@@ -83,21 +122,19 @@ const SingleDesignScreen = ({route, navigation}) => {
   };
 
   const handleDownload = () => {
-    console.log(design.imageUrl);
-    console.log(design);
     downloadImage(design.imageUrl, setDownloading);
   };
 
   const toggleLike = async () => {
     try {
-      await toggleLikeDesign(design.id, user._user.uid); // ✅ Firestore function
-
-      setIsLiked(prev => !prev); // ✅ Instant UI update
-      setLikesCount(prev => (isLiked ? prev - 1 : prev + 1)); // ✅ Update like count
+      await toggleLikeDesign(design.id, user._user.uid);
+      setIsLiked(prev => !prev);
+      setLikesCount(prev => (isLiked ? prev - 1 : prev + 1));
     } catch (error) {
       console.error('Error toggling like:', error);
     }
   };
+
   return (
     <View style={styles.container}>
       <Header />
@@ -109,7 +146,6 @@ const SingleDesignScreen = ({route, navigation}) => {
           </View>
         </View>
       </Modal>
-      {/* 🔥 FlatList handles scrolling, and this View is the Header Content */}
       <View style={{flex: 1}}>
         <FlatList
           data={relatedDesigns}
@@ -117,28 +153,40 @@ const SingleDesignScreen = ({route, navigation}) => {
           numColumns={2}
           columnWrapperStyle={styles.row}
           showsVerticalScrollIndicator={false}
-          nestedScrollEnabled={true} // ✅ Allows scrolling inside a parent FlatList if needed
+          nestedScrollEnabled={true}
           contentContainerStyle={{backgroundColor: '#fff'}}
           ListHeaderComponent={
             <View>
-              {/* 🔥 Main Design */}
               <View style={styles.content}>
                 <View style={styles.designCard}>
-                  <View>
+                  <TouchableOpacity activeOpacity={1} onPress={handleDoubleTap}>
                     <ImageBackground
                       source={{uri: design.imageUrl}}
                       style={styles.image}>
                       <View style={styles.mainIconContainer}>
-                        <TouchableOpacity>
-                          <AppIcon
-                            iconSource={cameraIcon}
-                            style={styles.imageIcon}
-                            color={'white'}
-                          />
-                        </TouchableOpacity>
+                        <AppIcon
+                          iconSource={cameraIcon}
+                          style={styles.imageIcon}
+                          color={'white'}
+                        />
                       </View>
+                      <Animated.Image
+                        source={filledHeartIcon}
+                        style={[
+                          styles.animatedHeart,
+                          {
+                            opacity: heartOpacity,
+                            transform: [
+                              {scale: heartScale},
+                              {translateY: heartPosition},
+                            ],
+                          },
+                        ]}
+                        resizeMode="contain"
+                        tintColor={'red'}
+                      />
                     </ImageBackground>
-                  </View>
+                  </TouchableOpacity>
                   <View style={styles.infoContainer}>
                     <View style={styles.textContainer}>
                       <Text style={styles.secondaryText}>
@@ -147,12 +195,12 @@ const SingleDesignScreen = ({route, navigation}) => {
                       <Text style={styles.title}>{currentDesign.title}</Text>
                       <TouchableOpacity
                         onPress={() => {
-                          if (design.creatorId !== user.uid) {
+                          if (design.creatorId !== user._user.uid) {
                             navigation.navigate('UserProfile', {
                               userId: design.creatorId,
                             });
                           } else {
-                            navigation.navigate('MyProfile'); // ✅ Redirect to own profile
+                            navigation.navigate('MyProfile');
                           }
                         }}>
                         <Text style={styles.creatorText}>
@@ -194,7 +242,6 @@ const SingleDesignScreen = ({route, navigation}) => {
                 </View>
               </View>
 
-              {/* 🔥 "Try It On" Button */}
               <TouchableOpacity
                 style={[
                   generalStyles.button,
@@ -209,7 +256,6 @@ const SingleDesignScreen = ({route, navigation}) => {
                 <Text style={[generalStyles.buttonText]}>Try It On</Text>
               </TouchableOpacity>
 
-              {/* 🔥 "You Might Also Like" Section Title */}
               <Text style={styles.sectionTitle}>You Might Also Like</Text>
             </View>
           }
@@ -217,9 +263,9 @@ const SingleDesignScreen = ({route, navigation}) => {
             <TouchableOpacity
               key={item.id}
               style={styles.relatedCard}
-              onPress={() => {
-                navigation.replace('SingleDesign', {design: item});
-              }}>
+              onPress={() =>
+                navigation.replace('SingleDesign', {design: item})
+              }>
               <View>
                 <Image
                   source={{uri: item.imageUrl}}
@@ -274,16 +320,16 @@ const styles = StyleSheet.create({
     position: 'absolute',
     bottom: 12,
     right: 8,
-    width: 32, // ✅ Circle size
+    width: 32,
     height: 32,
-    borderRadius: 16, // ✅ Makes it a perfect circle
-    backgroundColor: 'white', // ✅ White background
+    borderRadius: 16,
+    backgroundColor: 'white',
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#000', // ✅ Optional: Shadow for better visibility
+    shadowColor: '#000',
     shadowOpacity: 0.3,
     shadowRadius: 7,
-    elevation: 5, // ✅ Android shadow
+    elevation: 5,
   },
   mainIconContainer: {
     position: 'absolute',
@@ -298,6 +344,14 @@ const styles = StyleSheet.create({
     zIndex: 999,
     elevation: 10,
   },
+  animatedHeart: {
+    position: 'absolute',
+    top: '40%',
+    left: '40%',
+    width: 40,
+    height: 40,
+    zIndex: 10,
+  },
   iconContainer: {
     flex: 0.3,
     flexDirection: 'row',
@@ -307,9 +361,9 @@ const styles = StyleSheet.create({
   textContainer: {
     flex: 0.5,
   },
-  secondaryText: {fontWeight: 200, fontSize: 14, marginVertical: 2},
-  creator: {fontWeight: 300, fontSize: 14, marginVertical: 2},
-  title: {fontSize: 18, fontWeight: 300},
+  secondaryText: {fontWeight: '200', fontSize: 14, marginVertical: 2},
+  creatorText: {fontWeight: '300', fontSize: 14, marginVertical: 2},
+  title: {fontSize: 18, fontWeight: '300'},
   sectionTitle: {
     fontSize: 18,
     fontWeight: 'bold',

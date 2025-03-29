@@ -297,3 +297,17 @@ export const getSavedDesigns = async userId => {
     return [];
   }
 };
+
+export const getLikedDesigns = async userId => {
+  try {
+    const snapshot = await db
+      .collection('designs')
+      .where('likedBy', 'array-contains', userId)
+      .get();
+
+    return snapshot.docs.map(doc => ({id: doc.id, ...doc.data()}));
+  } catch (error) {
+    console.error('❌ Error fetching liked designs:', error);
+    return [];
+  }
+};

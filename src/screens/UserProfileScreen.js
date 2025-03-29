@@ -23,44 +23,36 @@ const UserProfileScreen = ({route, navigation}) => {
   const [profileUser, setProfileUser] = useState(null);
   const [userDesigns, setUserDesigns] = useState([]);
   const [isFollowing, setIsFollowing] = useState(false);
+  const fetchUserProfile = async () => {
+    if (!userId) return;
+
+    const userData = await getUserById(userId);
+    setProfileUser(userData);
+
+    const designs = await getUserUploadedDesigns(userId);
+    setUserDesigns(designs);
+
+    // Recalculate following status from updated data
+    setIsFollowing(userData.nailCrewFollowers.includes(loggedInUser.uid));
+  };
+
   useEffect(() => {
-    const fetchUserProfile = async () => {
-      if (!userId) return;
-
-      const userData = await getUserById(userId);
-      setProfileUser(userData);
-
-      const designs = await getUserUploadedDesigns(userId);
-      setUserDesigns(designs);
-
-      // ✅ Check if logged-in user is already following this user
-      setIsFollowing(userData.nailCrewFollowers.includes(loggedInUser.uid));
-    };
-
     fetchUserProfile();
   }, [userId]);
 
   // 🔥 Handle Follow/Unfollow Toggle
   const handleFollowToggle = async () => {
     if (!profileUser) return;
+
     if (isFollowing) {
       await unfollowUser(loggedInUser._user.uid, userId);
     } else {
       await followUser(loggedInUser._user.uid, userId);
     }
 
-    // ✅ Update the follow state
-    setIsFollowing(!isFollowing);
-
-    // ✅ Update logged-in user's state
-    setUser(prevUser => ({
-      ...prevUser,
-      nailCrewFollowing: isFollowing
-        ? prevUser.nailCrewFollowing.filter(id => id !== userId)
-        : [...prevUser.nailCrewFollowing, userId],
-    }));
+    // 🔁 Refresh data from Firestore
+    fetchUserProfile();
   };
-
   if (!profileUser) {
     return (
       <View style={styles.loadingContainer}>

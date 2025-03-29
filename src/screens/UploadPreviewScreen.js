@@ -18,16 +18,16 @@ import facebookIcon from '../assets/icons/facebook.png';
 import whatsappIcon from '../assets/icons/whatsapp.png';
 import instagramIcon from '../assets/icons/insta.png';
 import generalStyles from '../assets/styles/generalStyles';
+import {uploadImageToStorage} from '../utils/storage';
+import {UserContext} from '../context/UserContext';
+import {createDesign} from '../utils/firestore';
+import Spinner from '../components/Spinner';
 import {
   downloadImage,
   shareToInstagram,
   shareToFacebook,
   shareToWhatsApp,
-  uploadImageToStorage,
-} from '../utils/storage';
-import {UserContext} from '../context/UserContext';
-import {createDesign} from '../utils/firestore';
-import Spinner from '../components/Spinner';
+} from '../helpers';
 
 const screenHeight = Dimensions.get('window').height;
 const IMAGE_CONTAINER_HEIGHT = Math.min(
@@ -50,9 +50,9 @@ const UploadPreviewScreen = ({navigation}) => {
     console.log(imageUri);
     downloadImage(imageUri, setDownloading);
   };
-  const handleInstagramShare = () => shareToInstagram(imageUri);
-  const handleFacebookShare = () => shareToFacebook(imageUri);
-  const handleWhatsappShare = () => shareToWhatsApp(imageUri);
+  // const handleInstagramShare = () => shareToInstagram(imageUri);
+  // const handleFacebookShare = () => shareToFacebook(imageUri);
+  // const handleWhatsappShare = () => shareToWhatsApp(imageUri);
 
   const triggerUpload = type => {
     setUploadType(type);
@@ -138,17 +138,17 @@ const UploadPreviewScreen = ({navigation}) => {
         <View style={styles.iconContainer}>
           <TouchableOpacity
             style={styles.iconButton}
-            onPress={handleWhatsappShare}>
+            onPress={() => alert('WA')}>
             <AppIcon iconSource={whatsappIcon} size={20} />
           </TouchableOpacity>
           <TouchableOpacity
             style={styles.iconButton}
-            onPress={handleFacebookShare}>
+            onPress={() => alert('facebook')}>
             <AppIcon iconSource={facebookIcon} size={20} />
           </TouchableOpacity>
           <TouchableOpacity
             style={styles.iconButton}
-            onPress={handleInstagramShare}>
+            onPress={() => alert('insta')}>
             <AppIcon iconSource={instagramIcon} size={20} />
           </TouchableOpacity>
           <TouchableOpacity style={styles.iconButton} onPress={handleDownload}>
