@@ -27,6 +27,7 @@ import CameraScreen from '../screens/CameraScreen';
 import UploadModal from '../components/UploadModal';
 import AppIcon from '../components/AppIcon';
 import {UserContext} from '../context/UserContext';
+import HeaderMessageIcon from '../components/HeaderMessageIcon';
 
 // Icons
 import homeIcon from '../assets/icons/home.png';
@@ -116,6 +117,7 @@ const TabNavigator = () => {
                 <Image source={logoTxt} style={styles.logoText} />
               </View>
             ),
+            headerRight: () => <HeaderMessageIcon />,
           })}>
           <Tab.Screen name="Home" component={HomeStackNavigator} />
           <Tab.Screen name="Notifications" component={NotificationScreen} />

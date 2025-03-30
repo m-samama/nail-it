@@ -13,7 +13,6 @@
     "@mediapipe/drawing_utils": "^0.3.1675466124",
     "@mediapipe/hands": "^0.4.1675469240",
     "@react-native-async-storage/async-storage": "^1.24.0",
-    "@react-native-camera-roll/camera-roll": "^7.10.0",
     "@react-native-firebase/app": "^21.12.0",
     "@react-native-firebase/auth": "^21.12.0",
     "@react-native-firebase/firestore": "^21.12.0",

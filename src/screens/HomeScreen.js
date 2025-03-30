@@ -19,7 +19,7 @@ import {UserContext} from '../context/UserContext';
 const screenWidth = Dimensions.get('window').width;
 const padding = 20;
 const tabWidth = (screenWidth - padding) / 2;
-const test = 1
+
 const HomeScreen = ({navigation}) => {
   const {user} = useContext(UserContext);
   const [designs, setDesigns] = useState([]);

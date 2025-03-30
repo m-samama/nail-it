@@ -60,10 +60,9 @@ const LoginScreen = ({navigation}) => {
   const handleGoogleLogin = async () => {
     setLoading(true);
     try {
-      const user = await loginWithGoogle(setUser); // ✅ Pass setUser
-      Alert.alert('Success', 'Logged in with Google!');
+      await loginWithGoogle(setUser, navigation); // ✅ Pass navigation
     } catch (error) {
-      Alert.alert('Error', 'Google login failed. Please try again.');
+      Alert.alert('Error', error.message || 'Google login failed');
     }
     setLoading(false);
   };

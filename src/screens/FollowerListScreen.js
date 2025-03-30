@@ -15,34 +15,37 @@ import AppIcon from '../components/AppIcon';
 import dots from '../assets/icons/3dots.png';
 
 const FollowersListScreen = ({route, navigation}) => {
-  const {followers} = route.params; // ✅ User IDs of followers
   const {user: loggedInUser, setUser} = useContext(UserContext);
   const [followersData, setFollowersData] = useState([]);
 
   useEffect(() => {
-    const fetchFollowers = async () => {
-      if (!followers || followers.length === 0) return;
+    const fetchFollowingUsers = async () => {
+      const followingIds = loggedInUser.nailCrewFollowing || [];
+
+      if (followingIds.length === 0) {
+        setFollowersData([]); // ✅ Clear if empty
+        return;
+      }
 
       try {
-        const followersDetails = await Promise.all(
-          followers.map(async followerId => {
-            console.log(followerId);
-            const followerData = await getUserById(followerId);
+        const details = await Promise.all(
+          followingIds.map(async id => {
+            const data = await getUserById(id);
             return {
-              id: followerId,
-              ...followerData,
-              isFollowing: loggedInUser.nailCrewFollowing.includes(followerId), // ✅ Check if following
+              id,
+              ...data,
+              isFollowing: true, // ✅ All of them are being followed
             };
           }),
         );
-        setFollowersData(followersDetails);
+        setFollowersData(details);
       } catch (error) {
-        console.error('Error fetching followers:', error);
+        console.error('Error fetching following users:', error);
       }
     };
 
-    fetchFollowers();
-  }, [followers, loggedInUser.nailCrewFollowing]);
+    fetchFollowingUsers();
+  }, [loggedInUser.nailCrewFollowing]);
 
   // 🔥 Follow/Unfollow Logic
   const handleFollowToggle = async targetUserId => {

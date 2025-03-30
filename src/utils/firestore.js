@@ -59,6 +59,7 @@ export const getUserDocument = async userId => {
   const userRef = db.collection('users').doc(userId);
   try {
     const userDoc = await userRef.get();
+    console.log('👀 getUserDocument snapshot:', userDoc.exists, userDoc.data());
 
     if (userDoc.exists) {
       return userDoc.data();
@@ -311,3 +312,6 @@ export const getLikedDesigns = async userId => {
     return [];
   }
 };
+
+// ---------------------------------------------
+// 🔥 Chats

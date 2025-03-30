@@ -80,11 +80,11 @@ const ProfileScreen = ({navigation}) => {
       };
 
       const fetchFollowers = async () => {
-        if (!user.nailCrewFollowers || user.nailCrewFollowers.length === 0)
+        if (!user.nailCrewFollowing || user.nailCrewFollowing.length === 0)
           return;
         try {
           const followersDetails = await Promise.all(
-            user.nailCrewFollowers.map(async followerId => {
+            user.nailCrewFollowing.map(async followerId => {
               const followerData = await getUserById(followerId);
               return {id: followerId, ...followerData};
             }),
@@ -98,7 +98,7 @@ const ProfileScreen = ({navigation}) => {
       fetchData();
       refreshLoggedInUser();
       fetchFollowers();
-    }, [user?._user?.uid]),
+    }, [user]),
   );
 
   const getTabData = () => {
@@ -148,11 +148,7 @@ const ProfileScreen = ({navigation}) => {
                 )}
                 {isProfessional && (
                   <View style={styles.proBadge}>
-                    <AppIcon
-                      iconSource={starIcon}
-                      size={12}
-                      tintColor="#FFD700"
-                    />
+                    <AppIcon iconSource={starIcon} size={12} color="#C85D7C" />
                     <Text style={styles.proText}>P</Text>
                   </View>
                 )}
@@ -180,7 +176,6 @@ const ProfileScreen = ({navigation}) => {
                   onPress={() =>
                     navigation.navigate('Home', {
                       screen: 'FollowersList',
-                      params: {followers: user.nailCrewFollowers},
                     })
                   }>
                   <Text style={styles.showAll}>Show All</Text>
@@ -312,7 +307,7 @@ const styles = StyleSheet.create({
     fontSize: 10,
     fontWeight: 'bold',
     marginLeft: 2,
-    color: '#000',
+    color: '#C85D7C',
   },
   iconColumn: {
     justifyContent: 'space-between',

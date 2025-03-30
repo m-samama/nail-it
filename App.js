@@ -12,6 +12,9 @@ import UserDetailsScreen from './src/screens/userDetailsScreen';
 import EditProfileScreen from './src/screens/EditProfileScreen';
 import {checkUserAuth} from './src/utils/auth';
 import {GoogleSignin} from '@react-native-google-signin/google-signin';
+import ChatRoom from './src/screens/ChatRoom';
+import ChatList from './src/screens/ChatList';
+import NewChat from './src/screens/NewChat';
 
 const Stack = createNativeStackNavigator();
 
@@ -47,6 +50,9 @@ const App = () => {
           <>
             <Stack.Screen name="Main" component={TabNavigator} />
             <Stack.Screen name="EditProfile" component={EditProfileScreen} />
+            <Stack.Screen name="ChatRoom" component={ChatRoom} />
+            <Stack.Screen name="ChatList" component={ChatList} />
+            <Stack.Screen name="NewChat" component={NewChat} />
           </>
         )}
       </Stack.Navigator>
