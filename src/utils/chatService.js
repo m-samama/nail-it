@@ -9,36 +9,52 @@ const chatsRef = db.collection('chats');
 export const createOrGetSingleChat = async (uid1, uid2) => {
   const chatId = [uid1, uid2].sort().join('_');
   const chatDoc = chatsRef.doc(chatId);
-  const snapshot = await chatDoc.get();
 
-  if (!snapshot.exists) {
-    await chatDoc.set({
-      isGroup: false,
-      members: [uid1, uid2],
-      createdAt: Date.now(),
-      updatedAt: Date.now(),
-      lastMessage: {},
-    });
+  try {
+    const snapshot = await chatDoc.get();
+
+    if (!snapshot.exists) {
+      await chatDoc.set({
+        isGroup: false,
+        members: [uid1, uid2],
+        createdAt: firestore.FieldValue.serverTimestamp(),
+        updatedAt: firestore.FieldValue.serverTimestamp(),
+        lastMessage: {},
+      });
+    } else {
+    }
+
+    return chatId;
+  } catch (error) {
+    console.error('❌ Failed to create or get chat:', error);
+    return null;
   }
-
-  return chatDoc.id;
 };
 
 /**
  * Create a group chat with an admin and multiple members
  */
 export const createGroupChat = async (creatorId, memberIds, groupName) => {
-  const newChatRef = await chatsRef.add({
-    isGroup: true,
-    admin: creatorId,
-    groupName,
-    members: [...new Set([creatorId, ...memberIds])],
-    createdAt: Date.now(),
-    updatedAt: Date.now(),
-    lastMessage: {},
-  });
+  try {
+    const fullMembers = [...new Set([creatorId, ...memberIds])];
+    console.log('🔧 Creating group chat with:', fullMembers);
 
-  return newChatRef.id;
+    const newChatRef = await chatsRef.add({
+      isGroup: true,
+      admin: creatorId,
+      groupName,
+      members: fullMembers,
+      createdAt: firestore.FieldValue.serverTimestamp(),
+      updatedAt: firestore.FieldValue.serverTimestamp(),
+      lastMessage: {},
+    });
+
+    console.log('✅ Firestore group created:', newChatRef.id);
+    return newChatRef.id;
+  } catch (e) {
+    console.error('❌ Error creating group chat:', e);
+    return null;
+  }
 };
 
 /**
@@ -52,6 +68,11 @@ export const sendMessage = async ({
   imageUrl,
   type = 'text',
 }) => {
+  console.log('📤 Sending message:', {
+    chatId,
+    senderId,
+    text,
+  });
   const message = {
     senderId,
     text: text || '',
@@ -60,6 +81,7 @@ export const sendMessage = async ({
     type, // 'text' | 'emoji' | 'image'
     timestamp: Date.now(),
   };
+  console.log('📦 Message object to save:', message);
 
   const messageRef = chatsRef.doc(chatId).collection('messages').doc();
   await messageRef.set(message);
@@ -85,4 +107,34 @@ export const listenToMessages = (chatId, onUpdate) => {
       const messages = snapshot.docs.map(doc => ({id: doc.id, ...doc.data()}));
       onUpdate(messages);
     });
+};
+
+export const deleteMessage = async (chatId, messageId, userId) => {
+  try {
+    const chatDoc = await chatsRef.doc(chatId).get();
+    const chatData = chatDoc.data();
+
+    const messageRef = chatsRef
+      .doc(chatId)
+      .collection('messages')
+      .doc(messageId);
+    const messageSnap = await messageRef.get();
+
+    if (!messageSnap.exists) throw new Error('Message does not exist');
+
+    const messageData = messageSnap.data();
+
+    const isGroup = chatData?.isGroup;
+    const isAdmin = chatData?.admin === userId;
+    const isSender = messageData?.senderId === userId;
+
+    if (!isSender && (!isGroup || (isGroup && !isAdmin))) {
+      throw new Error('Unauthorized to delete this message');
+    }
+
+    await messageRef.delete();
+    console.log('✅ Message deleted');
+  } catch (error) {
+    console.error('❌ Error deleting message:', error);
+  }
 };

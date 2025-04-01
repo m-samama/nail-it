@@ -4,6 +4,7 @@ import firestore from '@react-native-firebase/firestore';
 import {UserContext} from '../context/UserContext';
 import {getUserById} from '../utils/firestore';
 import {SafeAreaView} from 'react-native';
+
 const ChatList = ({navigation}) => {
   const {user} = useContext(UserContext);
   const [chats, setChats] = useState([]);
@@ -11,38 +12,59 @@ const ChatList = ({navigation}) => {
   useEffect(() => {
     if (!user) return;
 
-    const unsubscribe = firestore()
-      .collection('chats')
-      .where('members', 'array-contains', user._user.uid)
-      .orderBy('updatedAt', 'desc')
-      .onSnapshot(async snapshot => {
-        const chatData = await Promise.all(
-          snapshot.docs.map(async doc => {
-            const data = doc.data();
-            let title = 'Group';
+    const fetchAndSubscribe = async () => {
+      try {
+        // 👇 Force Firestore to fetch fresh data from the server (bypasses local cache)
+        await firestore()
+          .collection('chats')
+          .where('members', 'array-contains', user._user.uid)
+          .orderBy('updatedAt', 'desc')
+          .get({source: 'server'});
 
-            if (!data.isGroup) {
-              const otherUserId = data.members.find(
-                id => id !== user._user.uid,
-              );
-              const otherUser = await getUserById(otherUserId);
-              title = otherUser?.name || 'User';
-            } else {
-              title = data.groupName || 'Unnamed Group';
-            }
+        // 👇 Now subscribe to real-time updates (which will now have the correct cache too)
+        const unsubscribe = firestore()
+          .collection('chats')
+          .where('members', 'array-contains', user._user.uid)
+          .orderBy('updatedAt', 'desc')
+          .onSnapshot(async snapshot => {
+            const chatData = await Promise.all(
+              snapshot.docs.map(async doc => {
+                const data = doc.data();
 
-            return {
-              id: doc.id,
-              title,
-              lastMessage: data.lastMessage?.text || 'No messages yet',
-            };
-          }),
-        );
+                let title = 'Group';
+                if (!data.isGroup) {
+                  const otherUserId = data.members.find(
+                    id => id !== user._user.uid,
+                  );
+                  const otherUser = await getUserById(otherUserId);
+                  title = otherUser?.name || 'User';
+                } else {
+                  title = data.groupName || 'Unnamed Group';
+                }
 
-        setChats(chatData);
-      });
+                return {
+                  id: doc.id,
+                  title,
+                  lastMessage: data.lastMessage?.text || 'No messages yet',
+                };
+              }),
+            );
 
-    return () => unsubscribe();
+            setChats(chatData);
+          });
+
+        return unsubscribe;
+      } catch (error) {
+        console.error('🔥 Failed to fetch chats from server:', error);
+      }
+    };
+
+    const unsub = fetchAndSubscribe();
+
+    // 🔄 Clean up on unmount
+    return () => {
+      if (typeof unsub === 'function') unsub();
+    };
   }, [user]);
 
   const handleChatPress = chat => {
@@ -59,7 +81,11 @@ const ChatList = ({navigation}) => {
         onPress={() => navigation.navigate('NewChat')}>
         <Text style={styles.newChatText}>+ Start New Chat</Text>
       </TouchableOpacity>
-
+      <TouchableOpacity
+        style={styles.newGroupButton}
+        onPress={() => navigation.navigate('CreateGroup')}>
+        <Text style={styles.newGroupText}>+ Create Group Chat</Text>
+      </TouchableOpacity>
       <FlatList
         style={{flex: 1}}
         data={chats}

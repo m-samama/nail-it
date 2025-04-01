@@ -1,5 +1,12 @@
 import React, {useContext, useEffect, useState} from 'react';
-import {View, Text, FlatList, TouchableOpacity, StyleSheet} from 'react-native';
+import {
+  View,
+  Text,
+  FlatList,
+  TouchableOpacity,
+  StyleSheet,
+  SafeAreaView,
+} from 'react-native';
 import {UserContext} from '../context/UserContext';
 import {getUserById} from '../utils/firestore';
 import {createOrGetSingleChat} from '../utils/chatService';
@@ -26,15 +33,24 @@ const NewChat = ({navigation}) => {
   }, []);
 
   const handleUserPress = async selectedUser => {
+    console.log('🟡 Pressed user:', selectedUser.name);
+    console.log(selectedUser.id);
+
     const chatId = await createOrGetSingleChat(user._user.uid, selectedUser.id);
-    navigation.navigate('ChatRoom', {
-      chatId,
-      chatName: selectedUser.name,
-    });
+    console.log('🟢 Created or got chatId:', chatId);
+
+    if (chatId) {
+      navigation.navigate('ChatRoom', {
+        chatId,
+        chatName: selectedUser.name,
+      });
+    } else {
+      console.warn('❌ Failed to get or create chat');
+    }
   };
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container}>
       <FlatList
         data={users}
         keyExtractor={item => item.id}
@@ -51,7 +67,7 @@ const NewChat = ({navigation}) => {
           </View>
         }
       />
-    </View>
+    </SafeAreaView>
   );
 };
 

@@ -46,10 +46,10 @@ const UploadPreviewScreen = ({navigation}) => {
   const [uploading, setUploading] = useState(false);
   const insets = useSafeAreaInsets();
 
-  const handleDownload = () => {
-    console.log(imageUri);
-    downloadImage(imageUri, setDownloading);
-  };
+  // const handleDownload = () => {
+  //   console.log(imageUri);
+  //   downloadImage(imageUri, setDownloading);
+  // };
   // const handleInstagramShare = () => shareToInstagram(imageUri);
   // const handleFacebookShare = () => shareToFacebook(imageUri);
   // const handleWhatsappShare = () => shareToWhatsApp(imageUri);
@@ -151,7 +151,9 @@ const UploadPreviewScreen = ({navigation}) => {
             onPress={() => alert('insta')}>
             <AppIcon iconSource={instagramIcon} size={20} />
           </TouchableOpacity>
-          <TouchableOpacity style={styles.iconButton} onPress={handleDownload}>
+          <TouchableOpacity
+            style={styles.iconButton}
+            onPress={() => alert('download')}>
             <AppIcon iconSource={downloadIcon} size={20} color="white" />
           </TouchableOpacity>
         </View>

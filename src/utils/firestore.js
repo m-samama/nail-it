@@ -59,7 +59,6 @@ export const getUserDocument = async userId => {
   const userRef = db.collection('users').doc(userId);
   try {
     const userDoc = await userRef.get();
-    console.log('👀 getUserDocument snapshot:', userDoc.exists, userDoc.data());
 
     if (userDoc.exists) {
       return userDoc.data();
@@ -80,11 +79,11 @@ export const getUserById = async userId => {
     if (userSnap.exists) {
       return {id: userSnap.id, ...userSnap.data()};
     } else {
-      console.error('User not found.');
+      console.error('❌ User not found:', userId);
       return null;
     }
   } catch (error) {
-    console.error('Error fetching user profile:', error);
+    console.error('🔥 Error fetching user profile:', error, 'for ID:', userId);
     return null;
   }
 };
@@ -312,6 +311,3 @@ export const getLikedDesigns = async userId => {
     return [];
   }
 };
-
-// ---------------------------------------------
-// 🔥 Chats

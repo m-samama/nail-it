@@ -15,6 +15,8 @@ import {GoogleSignin} from '@react-native-google-signin/google-signin';
 import ChatRoom from './src/screens/ChatRoom';
 import ChatList from './src/screens/ChatList';
 import NewChat from './src/screens/NewChat';
+import CreateGroupScreen from './src/screens/CreateGroupScreen';
+import EditGroupScreen from './src/screens/EditGroupScreen';
 
 const Stack = createNativeStackNavigator();
 
@@ -53,6 +55,8 @@ const App = () => {
             <Stack.Screen name="ChatRoom" component={ChatRoom} />
             <Stack.Screen name="ChatList" component={ChatList} />
             <Stack.Screen name="NewChat" component={NewChat} />
+            <Stack.Screen name="CreateGroup" component={CreateGroupScreen} />
+            <Stack.Screen name="EditGroup" component={EditGroupScreen} />
           </>
         )}
       </Stack.Navigator>

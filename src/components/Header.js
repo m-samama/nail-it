@@ -75,6 +75,15 @@ const Header = ({isFollowing, onFollowToggle}) => {
         ]);
         setHeaderIcon(backIcon);
         break;
+      case 'ChatRoom':
+        setHeaderText('Choose A Contact');
+        setHeaderStyle([
+          generalStyles.title,
+          generalStyles.titleHeader,
+          generalStyles.titleHeaderSmall,
+        ]);
+        setHeaderIcon(backIcon);
+        break;
     }
   }, [currentScreen]);
 
