@@ -412,7 +412,8 @@ const styles = StyleSheet.create({
   },
   row: {
     justifyContent: 'flex-start',
-    paddingHorizontal: 10,
+    paddingHorizontal: 5,
+    paddingBottom: 5,
   },
   designCard: {
     width: '32%',

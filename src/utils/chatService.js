@@ -109,32 +109,38 @@ export const listenToMessages = (chatId, onUpdate) => {
     });
 };
 
-export const deleteMessage = async (chatId, messageId, userId) => {
+export const deleteMessage = async (chatId, messageId) => {
   try {
-    const chatDoc = await chatsRef.doc(chatId).get();
-    const chatData = chatDoc.data();
-
     const messageRef = chatsRef
       .doc(chatId)
       .collection('messages')
       .doc(messageId);
-    const messageSnap = await messageRef.get();
-
-    if (!messageSnap.exists) throw new Error('Message does not exist');
-
-    const messageData = messageSnap.data();
-
-    const isGroup = chatData?.isGroup;
-    const isAdmin = chatData?.admin === userId;
-    const isSender = messageData?.senderId === userId;
-
-    if (!isSender && (!isGroup || (isGroup && !isAdmin))) {
-      throw new Error('Unauthorized to delete this message');
-    }
 
     await messageRef.delete();
     console.log('✅ Message deleted');
   } catch (error) {
     console.error('❌ Error deleting message:', error);
+  }
+};
+
+export const deleteChat = async chatId => {
+  try {
+    const chatRef = chatsRef.doc(chatId);
+
+    // Delete all messages in the subcollection
+    const messagesSnap = await chatRef.collection('messages').get();
+    const batch = firestore().batch();
+
+    messagesSnap.forEach(doc => {
+      batch.delete(doc.ref);
+    });
+
+    // Delete the chat document
+    batch.delete(chatRef);
+
+    await batch.commit();
+    console.log('✅ Chat and all messages deleted');
+  } catch (error) {
+    console.error('❌ Failed to delete chat:', error);
   }
 };

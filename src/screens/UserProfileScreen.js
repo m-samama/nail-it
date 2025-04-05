@@ -283,7 +283,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#000',
     borderRadius: 5,
   },
-  row: {justifyContent: 'flex-start', paddingHorizontal: 10},
+  row: {justifyContent: 'flex-start', paddingHorizontal: 5, paddingBottom: 5},
   designCard: {width: '32%', aspectRatio: 1, marginBottom: 10, marginRight: 10},
   image: {width: '100%', height: '100%', borderRadius: 10},
   emptyContainer: {

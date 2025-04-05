@@ -85,7 +85,8 @@ const styles = StyleSheet.create({
   },
   row: {
     justifyContent: 'space-between',
-    paddingHorizontal: 10,
+    paddingHorizontal: 5,
+    paddingBottom: 5,
   },
   designCard: {
     width: '48%',
@@ -102,10 +103,12 @@ const styles = StyleSheet.create({
     position: 'relative',
     width: '100%',
     height: '100%',
+    borderRadius: 10,
   },
   image: {
     width: '100%',
     height: '100%',
+    borderRadius: 10,
   },
   iconContainer: {
     position: 'absolute',
@@ -121,6 +124,7 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.3,
     shadowRadius: 7,
     elevation: 5,
+    borderRadius: 10,
   },
   emptyContainer: {
     flex: 1,

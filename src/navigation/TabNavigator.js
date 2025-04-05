@@ -37,7 +37,7 @@ import plusIcon from '../assets/icons/plusIcon.png';
 import notificationIcon from '../assets/icons/notification.png';
 
 import logo from '../assets/icons/logo.png';
-import logoTxt from '../assets/icons/logoTxt.png';
+import logoTxt from '../assets/icons/logotxtblk.png';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 
 const Tab = createBottomTabNavigator();
@@ -100,10 +100,10 @@ const TabNavigator = () => {
             tabBarBackground: () => <View style={styles.tabBarBackground} />,
             tabBarShowLabel: false,
             headerStyle: {
-              backgroundColor: '#FAD7D5',
+              backgroundColor: '#F4EAEA',
               borderBottomLeftRadius: 20,
               borderBottomRightRadius: 20,
-              shadowColor: '#FAD7D5',
+              shadowColor: '#F4EAEA',
               shadowOffset: {width: 0, height: 2},
               shadowOpacity: 0.5,
               shadowRadius: 3,
@@ -167,9 +167,9 @@ const styles = StyleSheet.create({
     marginRight: 6,
   },
   logoText: {
-    width: 70,
-    height: 20,
-    resizeMode: 'contain',
+    width: 80,
+    height: 26,
+    paddingTop: 5,
   },
   uploadButton: {
     position: 'absolute',

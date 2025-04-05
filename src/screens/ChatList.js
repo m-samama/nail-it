@@ -1,9 +1,18 @@
 import React, {useEffect, useState, useContext} from 'react';
-import {View, Text, FlatList, TouchableOpacity, StyleSheet} from 'react-native';
+import {
+  View,
+  Text,
+  FlatList,
+  TouchableOpacity,
+  StyleSheet,
+  Alert,
+  Image,
+} from 'react-native';
 import firestore from '@react-native-firebase/firestore';
 import {UserContext} from '../context/UserContext';
 import {getUserById} from '../utils/firestore';
 import {SafeAreaView} from 'react-native';
+import {deleteChat} from '../utils/chatService';
 
 const ChatList = ({navigation}) => {
   const {user} = useContext(UserContext);
@@ -14,14 +23,12 @@ const ChatList = ({navigation}) => {
 
     const fetchAndSubscribe = async () => {
       try {
-        // 👇 Force Firestore to fetch fresh data from the server (bypasses local cache)
         await firestore()
           .collection('chats')
           .where('members', 'array-contains', user._user.uid)
           .orderBy('updatedAt', 'desc')
           .get({source: 'server'});
 
-        // 👇 Now subscribe to real-time updates (which will now have the correct cache too)
         const unsubscribe = firestore()
           .collection('chats')
           .where('members', 'array-contains', user._user.uid)
@@ -32,12 +39,16 @@ const ChatList = ({navigation}) => {
                 const data = doc.data();
 
                 let title = 'Group';
+                let photoURL = null;
+
                 if (!data.isGroup) {
                   const otherUserId = data.members.find(
                     id => id !== user._user.uid,
                   );
                   const otherUser = await getUserById(otherUserId);
+
                   title = otherUser?.name || 'User';
+                  photoURL = otherUser?.profileImage || null;
                 } else {
                   title = data.groupName || 'Unnamed Group';
                 }
@@ -46,6 +57,7 @@ const ChatList = ({navigation}) => {
                   id: doc.id,
                   title,
                   lastMessage: data.lastMessage?.text || 'No messages yet',
+                  photoURL,
                 };
               }),
             );
@@ -61,7 +73,6 @@ const ChatList = ({navigation}) => {
 
     const unsub = fetchAndSubscribe();
 
-    // 🔄 Clean up on unmount
     return () => {
       if (typeof unsub === 'function') unsub();
     };
@@ -74,28 +85,72 @@ const ChatList = ({navigation}) => {
     });
   };
 
+  // 🛠️ Full code with all requested features
+  // Keep your import section the same, just replace the return and styles
+
   return (
     <SafeAreaView style={styles.container}>
-      <TouchableOpacity
-        style={styles.newChatButton}
-        onPress={() => navigation.navigate('NewChat')}>
-        <Text style={styles.newChatText}>+ Start New Chat</Text>
-      </TouchableOpacity>
-      <TouchableOpacity
-        style={styles.newGroupButton}
-        onPress={() => navigation.navigate('CreateGroup')}>
-        <Text style={styles.newGroupText}>+ Create Group Chat</Text>
-      </TouchableOpacity>
+      {/* 👋 Welcome Header */}
+      <View style={styles.header}>
+        <Image
+          source={{
+            uri: user.profileImage,
+          }}
+          style={styles.profileImage}
+        />
+        <View>
+          <Text style={styles.welcomeText}>Welcome back,</Text>
+          <Text style={styles.userName}>{user.name}</Text>
+        </View>
+        <View style={styles.chatButtons}>
+          <TouchableOpacity
+            style={styles.chatButton}
+            onPress={() => navigation.navigate('NewChat')}>
+            <Text style={styles.chatButtonText}>+ Chat</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={styles.chatButton}
+            onPress={() => navigation.navigate('CreateGroup')}>
+            <Text style={styles.chatButtonText}>+ Group</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+
+      {/* 💬 Chat List */}
       <FlatList
-        style={{flex: 1}}
         data={chats}
         keyExtractor={item => item.id}
         renderItem={({item}) => (
           <TouchableOpacity
             onPress={() => handleChatPress(item)}
+            onLongPress={() =>
+              Alert.alert('Delete Chat', 'Are you sure?', [
+                {text: 'Cancel', style: 'cancel'},
+                {
+                  text: 'Delete',
+                  style: 'destructive',
+                  onPress: () => deleteChat(item.id),
+                },
+              ])
+            }
             style={styles.chatItem}>
-            <Text style={styles.chatTitle}>{item.title}</Text>
-            <Text style={styles.lastMessage}>{item.lastMessage}</Text>
+            <Image
+              source={{
+                uri: item.photoURL || 'https://via.placeholder.com/50',
+              }}
+              style={styles.chatProfileImage}
+            />
+            <View style={styles.chatTextBubble}>
+              <Text style={styles.chatTitle}>{item.title}</Text>
+              <Text style={styles.lastMessage}>{item.lastMessage}</Text>
+            </View>
+
+            {/* 🔴 Unread badge */}
+            {item.unreadCount > 0 && (
+              <View style={styles.unreadBadge}>
+                <Text style={styles.unreadText}>{item.unreadCount}</Text>
+              </View>
+            )}
           </TouchableOpacity>
         )}
         ListEmptyComponent={
@@ -115,32 +170,109 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#fff',
   },
-  chatItem: {
-    padding: 15,
-    borderBottomWidth: 1,
-    borderBottomColor: '#eee',
+
+  userInfo: {
+    flexDirection: 'row',
+    alignItems: 'center',
   },
-  chatTitle: {
-    fontSize: 16,
-    fontWeight: 'bold',
+  profileImage: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    marginRight: 10,
   },
-  lastMessage: {
-    fontSize: 14,
-    color: 'gray',
-    marginTop: 4,
+
+  chatTextContainer: {
+    flex: 1,
   },
   emptyContainer: {
     marginTop: 50,
     alignItems: 'center',
   },
-  newChatButton: {
-    padding: 15,
-    backgroundColor: '#C85D7C',
+  header: {
+    flexDirection: 'row',
     alignItems: 'center',
+    padding: 15,
+    backgroundColor: '#F0F0F0',
+    borderBottomWidth: 1,
+    borderBottomColor: '#ddd',
+    justifyContent: 'space-between',
+    marginBottom: 32,
   },
-  newChatText: {
+  welcomeText: {
+    fontSize: 14,
+    color: 'gray',
+  },
+  userName: {
+    fontSize: 18,
+    fontWeight: 'bold',
+  },
+  chatButtons: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  chatButton: {
+    backgroundColor: '#C85D7C',
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 8,
+  },
+  chatButtonText: {
     color: '#fff',
     fontWeight: 'bold',
-    fontSize: 16,
+  },
+  chatItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 12,
+    marginHorizontal: 16,
+    marginVertical: 6,
+    borderRadius: 30, // 💬 Big pill-style bubble!
+    backgroundColor: '#F4EAEA',
+    shadowColor: '#000',
+    shadowOpacity: 0.05,
+    shadowOffset: {width: 0, height: 2},
+    shadowRadius: 4,
+    elevation: 1, // Android shadow
+    position: 'relative',
+  },
+
+  chatProfileImage: {
+    width: 50,
+    height: 50,
+    borderRadius: 25,
+    marginRight: 12,
+  },
+  chatTextBubble: {
+    borderRadius: 20,
+    paddingVertical: 8,
+    paddingHorizontal: 14,
+    flex: 1,
+  },
+  chatTitle: {
+    fontSize: 15,
+    fontWeight: '600',
+    color: '#111',
+  },
+  lastMessage: {
+    fontSize: 13,
+    color: 'gray',
+    marginTop: 2,
+  },
+  unreadBadge: {
+    position: 'absolute',
+    right: 15,
+    top: 20,
+    backgroundColor: '#C85D7C',
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  unreadText: {
+    color: '#fff',
+    fontSize: 12,
+    fontWeight: 'bold',
   },
 });
