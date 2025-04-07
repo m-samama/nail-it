@@ -79,7 +79,7 @@ export const sendMessage = async ({
     emoji: emoji || '',
     imageUrl: imageUrl || '',
     type, // 'text' | 'emoji' | 'image'
-    timestamp: Date.now(),
+    timestamp: firestore.FieldValue.serverTimestamp(),
   };
   console.log('📦 Message object to save:', message);
 
@@ -89,9 +89,9 @@ export const sendMessage = async ({
   await chatsRef.doc(chatId).update({
     lastMessage: {
       text: text || emoji || '📷 Image',
-      timestamp: Date.now(),
+      timestamp: firestore.FieldValue.serverTimestamp(),
     },
-    updatedAt: Date.now(),
+    updatedAt: firestore.FieldValue.serverTimestamp(),
   });
 };
 
@@ -143,4 +143,11 @@ export const deleteChat = async chatId => {
   } catch (error) {
     console.error('❌ Failed to delete chat:', error);
   }
+};
+
+export const updateGroupImage = async (chatId, imageUrl) => {
+  await chatsRef.doc(chatId).update({
+    groupImage: imageUrl,
+    updatedAt: firestore.FieldValue.serverTimestamp(),
+  });
 };

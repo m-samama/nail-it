@@ -7,6 +7,7 @@ import {
   Image,
   StyleSheet,
 } from 'react-native';
+import firestore from '@react-native-firebase/firestore';
 import {getUserById, followUser, unfollowUser} from '../utils/firestore';
 import {UserContext} from '../context/UserContext';
 import Header from '../components/Header';
@@ -16,41 +17,52 @@ import dots from '../assets/icons/3dots.png';
 
 const FollowersListScreen = ({route, navigation}) => {
   const {user: loggedInUser, setUser} = useContext(UserContext);
-  const [followersData, setFollowersData] = useState([]);
+  const {mode = 'followers'} = route.params;
+  const [listData, setListData] = useState([]);
 
   useEffect(() => {
-    const fetchFollowingUsers = async () => {
-      const followingIds = loggedInUser.nailCrewFollowing || [];
-
-      if (followingIds.length === 0) {
-        setFollowersData([]); // ✅ Clear if empty
-        return;
-      }
-
+    const fetchData = async () => {
       try {
-        const details = await Promise.all(
-          followingIds.map(async id => {
-            const data = await getUserById(id);
-            return {
-              id,
-              ...data,
-              isFollowing: true, // ✅ All of them are being followed
-            };
-          }),
-        );
-        setFollowersData(details);
+        if (mode === 'followers') {
+          const ids = loggedInUser.nailCrewFollowers || [];
+          const users = await Promise.all(ids.map(id => getUserById(id)));
+          setListData(
+            users.map(u => ({
+              ...u,
+              isFollowing: loggedInUser.nailCrewFollowing.includes(u.id),
+            })),
+          );
+        }
+
+        if (mode === 'following') {
+          const ids = loggedInUser.nailCrewFollowing || [];
+          const users = await Promise.all(ids.map(id => getUserById(id)));
+          setListData(users.map(u => ({...u, isFollowing: true})));
+        }
+
+        if (mode === 'groups') {
+          const snapshot = await firestore()
+            .collection('chats')
+            .where('isGroup', '==', true)
+            .where('members', 'array-contains', loggedInUser._user.uid)
+            .get();
+
+          const groups = snapshot.docs.map(doc => ({
+            id: doc.id,
+            ...doc.data(),
+          }));
+
+          setListData(groups);
+        }
       } catch (error) {
-        console.error('Error fetching following users:', error);
+        console.error('Error fetching list data:', error);
       }
     };
 
-    fetchFollowingUsers();
-  }, [loggedInUser.nailCrewFollowing]);
+    fetchData();
+  }, [loggedInUser, mode]);
 
-  // 🔥 Follow/Unfollow Logic
   const handleFollowToggle = async targetUserId => {
-    if (!targetUserId) return;
-
     try {
       const isCurrentlyFollowing =
         loggedInUser.nailCrewFollowing.includes(targetUserId);
@@ -61,68 +73,91 @@ const FollowersListScreen = ({route, navigation}) => {
         await followUser(loggedInUser._user.uid, targetUserId);
       }
 
-      // ✅ Update button state in the list
-      setFollowersData(prev =>
+      setListData(prev =>
         prev.map(f =>
           f.id === targetUserId ? {...f, isFollowing: !f.isFollowing} : f,
         ),
       );
 
-      // ✅ Update global user context
-      setUser(prevUser => ({
-        ...prevUser,
+      setUser(prev => ({
+        ...prev,
         nailCrewFollowing: isCurrentlyFollowing
-          ? prevUser.nailCrewFollowing.filter(id => id !== targetUserId)
-          : [...prevUser.nailCrewFollowing, targetUserId],
+          ? prev.nailCrewFollowing.filter(id => id !== targetUserId)
+          : [...prev.nailCrewFollowing, targetUserId],
       }));
     } catch (error) {
       console.error('Error following/unfollowing user:', error);
     }
   };
 
+  const renderItem = ({item}) => {
+    if (mode === 'groups') {
+      return (
+        <TouchableOpacity
+          style={styles.followerCard}
+          onPress={() =>
+            navigation.navigate('ChatRoom', {
+              chatId: item.id,
+              chatName: item.groupName,
+            })
+          }>
+          <Image
+            source={{
+              uri:
+                item.groupImage ||
+                'https://via.placeholder.com/50x50?text=Group',
+            }}
+            style={styles.followerAvatar}
+          />
+          <Text style={styles.followerName}>{item.groupName}</Text>
+        </TouchableOpacity>
+      );
+    }
+
+    return (
+      <View style={styles.followerCard}>
+        <TouchableOpacity
+          onPress={() => navigation.navigate('UserProfile', {userId: item.id})}>
+          {item.profileImage ? (
+            <Image
+              source={{uri: item.profileImage}}
+              style={styles.followerAvatar}
+            />
+          ) : (
+            <View style={styles.followerAvatar}></View>
+          )}
+        </TouchableOpacity>
+        <Text style={styles.followerName}>{item.name}</Text>
+        <TouchableOpacity
+          style={[
+            generalStyles.button,
+            item.isFollowing,
+            generalStyles.buttonFollow,
+          ]}
+          onPress={() => handleFollowToggle(item.id)}>
+          <Text style={{color: '#fff'}}>
+            {item.isFollowing ? 'Unfollow' : 'Follow'}
+          </Text>
+        </TouchableOpacity>
+        <TouchableOpacity>
+          <AppIcon iconSource={dots} color={'black'} size={20} />
+        </TouchableOpacity>
+      </View>
+    );
+  };
+
   return (
     <View style={styles.container}>
       <Header previousScreen="Profile" />
       <FlatList
-        data={followersData}
+        data={listData}
         keyExtractor={item => item.id}
-        renderItem={({item}) => (
-          <View style={styles.followerCard}>
-            {/* 🔥 User Profile Picture (Navigates to UserProfile) */}
-            <TouchableOpacity
-              onPress={() =>
-                navigation.navigate('UserProfile', {userId: item.id})
-              }>
-              {item.profileImage ? (
-                <Image
-                  source={{uri: item.profileImage}}
-                  style={styles.followerAvatar}
-                />
-              ) : (
-                <View style={styles.followerAvatar}></View>
-              )}
-            </TouchableOpacity>
-
-            {/* 🔥 User Name */}
-            <Text style={styles.followerName}>{item.name}</Text>
-
-            {/* 🔥 Follow/Unfollow Button */}
-            <TouchableOpacity
-              style={[
-                generalStyles.button,
-                item.isFollowing,
-                generalStyles.buttonFollow,
-              ]}
-              onPress={() => handleFollowToggle(item.id)}>
-              <Text style={{color: '#fff'}}>
-                {item.isFollowing ? 'Unfollow' : 'Follow'}
-              </Text>
-            </TouchableOpacity>
-            <TouchableOpacity>
-              <AppIcon iconSource={dots} color={'black'} size={20} />
-            </TouchableOpacity>
+        renderItem={renderItem}
+        ListEmptyComponent={
+          <View style={{alignItems: 'center', marginTop: 40}}>
+            <Text>No {mode} found.</Text>
           </View>
-        )}
+        }
       />
     </View>
   );
@@ -151,6 +186,8 @@ const styles = StyleSheet.create({
   },
   followerName: {
     fontSize: 18,
-    fontWeight: 300,
+    fontWeight: '300',
+    flex: 1,
+    marginLeft: 10,
   },
 });

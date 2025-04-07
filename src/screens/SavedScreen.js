@@ -98,6 +98,7 @@ const styles = StyleSheet.create({
     shadowRadius: 5,
     shadowOffset: {width: 0, height: 4},
     elevation: 8,
+    borderRadius: 10,
   },
   imageWrapper: {
     position: 'relative',
@@ -124,7 +125,6 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.3,
     shadowRadius: 7,
     elevation: 5,
-    borderRadius: 10,
   },
   emptyContainer: {
     flex: 1,

@@ -311,3 +311,53 @@ export const getLikedDesigns = async userId => {
     return [];
   }
 };
+
+export const getViewedDesigns = async userId => {
+  try {
+    const snapshot = await firestore()
+      .collection('users')
+      .doc(userId)
+      .collection('viewedDesigns')
+      .orderBy('viewedAt', 'desc')
+      .get();
+
+    const designIds = snapshot.docs.map(doc => doc.data().designId);
+
+    if (designIds.length === 0) return [];
+
+    // Fetch real designs from designs collection
+    const chunks = [];
+    for (let i = 0; i < designIds.length; i += 10) {
+      const chunk = designIds.slice(i, i + 10);
+      const res = await firestore()
+        .collection('designs')
+        .where(firestore.FieldPath.documentId(), 'in', chunk)
+        .get();
+
+      chunks.push(...res.docs.map(doc => ({id: doc.id, ...doc.data()})));
+    }
+
+    return chunks;
+  } catch (error) {
+    console.error('Error fetching viewed designs:', error);
+    return [];
+  }
+};
+
+export const getUserGroupChats = async userId => {
+  try {
+    const snapshot = await firestore()
+      .collection('chats')
+      .where('isGroup', '==', true)
+      .where('members', 'array-contains', userId)
+      .get();
+
+    return snapshot.docs.map(doc => ({
+      id: doc.id,
+      ...doc.data(),
+    }));
+  } catch (error) {
+    console.error('Error fetching group chats:', error);
+    return [];
+  }
+};

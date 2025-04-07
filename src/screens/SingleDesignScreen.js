@@ -24,6 +24,7 @@ import Header from '../components/Header';
 import {timeAgo, downloadImage} from '../helpers';
 import generalStyles from '../assets/styles/generalStyles';
 import Spinner from '../components/Spinner';
+import firestore from '@react-native-firebase/firestore';
 
 const SingleDesignScreen = ({route, navigation}) => {
   const {design, previousScreen} = route.params || {};
@@ -74,6 +75,28 @@ const SingleDesignScreen = ({route, navigation}) => {
   };
 
   useEffect(() => {
+    const saveViewedDesign = async () => {
+      try {
+        const userId = user._user.uid;
+        const viewedRef = firestore()
+          .collection('users')
+          .doc(userId)
+          .collection('viewedDesigns')
+          .doc(design.id);
+
+        const doc = await viewedRef.get();
+
+        if (!doc.exists) {
+          await viewedRef.set({
+            designId: design.id,
+            viewedAt: firestore.FieldValue.serverTimestamp(),
+          });
+        }
+      } catch (err) {
+        console.error('Error saving viewed design:', err);
+      }
+    };
+
     const fetchUpdatedDesign = async () => {
       try {
         const updatedDesign = await getDesignById(design.id);
@@ -97,6 +120,7 @@ const SingleDesignScreen = ({route, navigation}) => {
 
     fetchUpdatedDesign();
     fetchRelatedDesigns();
+    saveViewedDesign();
   }, []);
 
   const shareDesign = async design => {

@@ -51,6 +51,7 @@ const ChatList = ({navigation}) => {
                   photoURL = otherUser?.profileImage || null;
                 } else {
                   title = data.groupName || 'Unnamed Group';
+                  photoURL = data.groupImage || null; // ✅ Add this line
                 }
 
                 return {
@@ -58,6 +59,7 @@ const ChatList = ({navigation}) => {
                   title,
                   lastMessage: data.lastMessage?.text || 'No messages yet',
                   photoURL,
+                  unreadCount: data.unreadCount || 0, // ✅ prevent undefined
                 };
               }),
             );

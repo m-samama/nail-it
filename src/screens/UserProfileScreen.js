@@ -24,6 +24,7 @@ import {
   getLikedDesigns,
   followUser,
   unfollowUser,
+  getViewedDesigns,
 } from '../utils/firestore';
 import Header from '../components/Header';
 import AppIcon from '../components/AppIcon';
@@ -49,7 +50,7 @@ const UserProfileScreen = ({route, navigation}) => {
   const underlinePosition = useRef(new Animated.Value(0)).current;
   const tabs = ['My Art', 'My Views', 'Favorites', 'My Designs'];
   const tabWidth = (screenWidth - horizontalPadding * 2) / tabs.length;
-
+  const [viewedDesigns, setViewedDesigns] = useState([]);
   const [isFollowing, setIsFollowing] = useState(false);
 
   useEffect(() => {
@@ -72,6 +73,8 @@ const UserProfileScreen = ({route, navigation}) => {
     setLikedDesigns(liked);
     setSavedDesigns(saved);
     setIsFollowing(userData.nailCrewFollowers?.includes(currentUserId));
+    const viewed = await getViewedDesigns(userId);
+    setViewedDesigns(viewed);
   };
 
   useFocusEffect(
@@ -96,6 +99,8 @@ const UserProfileScreen = ({route, navigation}) => {
         return likedDesigns;
       case 'My Designs':
         return galleryDesigns;
+      case 'My Views':
+        return viewedDesigns;
       default:
         return [];
     }

@@ -1,3 +1,4 @@
+// 🔄 Imports remain unchanged
 import React, {
   useContext,
   useState,
@@ -19,13 +20,12 @@ import {useFocusEffect} from '@react-navigation/native';
 import {UserContext} from '../context/UserContext';
 import {
   getUserUploadedDesigns,
-  getSavedDesigns,
+  getUserGroupChats,
   getUserById,
   getLikedDesigns,
+  getViewedDesigns,
 } from '../utils/firestore';
 import AppIcon from '../components/AppIcon';
-
-// Icons
 import schedularIcon from '../assets/icons/schedular.png';
 import editIcon from '../assets/icons/editIcon.png';
 import paletteIcon from '../assets/icons/palette.png';
@@ -44,66 +44,65 @@ const ProfileScreen = ({navigation}) => {
   const [activeTab, setActiveTab] = useState(tabs[0]);
   const [galleryDesigns, setGalleryDesigns] = useState([]);
   const [likedDesigns, setLikedDesigns] = useState([]);
+  const [viewedDesigns, setViewedDesigns] = useState([]);
+  const [groupChats, setGroupChats] = useState([]);
+  const [followersData, setFollowersData] = useState([]);
+
   const underlinePosition = useRef(new Animated.Value(0)).current;
   const tabWidth = (screenWidth - horizontalPadding * 2) / tabs.length;
-  const [followersData, setFollowersData] = useState([]);
+
+  const fetchAllData = useCallback(async () => {
+    if (!user) return;
+    const userId = user._user.uid;
+
+    try {
+      const [uploaded, liked, viewed, updatedUser, groups] = await Promise.all([
+        getUserUploadedDesigns(userId),
+        getLikedDesigns(userId),
+        getViewedDesigns(userId),
+        getUserById(userId),
+        getUserGroupChats(userId),
+      ]);
+
+      setGalleryDesigns(uploaded);
+      setLikedDesigns(liked);
+      setViewedDesigns(viewed);
+      setUser(prev => ({...prev, ...updatedUser}));
+      setGroupChats(groups);
+
+      // Fetch followers
+      if (user.nailCrewFollowing?.length) {
+        const followersDetails = await Promise.all(
+          user.nailCrewFollowing.map(id => getUserById(id)),
+        );
+        setFollowersData(followersDetails.filter(Boolean));
+      }
+    } catch (err) {
+      console.error('Error fetching profile data:', err);
+    }
+  }, [user, setUser]);
+
+  useFocusEffect(
+    useCallback(() => {
+      const fetch = async () => {
+        await fetchAllData(); // already declared above
+      };
+      fetch();
+    }, [fetchAllData]),
+  );
 
   useEffect(() => {
     Animated.timing(underlinePosition, {
       toValue: tabs.indexOf(activeTab) * tabWidth + horizontalPadding,
       duration: 300,
       useNativeDriver: false,
-      isInteraction: true,
     }).start();
   }, [activeTab]);
-
-  useFocusEffect(
-    useCallback(() => {
-      const fetchData = async () => {
-        if (!user) return;
-        const userId = user._user.uid;
-        const uploadedDesigns = await getUserUploadedDesigns(userId);
-        const likedDesignsData = await getLikedDesigns(userId);
-        setGalleryDesigns(uploadedDesigns);
-        setLikedDesigns(likedDesignsData);
-      };
-
-      const refreshLoggedInUser = async () => {
-        try {
-          const updated = await getUserById(user._user.uid);
-          if (updated) {
-            setUser(prev => ({...prev, ...updated}));
-          }
-        } catch (err) {
-          console.error('Failed to refresh user:', err);
-        }
-      };
-
-      const fetchFollowers = async () => {
-        if (!user.nailCrewFollowing || user.nailCrewFollowing.length === 0)
-          return;
-        try {
-          const followersDetails = await Promise.all(
-            user.nailCrewFollowing.map(async followerId => {
-              const followerData = await getUserById(followerId);
-              return {id: followerId, ...followerData};
-            }),
-          );
-          setFollowersData(followersDetails);
-        } catch (error) {
-          console.error('Error fetching followers:', error);
-        }
-      };
-
-      fetchData();
-      refreshLoggedInUser();
-      fetchFollowers();
-    }, [user]),
-  );
 
   const getTabData = () => {
     if (activeTab === 'Favorites') return likedDesigns;
     if (activeTab === 'My Designs') return galleryDesigns;
+    if (activeTab === 'My Views') return viewedDesigns;
     return [];
   };
 
@@ -119,6 +118,7 @@ const ProfileScreen = ({navigation}) => {
       <FlatList
         ListHeaderComponent={
           <View>
+            {/* Header/Profile Section */}
             <View style={styles.profileHeader}>
               <View style={styles.iconColumn}>
                 <TouchableOpacity
@@ -160,15 +160,33 @@ const ProfileScreen = ({navigation}) => {
               </View>
             </View>
 
+            {/* Follower counts */}
             <View style={styles.followContainer}>
-              <Text style={styles.followText}>
-                {(user?.nailCrewFollowers ?? []).length} Followers
-              </Text>
-              <Text style={styles.followText}>
-                {(user?.nailCrewFollowing ?? []).length} Following
-              </Text>
+              <TouchableOpacity
+                onPress={() =>
+                  navigation.navigate('Home', {
+                    screen: 'FollowersList',
+                    params: {mode: 'followers'},
+                  })
+                }>
+                <Text style={styles.followText}>
+                  {(user?.nailCrewFollowers ?? []).length} Followers
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={() =>
+                  navigation.navigate('Home', {
+                    screen: 'FollowersList',
+                    params: {mode: 'following'},
+                  })
+                }>
+                <Text style={styles.followText}>
+                  {(user?.nailCrewFollowing ?? []).length} Following
+                </Text>
+              </TouchableOpacity>
             </View>
 
+            {/* Nail Art Crew Preview (Groups) */}
             <View style={styles.sectionContainer}>
               <View style={styles.sectionHeader}>
                 <Text style={styles.sectionTitle}>My Nail Art Crew</Text>
@@ -176,6 +194,7 @@ const ProfileScreen = ({navigation}) => {
                   onPress={() =>
                     navigation.navigate('Home', {
                       screen: 'FollowersList',
+                      params: {mode: 'groups'},
                     })
                   }>
                   <Text style={styles.showAll}>Show All</Text>
@@ -183,7 +202,7 @@ const ProfileScreen = ({navigation}) => {
               </View>
 
               <FlatList
-                data={followersData.slice(0, 5)}
+                data={groupChats.slice(0, 5)}
                 horizontal
                 keyExtractor={item => item.id}
                 showsHorizontalScrollIndicator={false}
@@ -192,14 +211,14 @@ const ProfileScreen = ({navigation}) => {
                   <TouchableOpacity
                     style={styles.followerCard}
                     onPress={() =>
-                      navigation.navigate('Home', {
-                        screen: 'UserProfile',
-                        params: {userId: item.id},
+                      navigation.navigate('ChatRoom', {
+                        chatId: item.id,
+                        chatName: item.groupName,
                       })
                     }>
-                    {item.profileImage ? (
+                    {item.groupImage ? (
                       <Image
-                        source={{uri: item.profileImage}}
+                        source={{uri: item.groupImage}}
                         style={styles.followerAvatar}
                       />
                     ) : (
@@ -210,6 +229,7 @@ const ProfileScreen = ({navigation}) => {
               />
             </View>
 
+            {/* Tab Navigation */}
             <View style={styles.tabsWrapper}>
               <View style={styles.navContainer}>
                 {tabs.map((tab, index) => (
@@ -252,10 +272,7 @@ const ProfileScreen = ({navigation}) => {
             onPress={() =>
               navigation.navigate('Home', {
                 screen: 'SingleDesign',
-                params: {
-                  design: item,
-                  previousScreen: 'Profile',
-                },
+                params: {design: item, previousScreen: 'Profile'},
               })
             }>
             <Image source={{uri: item.imageUrl}} style={styles.image} />

@@ -13,13 +13,17 @@ import firestore from '@react-native-firebase/firestore';
 import {UserContext} from '../context/UserContext';
 import {getUserById} from '../utils/firestore';
 import {useRoute, useNavigation} from '@react-navigation/native';
+import {uploadFile} from '../utils/storage'; // Assumes same pattern
+import {launchImageLibrary} from 'react-native-image-picker';
+import {updateGroupImage} from '../utils/chatService';
+import Spinner from '../components/Spinner';
 
 const EditGroupScreen = () => {
   const {user} = useContext(UserContext);
   const navigation = useNavigation();
   const route = useRoute();
   const {chatId} = route.params;
-
+  const [uploading, setUploading] = useState(false);
   const [groupName, setGroupName] = useState('');
   const [members, setMembers] = useState([]);
   const [allConnections, setAllConnections] = useState([]);
@@ -66,7 +70,29 @@ const EditGroupScreen = () => {
       });
     navigation.goBack();
   };
+  const handleImageChange = async () => {
+    const result = await launchImageLibrary({mediaType: 'photo'});
+    if (result?.assets?.length) {
+      const uri = result.assets[0].uri;
 
+      try {
+        setUploading(true); // ⬅️ Start loader
+
+        const imageUrl = await uploadFile(
+          `group_images/${chatId}/${Date.now()}.jpg`,
+          uri,
+        );
+
+        await updateGroupImage(chatId, imageUrl);
+        Alert.alert('Success', 'Group image updated!');
+      } catch (err) {
+        console.error('❌ Failed to upload group image:', err);
+        Alert.alert('Error', 'Failed to upload group image.');
+      } finally {
+        setUploading(false); // ⬅️ End loader
+      }
+    }
+  };
   const toggleMember = selectedUser => {
     const exists = members.find(m => m.id === selectedUser.id);
     if (exists) {
@@ -100,6 +126,14 @@ const EditGroupScreen = () => {
       },
     ]);
   };
+  if (uploading) {
+    return (
+      <SafeAreaView style={styles.loadingContainer}>
+        <Spinner />
+        <Text style={styles.uploadingText}>Uploading image...</Text>
+      </SafeAreaView>
+    );
+  }
 
   return (
     <SafeAreaView style={styles.container}>
@@ -125,6 +159,9 @@ const EditGroupScreen = () => {
           );
         }}
       />
+      <TouchableOpacity style={styles.uploadButton} onPress={handleImageChange}>
+        <Text style={styles.uploadText}>Change Group Image</Text>
+      </TouchableOpacity>
       <TouchableOpacity style={styles.button} onPress={updateGroup}>
         <Text style={styles.buttonText}>Save Changes</Text>
       </TouchableOpacity>
@@ -166,4 +203,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   buttonText: {color: '#fff', fontWeight: 'bold'},
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: '#fff',
+  },
+  uploadingText: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: '#C85D7C',
+  },
 });
