@@ -17,6 +17,7 @@ import ChatList from './src/screens/ChatList';
 import NewChat from './src/screens/NewChat';
 import CreateGroupScreen from './src/screens/CreateGroupScreen';
 import EditGroupScreen from './src/screens/EditGroupScreen';
+import MoodboardScreen from './src/screens/MoodboardScreen';
 
 const Stack = createNativeStackNavigator();
 
@@ -57,6 +58,7 @@ const App = () => {
             <Stack.Screen name="NewChat" component={NewChat} />
             <Stack.Screen name="CreateGroup" component={CreateGroupScreen} />
             <Stack.Screen name="EditGroup" component={EditGroupScreen} />
+            <Stack.Screen name="MoodboardScreen" component={MoodboardScreen} />
           </>
         )}
       </Stack.Navigator>

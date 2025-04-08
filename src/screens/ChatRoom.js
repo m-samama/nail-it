@@ -1,5 +1,13 @@
 import React, {useEffect, useState, useContext} from 'react';
-import {Text, FlatList, StyleSheet, TouchableOpacity} from 'react-native';
+import {
+  Text,
+  FlatList,
+  StyleSheet,
+  TouchableOpacity,
+  KeyboardAvoidingView,
+  Platform,
+  View,
+} from 'react-native';
 import firestore from '@react-native-firebase/firestore';
 import {UserContext} from '../context/UserContext';
 import {listenToMessages} from '../utils/chatService';
@@ -52,31 +60,37 @@ const ChatRoom = ({route}) => {
   };
 
   return (
-    <SafeAreaView style={styles.container}>
-      {isGroup && isAdmin && (
-        <TouchableOpacity style={styles.editButton} onPress={handleEditGroup}>
-          <Text style={styles.editButtonText}>Edit Group</Text>
-        </TouchableOpacity>
-      )}
-
-      <FlatList
-        style={{flex: 1}}
-        data={messages}
-        keyExtractor={item => item.id}
-        renderItem={({item}) => (
-          <MessageBubble
-            message={item}
-            isOwn={item.senderId === user._user.uid}
-            chatId={chatId}
-            isGroup={chat.isGroup}
-            adminId={chat.admin}
-          />
+    <SafeAreaView style={styles.safeArea}>
+      <KeyboardAvoidingView
+        style={styles.container}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        keyboardVerticalOffset={10}>
+        {isGroup && isAdmin && (
+          <TouchableOpacity style={styles.editButton} onPress={handleEditGroup}>
+            <Text style={styles.editButtonText}>Edit Group</Text>
+          </TouchableOpacity>
         )}
-        contentContainerStyle={styles.messageList}
-        keyboardShouldPersistTaps="handled"
-      />
 
-      <MessageInput chatId={chatId} />
+        <FlatList
+          data={messages}
+          keyExtractor={item => item.id}
+          renderItem={({item}) => (
+            <MessageBubble
+              message={item}
+              isOwn={item.senderId === user._user.uid}
+              chatId={chatId}
+              isGroup={chat.isGroup}
+              adminId={chat.admin}
+            />
+          )}
+          contentContainerStyle={styles.messageList}
+          keyboardShouldPersistTaps="handled"
+        />
+
+        <View style={styles.inputWrapper}>
+          <MessageInput chatId={chatId} />
+        </View>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 };
@@ -84,21 +98,35 @@ const ChatRoom = ({route}) => {
 export default ChatRoom;
 
 const styles = StyleSheet.create({
+  safeArea: {
+    flex: 1,
+    backgroundColor: '#fff',
+  },
   container: {
     flex: 1,
     backgroundColor: '#fff',
   },
-  messageList: {
-    padding: 10,
-    paddingBottom: 20,
-  },
   editButton: {
     backgroundColor: '#C85D7C',
-    padding: 10,
+    paddingVertical: 12,
+    paddingHorizontal: 24,
+    margin: 20,
+    borderRadius: 10,
     alignItems: 'center',
+    alignSelf: 'center',
   },
   editButtonText: {
     color: '#fff',
     fontWeight: 'bold',
+    fontSize: 14,
+  },
+  messageList: {
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+  },
+  inputWrapper: {
+    paddingHorizontal: 16,
+    paddingBottom: 8,
+    backgroundColor: '#fff',
   },
 });

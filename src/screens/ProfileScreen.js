@@ -128,7 +128,10 @@ const ProfileScreen = ({navigation}) => {
                 <TouchableOpacity onPress={() => {}}>
                   <AppIcon iconSource={paletteIcon} color={'black'} size={20} />
                 </TouchableOpacity>
-                <TouchableOpacity onPress={() => {}}>
+                <TouchableOpacity
+                  onPress={() => {
+                    navigation.navigate('MoodboardScreen');
+                  }}>
                   <AppIcon
                     iconSource={schedularIcon}
                     color={'black'}

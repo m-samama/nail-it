@@ -30,7 +30,8 @@ target 'nailit' do
   pod 'RNFBFirestore', :path => '../node_modules/@react-native-firebase/firestore'
   pod 'RNFBStorage', :path => '../node_modules/@react-native-firebase/storage'
   pod 'GoogleSignIn'
-  
+  pod 'react-native-view-shot', :path => '../node_modules/react-native-view-shot'
+
 
 
 

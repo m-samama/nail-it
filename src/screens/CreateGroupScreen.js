@@ -1,4 +1,3 @@
-// screens/CreateGroupScreen.js
 import React, {useContext, useEffect, useState} from 'react';
 import {
   View,
@@ -8,11 +7,12 @@ import {
   TouchableOpacity,
   StyleSheet,
   SafeAreaView,
+  Image,
 } from 'react-native';
 import {UserContext} from '../context/UserContext';
 import {getUserById} from '../utils/firestore';
 import {createGroupChat} from '../utils/chatService';
-import firestore from '@react-native-firebase/firestore';
+
 const CreateGroupScreen = ({navigation}) => {
   const {user} = useContext(UserContext);
   const [groupName, setGroupName] = useState('');
@@ -25,26 +25,22 @@ const CreateGroupScreen = ({navigation}) => {
         ...(user?.nailCrewFollowers || []),
         ...(user?.nailCrewFollowing || []),
       ]);
-      const validIds = Array.from(allIds).filter(Boolean); // Remove undefined/null
 
       const usersData = await Promise.all(
-        validIds.map(async uid => {
-          const user = await getUserById(uid);
-          if (!user) console.warn('🚫 No user found for UID:', uid);
-          return user;
-        }),
+        Array.from(allIds).map(uid => getUserById(uid)),
       );
 
       setUsers(usersData.filter(Boolean));
     };
+
     loadConnections();
   }, []);
 
   const toggleSelectUser = userId => {
     if (selectedUsers.includes(userId)) {
-      setSelectedUsers(selectedUsers.filter(id => id !== userId));
+      setSelectedUsers(prev => prev.filter(id => id !== userId));
     } else {
-      setSelectedUsers([...selectedUsers, userId]);
+      setSelectedUsers(prev => [...prev, userId]);
     }
   };
 
@@ -57,7 +53,7 @@ const CreateGroupScreen = ({navigation}) => {
       groupName,
     );
 
-    navigation.navigate('ChatRoom', {
+    navigation.replace('ChatRoom', {
       chatId,
       chatName: groupName,
     });
@@ -67,25 +63,40 @@ const CreateGroupScreen = ({navigation}) => {
     <SafeAreaView style={styles.container}>
       <Text style={styles.title}>Create New Group</Text>
       <TextInput
-        placeholder="Group Name"
+        placeholder="Enter group name"
         value={groupName}
         onChangeText={setGroupName}
         style={styles.input}
       />
+
       <FlatList
         data={users}
         keyExtractor={item => item.id}
-        renderItem={({item}) => (
-          <TouchableOpacity
-            style={[
-              styles.userItem,
-              selectedUsers.includes(item.id) && styles.selected,
-            ]}
-            onPress={() => toggleSelectUser(item.id)}>
-            <Text style={styles.userName}>{item.name}</Text>
-          </TouchableOpacity>
-        )}
+        contentContainerStyle={styles.listContainer}
+        renderItem={({item}) => {
+          const isSelected = selectedUsers.includes(item.id);
+
+          return (
+            <TouchableOpacity
+              onPress={() => toggleSelectUser(item.id)}
+              style={[styles.chatItem, isSelected && styles.selectedItem]}>
+              <Image
+                source={{
+                  uri: item.profileImage || 'https://via.placeholder.com/50',
+                }}
+                style={styles.chatProfileImage}
+              />
+              <View style={styles.chatTextBubble}>
+                <Text style={styles.chatTitle}>{item.name}</Text>
+                <Text style={styles.accountType}>
+                  {item.type === 'professional' ? 'Pro Account' : 'Personal'}
+                </Text>
+              </View>
+            </TouchableOpacity>
+          );
+        }}
       />
+
       <TouchableOpacity style={styles.createButton} onPress={handleCreateGroup}>
         <Text style={styles.createButtonText}>Create Group</Text>
       </TouchableOpacity>
@@ -98,42 +109,79 @@ export default CreateGroupScreen;
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    padding: 16,
     backgroundColor: '#fff',
+    paddingHorizontal: 16,
   },
   title: {
     fontSize: 20,
     fontWeight: 'bold',
+    paddingTop: 20,
     marginBottom: 12,
+    textAlign: 'center',
   },
   input: {
     borderColor: '#ccc',
     borderWidth: 1,
-    borderRadius: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    marginBottom: 16,
-  },
-  userItem: {
-    padding: 12,
-    borderBottomColor: '#eee',
-    borderBottomWidth: 1,
-  },
-  selected: {
-    backgroundColor: '#C85D7C22',
-  },
-  userName: {
+    borderRadius: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
     fontSize: 16,
+    marginBottom: 16,
+    marginHorizontal: 20,
+  },
+  listContainer: {
+    paddingBottom: 20,
+  },
+  chatItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 12,
+    marginBottom: 10,
+    borderRadius: 30,
+    backgroundColor: '#F4EAEA',
+    shadowColor: '#000',
+    shadowOpacity: 0.05,
+    shadowOffset: {width: 0, height: 2},
+    shadowRadius: 4,
+    elevation: 1,
+    marginHorizontal: 20,
+  },
+  selectedItem: {
+    backgroundColor: '#EAD6DC',
+    borderWidth: 1,
+    borderColor: '#C85D7C',
+  },
+  chatProfileImage: {
+    width: 50,
+    height: 50,
+    borderRadius: 25,
+    marginRight: 12,
+    backgroundColor: '#ccc',
+  },
+  chatTextBubble: {
+    flex: 1,
+  },
+  chatTitle: {
+    fontSize: 15,
+    fontWeight: '600',
+    color: '#111',
+  },
+  accountType: {
+    fontSize: 13,
+    color: 'gray',
   },
   createButton: {
     backgroundColor: '#C85D7C',
-    padding: 14,
+    paddingVertical: 14,
+    marginHorizontal: 20,
+    marginTop: 16,
+    marginBottom: 30,
     alignItems: 'center',
-    borderRadius: 8,
-    marginTop: 20,
+    borderRadius: 12,
   },
   createButtonText: {
     color: '#fff',
     fontWeight: 'bold',
+    fontSize: 16,
   },
 });

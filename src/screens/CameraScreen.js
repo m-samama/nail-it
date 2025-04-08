@@ -8,11 +8,13 @@ import {
   Platform,
   Dimensions,
   Pressable,
+  Image,
 } from 'react-native';
 import {Camera, useCameraDevices} from 'react-native-vision-camera';
 import {useFrameProcessor} from 'react-native-vision-camera';
 import {runOnJS} from 'react-native-reanimated';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
+import {getFiltersByType} from '../utils/firestore';
 
 const screenHeight = Dimensions.get('window').height;
 const BASE_MENU_HEIGHT = Math.min(180, Math.max(100, screenHeight * 0.22));
@@ -24,6 +26,7 @@ const CameraScreen = () => {
   const [selectedDevice, setSelectedDevice] = useState(null);
   const [activeTab, setActiveTab] = useState(null);
   const devices = useCameraDevices();
+  const [filters, setFilters] = useState([]);
 
   const frameProcessor = useFrameProcessor(frame => {
     'worklet';
@@ -57,22 +60,42 @@ const CameraScreen = () => {
     }
   };
 
-  const toggleTab = (tab, event) => {
+  const toggleTab = async (tab, event) => {
     event.stopPropagation();
-    setActiveTab(prev => (prev === tab ? null : tab));
+    if (activeTab === tab) {
+      setActiveTab(null);
+      setFilters([]);
+    } else {
+      setActiveTab(tab);
+      const fetchedFilters = await getFiltersByType(tab);
+      setFilters(fetchedFilters);
+    }
   };
 
   const renderTabContent = () => {
-    switch (activeTab) {
-      case 'shape':
-        return <Text style={styles.menuContentText}>Select a nail shape</Text>;
-      case 'color':
-        return <Text style={styles.menuContentText}>Pick a base color</Text>;
-      case 'print':
-        return <Text style={styles.menuContentText}>Apply a print style</Text>;
-      default:
-        return null;
+    if (filters.length === 0) {
+      return <Text style={styles.menuContentText}>No {activeTab} filters</Text>;
     }
+
+    return (
+      <View
+        style={{
+          flexDirection: 'row',
+          flexWrap: 'wrap',
+          gap: 10,
+          justifyContent: 'center',
+        }}>
+        {filters.map(filter => (
+          <TouchableOpacity key={filter.id} style={{alignItems: 'center'}}>
+            <Image
+              source={{uri: filter.imageURL}}
+              style={{width: 60, height: 60, borderRadius: 8}}
+            />
+            <Text style={{color: 'white', fontSize: 12}}>{filter.name}</Text>
+          </TouchableOpacity>
+        ))}
+      </View>
+    );
   };
 
   if (!hasPermission || !selectedDevice) {

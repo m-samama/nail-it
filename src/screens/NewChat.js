@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   StyleSheet,
   SafeAreaView,
+  Image,
 } from 'react-native';
 import {UserContext} from '../context/UserContext';
 import {getUserById} from '../utils/firestore';
@@ -33,32 +34,38 @@ const NewChat = ({navigation}) => {
   }, []);
 
   const handleUserPress = async selectedUser => {
-    console.log('🟡 Pressed user:', selectedUser.name);
-    console.log(selectedUser.id);
-
     const chatId = await createOrGetSingleChat(user._user.uid, selectedUser.id);
-    console.log('🟢 Created or got chatId:', chatId);
-
     if (chatId) {
       navigation.navigate('ChatRoom', {
         chatId,
         chatName: selectedUser.name,
       });
-    } else {
-      console.warn('❌ Failed to get or create chat');
     }
   };
 
   return (
     <SafeAreaView style={styles.container}>
+      <Text style={styles.title}>Start a New Chat</Text>
       <FlatList
         data={users}
         keyExtractor={item => item.id}
+        contentContainerStyle={styles.listContainer}
         renderItem={({item}) => (
           <TouchableOpacity
-            style={styles.userItem}
+            style={styles.chatItem}
             onPress={() => handleUserPress(item)}>
-            <Text style={styles.userName}>{item.name}</Text>
+            <Image
+              source={{
+                uri: item.profileImage || 'https://via.placeholder.com/50',
+              }}
+              style={styles.chatProfileImage}
+            />
+            <View style={styles.chatTextBubble}>
+              <Text style={styles.chatTitle}>{item.name}</Text>
+              <Text style={styles.accountType}>
+                {item.type === 'professional' ? 'Pro Account' : 'Personal'}
+              </Text>
+            </View>
           </TouchableOpacity>
         )}
         ListEmptyComponent={
@@ -78,13 +85,50 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#fff',
   },
-  userItem: {
-    padding: 15,
-    borderBottomColor: '#eee',
-    borderBottomWidth: 1,
+  title: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    paddingHorizontal: 16,
+    paddingTop: 20,
+    paddingBottom: 10,
   },
-  userName: {
-    fontSize: 16,
+  listContainer: {
+    paddingBottom: 20,
+  },
+  chatItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 12,
+    marginHorizontal: 16,
+    marginVertical: 6,
+    borderRadius: 30,
+    backgroundColor: '#F4EAEA',
+    shadowColor: '#000',
+    shadowOpacity: 0.05,
+    shadowOffset: {width: 0, height: 2},
+    shadowRadius: 4,
+    elevation: 1,
+    position: 'relative',
+  },
+  chatProfileImage: {
+    width: 50,
+    height: 50,
+    borderRadius: 25,
+    marginRight: 12,
+    backgroundColor: '#ccc',
+  },
+  chatTextBubble: {
+    flex: 1,
+    paddingVertical: 4,
+  },
+  chatTitle: {
+    fontSize: 15,
+    fontWeight: '600',
+    color: '#111',
+  },
+  accountType: {
+    fontSize: 13,
+    color: 'gray',
   },
   empty: {
     marginTop: 50,

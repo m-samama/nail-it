@@ -361,3 +361,28 @@ export const getUserGroupChats = async userId => {
     return [];
   }
 };
+
+export const getFiltersByType = async type => {
+  try {
+    const snapshot = await firestore()
+      .collection('filters')
+      .where('type', '==', type)
+      .orderBy('createdAt', 'desc')
+      .get();
+
+    return snapshot.docs.map(doc => ({id: doc.id, ...doc.data()}));
+  } catch (error) {
+    console.error('🔥 Error fetching filters:', error);
+    return [];
+  }
+};
+
+export const getMoodboardTemplates = async () => {
+  try {
+    const snapshot = await firestore().collection('moodboardTemplates').get();
+    return snapshot.docs.map(doc => ({id: doc.id, ...doc.data()}));
+  } catch (err) {
+    console.error('Error fetching templates:', err);
+    return [];
+  }
+};
