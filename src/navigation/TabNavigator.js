@@ -161,13 +161,12 @@ const styles = StyleSheet.create({
     // paddingBottom: 6,
   },
   logo: {
-    width: 32,
-    height: 26,
+    width: 34,
+    height: 28,
     resizeMode: 'contain',
-    marginRight: 6,
   },
   logoText: {
-    width: 80,
+    width: 85,
     height: 26,
     paddingTop: 5,
   },

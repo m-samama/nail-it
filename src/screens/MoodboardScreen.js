@@ -8,6 +8,7 @@ import {
   ScrollView,
   FlatList,
   StatusBar,
+  Image,
 } from 'react-native';
 import {launchImageLibrary} from 'react-native-image-picker';
 import ViewShot from 'react-native-view-shot';
@@ -23,11 +24,36 @@ import {
 } from '../components/moodboards/templates';
 
 const templates = [
-  {key: 'vogue', name: 'Vogue Spread', component: VogueSpread},
-  {key: 'stack', name: 'Lookbook Stack', component: LookbookStack},
-  {key: 'polaroid', name: 'Polaroid Chic', component: PolaroidChic},
-  {key: 'runway', name: 'Runway Row', component: RunwayRow},
-  {key: 'designer', name: 'Designer Focus', component: DesignerFocus},
+  {
+    key: 'vogue',
+    name: 'Vogue Spread',
+    component: VogueSpread,
+    preview: require('../assets/moodboardPreviews/vogue.jpg'),
+  },
+  {
+    key: 'stack',
+    name: 'Lookbook Stack',
+    component: LookbookStack,
+    preview: require('../assets/moodboardPreviews/stack.jpg'),
+  },
+  {
+    key: 'polaroid',
+    name: 'Polaroid Chic',
+    component: PolaroidChic,
+    preview: require('../assets/moodboardPreviews/polaroid.jpg'),
+  },
+  {
+    key: 'runway',
+    name: 'Runway Row',
+    component: RunwayRow,
+    preview: require('../assets/moodboardPreviews/runway.jpg'),
+  },
+  {
+    key: 'designer',
+    name: 'Designer Focus',
+    component: DesignerFocus,
+    preview: require('../assets/moodboardPreviews/designer.jpg'),
+  },
 ];
 
 const MoodboardScreen = () => {
@@ -83,30 +109,26 @@ const MoodboardScreen = () => {
 
       <Text style={styles.title}>Choose Your Moodboard Style</Text>
 
-      <FlatList
-        horizontal
-        data={templates}
-        keyExtractor={item => item.key}
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.templateList}
-        renderItem={({item}) => (
+      <View style={styles.templateScrollContainer}>
+        {templates.map(item => (
           <TouchableOpacity
+            key={item.key}
             onPress={() => setSelectedTemplate(item)}
             style={[
-              styles.templateButton,
-              selectedTemplate.key === item.key && styles.selectedButton,
+              styles.fullTemplateCard,
+              selectedTemplate.key === item.key && styles.selectedCard,
             ]}>
+            <Image source={item.preview} style={styles.fullPreviewImage} />
             <Text
-              style={
-                selectedTemplate.key === item.key
-                  ? styles.selectedText
-                  : styles.templateText
-              }>
+              style={[
+                styles.templateText,
+                selectedTemplate.key === item.key && styles.selectedText,
+              ]}>
               {item.name}
             </Text>
           </TouchableOpacity>
-        )}
-      />
+        ))}
+      </View>
 
       <TouchableOpacity style={styles.pickButton} onPress={pickImages}>
         <Text style={styles.pickText}>
@@ -167,15 +189,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#C85D7C',
     borderColor: '#C85D7C',
   },
-  templateText: {
-    fontSize: 14,
-    color: '#555',
-  },
-  selectedText: {
-    fontSize: 14,
-    color: '#fff',
-    fontWeight: 'bold',
-  },
+
   pickButton: {
     marginVertical: 20,
     backgroundColor: '#C85D7C',
@@ -203,6 +217,47 @@ const styles = StyleSheet.create({
   saveText: {
     color: '#fff',
     fontSize: 16,
+    fontWeight: 'bold',
+  },
+  previewImage: {
+    width: 80,
+    height: 80,
+    borderRadius: 10,
+    marginBottom: 5,
+    resizeMode: 'cover',
+  },
+  templateScrollContainer: {
+    marginBottom: 20,
+  },
+
+  fullTemplateCard: {
+    marginBottom: 15,
+    borderRadius: 12,
+    overflow: 'hidden',
+    borderWidth: 2,
+    borderColor: '#ccc',
+  },
+
+  selectedCard: {
+    borderColor: '#C85D7C',
+  },
+
+  fullPreviewImage: {
+    width: '100%',
+    height: 300,
+    resizeMode: 'cover',
+  },
+
+  templateText: {
+    fontSize: 16,
+    textAlign: 'center',
+    paddingVertical: 8,
+    fontWeight: '500',
+    color: '#333',
+  },
+
+  selectedText: {
+    color: '#C85D7C',
     fontWeight: 'bold',
   },
 });
