@@ -1,4 +1,3 @@
-// ...same imports
 import React, {useEffect, useState} from 'react';
 import {
   View,
@@ -9,6 +8,7 @@ import {
   Dimensions,
   Pressable,
   Image,
+  ScrollView,
 } from 'react-native';
 import {Camera, useCameraDevices} from 'react-native-vision-camera';
 import {useFrameProcessor} from 'react-native-vision-camera';
@@ -69,6 +69,7 @@ const CameraScreen = () => {
       setActiveTab(tab);
       const fetchedFilters = await getFiltersByType(tab);
       setFilters(fetchedFilters);
+      console.log('Print Filters:', fetchedFilters);
     }
   };
 
@@ -78,22 +79,20 @@ const CameraScreen = () => {
     }
 
     return (
-      <View
-        style={{
-          flexDirection: 'row',
-          flexWrap: 'wrap',
-          gap: 10,
-          justifyContent: 'center',
-        }}>
-        {filters.map(filter => (
-          <TouchableOpacity key={filter.id} style={{alignItems: 'center'}}>
-            <Image
-              source={{uri: filter.imageURL}}
-              style={{width: 60, height: 60, borderRadius: 8}}
-            />
-            <Text style={{color: 'white', fontSize: 12}}>{filter.name}</Text>
-          </TouchableOpacity>
-        ))}
+      <View style={styles.horizontalWrapper}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+          {filters.map(filter => (
+            <TouchableOpacity key={filter.id} style={styles.filterItem}>
+              <Image
+                source={{uri: filter.imageURL}}
+                style={styles.filterImage}
+              />
+              {activeTab !== 'print' && (
+                <Text style={styles.filterLabel}>{filter.name}</Text>
+              )}
+            </TouchableOpacity>
+          ))}
+        </ScrollView>
       </View>
     );
   };
@@ -107,16 +106,18 @@ const CameraScreen = () => {
   }
 
   return (
-    <Pressable
-      style={{flex: 1, marginTop: 32}}
-      onPress={() => {
-        if (activeTab) setActiveTab(null);
-      }}>
-      <Camera
+    <View style={{flex: 1}}>
+      <Pressable
         style={StyleSheet.absoluteFill}
-        device={selectedDevice}
-        isActive={true}
-      />
+        onPress={() => {
+          if (activeTab) setActiveTab(null);
+        }}>
+        <Camera
+          style={StyleSheet.absoluteFill}
+          device={selectedDevice}
+          isActive={true}
+        />
+      </Pressable>
 
       {Platform.OS === 'ios' && devices[5] && (
         <View style={styles.zoomControls}>
@@ -162,7 +163,7 @@ const CameraScreen = () => {
           <View style={styles.menuContent}>{renderTabContent()}</View>
         )}
       </View>
-    </Pressable>
+    </View>
   );
 };
 
@@ -239,7 +240,7 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   menuContent: {
-    marginTop: 60, // 👈 gives space below buttons
+    marginTop: 60,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -248,5 +249,24 @@ const styles = StyleSheet.create({
     fontSize: 14,
     marginTop: 50,
     textAlign: 'center',
+  },
+  horizontalWrapper: {
+    width: '100%',
+    alignItems: 'center',
+    marginTop: 20,
+  },
+  filterItem: {
+    alignItems: 'center',
+    marginHorizontal: 10,
+  },
+  filterImage: {
+    width: 60,
+    height: 60,
+    borderRadius: 8,
+  },
+  filterLabel: {
+    color: 'white',
+    fontSize: 12,
+    marginTop: 4,
   },
 });

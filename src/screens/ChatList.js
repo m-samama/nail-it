@@ -38,7 +38,7 @@ const ChatList = ({navigation}) => {
               snapshot.docs.map(async doc => {
                 const data = doc.data();
 
-                let title = 'Group';
+                let title = 'Community';
                 let photoURL = null;
 
                 if (!data.isGroup) {
@@ -50,7 +50,7 @@ const ChatList = ({navigation}) => {
                   title = otherUser?.name || 'User';
                   photoURL = otherUser?.profileImage || null;
                 } else {
-                  title = data.groupName || 'Unnamed Group';
+                  title = data.groupName || 'Unnamed Community';
                   photoURL = data.groupImage || null; // ✅ Add this line
                 }
 
@@ -113,7 +113,7 @@ const ChatList = ({navigation}) => {
           <TouchableOpacity
             style={styles.chatButton}
             onPress={() => navigation.navigate('CreateGroup')}>
-            <Text style={styles.chatButtonText}>+ Group</Text>
+            <Text style={styles.chatButtonText}>+ Community</Text>
           </TouchableOpacity>
         </View>
       </View>

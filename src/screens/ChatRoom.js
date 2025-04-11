@@ -67,7 +67,7 @@ const ChatRoom = ({route}) => {
         keyboardVerticalOffset={10}>
         {isGroup && isAdmin && (
           <TouchableOpacity style={styles.editButton} onPress={handleEditGroup}>
-            <Text style={styles.editButtonText}>Edit Group</Text>
+            <Text style={styles.editButtonText}>Edit Community</Text>
           </TouchableOpacity>
         )}
 

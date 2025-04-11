@@ -367,7 +367,6 @@ export const getFiltersByType = async type => {
     const snapshot = await firestore()
       .collection('filters')
       .where('type', '==', type)
-      .orderBy('createdAt', 'desc')
       .get();
 
     return snapshot.docs.map(doc => ({id: doc.id, ...doc.data()}));

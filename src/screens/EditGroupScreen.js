@@ -84,10 +84,10 @@ const EditGroupScreen = () => {
         );
 
         await updateGroupImage(chatId, imageUrl);
-        Alert.alert('Success', 'Group image updated!');
+        Alert.alert('Success', 'Community image updated!');
       } catch (err) {
         console.error('❌ Failed to upload group image:', err);
-        Alert.alert('Error', 'Failed to upload group image.');
+        Alert.alert('Error', 'Failed to upload Community image.');
       } finally {
         setUploading(false); // ⬅️ End loader
       }
@@ -105,7 +105,7 @@ const EditGroupScreen = () => {
   };
 
   const clearMessages = () => {
-    Alert.alert('Confirm', 'Erase all messages in this group?', [
+    Alert.alert('Confirm', 'Erase all messages in this community?', [
       {text: 'Cancel'},
       {
         text: 'Erase',
@@ -137,11 +137,11 @@ const EditGroupScreen = () => {
 
   return (
     <SafeAreaView style={styles.container}>
-      <Text style={styles.title}>Edit Group</Text>
+      <Text style={styles.title}>Edit Community</Text>
       <TextInput
         value={groupName}
         onChangeText={setGroupName}
-        placeholder="Group name"
+        placeholder="Community name"
         style={styles.input}
       />
       <Text style={styles.section}>Add/Remove Members</Text>
@@ -160,7 +160,7 @@ const EditGroupScreen = () => {
         }}
       />
       <TouchableOpacity style={styles.uploadButton} onPress={handleImageChange}>
-        <Text style={styles.uploadText}>Change Group Image</Text>
+        <Text style={styles.uploadText}>Change Community Image</Text>
       </TouchableOpacity>
       <TouchableOpacity style={styles.button} onPress={updateGroup}>
         <Text style={styles.buttonText}>Save Changes</Text>

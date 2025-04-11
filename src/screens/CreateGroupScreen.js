@@ -61,9 +61,9 @@ const CreateGroupScreen = ({navigation}) => {
 
   return (
     <SafeAreaView style={styles.container}>
-      <Text style={styles.title}>Create New Group</Text>
+      <Text style={styles.title}>Create New Community</Text>
       <TextInput
-        placeholder="Enter group name"
+        placeholder="Enter Community name"
         value={groupName}
         onChangeText={setGroupName}
         style={styles.input}
@@ -98,7 +98,7 @@ const CreateGroupScreen = ({navigation}) => {
       />
 
       <TouchableOpacity style={styles.createButton} onPress={handleCreateGroup}>
-        <Text style={styles.createButtonText}>Create Group</Text>
+        <Text style={styles.createButtonText}>Create Community</Text>
       </TouchableOpacity>
     </SafeAreaView>
   );

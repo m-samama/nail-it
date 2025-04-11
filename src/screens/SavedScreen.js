@@ -11,6 +11,7 @@ import Header from '../components/Header';
 import Spinner from '../components/Spinner';
 import AppIcon from '../components/AppIcon';
 import cameraIcon from '../assets/icons/camera.png';
+import heartIcon from '../assets/icons/heart.png';
 import {UserContext} from '../context/UserContext';
 import {getLikedDesigns} from '../utils/firestore';
 
@@ -55,6 +56,9 @@ const SavedScreen = ({navigation}) => {
               <Image source={{uri: item.imageUrl}} style={styles.image} />
               <View style={styles.iconContainer}>
                 <AppIcon iconSource={cameraIcon} size={20} color={'#C85D7C'} />
+              </View>
+              <View style={styles.iconContainer2}>
+                <AppIcon iconSource={heartIcon} size={20} color={'#C85D7C'} />
               </View>
             </View>
           </TouchableOpacity>
@@ -115,6 +119,21 @@ const styles = StyleSheet.create({
     position: 'absolute',
     bottom: 8,
     right: 8,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: 'white',
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: '#000',
+    shadowOpacity: 0.3,
+    shadowRadius: 7,
+    elevation: 5,
+  },
+  iconContainer2: {
+    position: 'absolute',
+    bottom: 8,
+    right: 45,
     width: 32,
     height: 32,
     borderRadius: 16,
