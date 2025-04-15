@@ -7,8 +7,11 @@ import {
   KeyboardAvoidingView,
   Platform,
   View,
+  Image,
+  Modal,
 } from 'react-native';
 import firestore from '@react-native-firebase/firestore';
+import {getUserById} from '../utils/firestore';
 import {UserContext} from '../context/UserContext';
 import {listenToMessages} from '../utils/chatService';
 import MessageInput from '../components/MessageInput';
@@ -20,11 +23,13 @@ const ChatRoom = ({route}) => {
   const {chatId, chatName} = route.params;
   const {user} = useContext(UserContext);
   const navigation = useNavigation();
-
+  const [showModal, setShowModal] = useState(false);
   const [messages, setMessages] = useState([]);
-  const [isGroup, setIsGroup] = useState(false);
-  const [isAdmin, setIsAdmin] = useState(false);
   const [chat, setChat] = useState({});
+  const [otherUser, setOtherUser] = useState(null);
+  const [memberDetails, setMemberDetails] = useState([]);
+  const [selectedImage, setSelectedImage] = useState(null);
+  const isOwnMessage = senderId => senderId === user.uid;
 
   useEffect(() => {
     const unsubscribe = listenToMessages(chatId, setMessages);
@@ -32,55 +37,232 @@ const ChatRoom = ({route}) => {
   }, [chatId]);
 
   useEffect(() => {
-    const fetchChatDetails = async () => {
+    const fetchChatData = async () => {
+      if (!user || !user.uid) return;
+
       const doc = await firestore().collection('chats').doc(chatId).get();
       const data = doc.data();
+      setChat(data);
 
       if (data?.isGroup) {
-        setIsGroup(true);
-        if (data.admin === user._user.uid) {
-          setIsAdmin(true);
+        const fullMembers = await Promise.all(
+          data.members.map(uid => getUserById(uid)),
+        );
+        setMemberDetails(fullMembers.filter(Boolean));
+      } else if (data?.members?.length) {
+        const otherId = data.members.find(id => id !== user.uid);
+        if (otherId) {
+          const other = await getUserById(otherId);
+          setOtherUser(other);
         }
       }
     };
 
-    fetchChatDetails();
-  }, [chatId]);
+    fetchChatData();
+  }, [chatId, user]);
 
-  useEffect(() => {
-    const loadChatInfo = async () => {
-      const chatDoc = await firestore().collection('chats').doc(chatId).get();
-      setChat(chatDoc.data());
-    };
-    loadChatInfo();
-  }, []);
+  const goToInfo = () => {
+    setShowModal(true);
+  };
 
-  const handleEditGroup = () => {
-    navigation.navigate('EditGroup', {chatId});
+  const renderHeader = () => {
+    const imageSource = chat.isGroup
+      ? {uri: chat.groupImage || 'https://via.placeholder.com/40'}
+      : {uri: otherUser?.profileImage || 'https://via.placeholder.com/40'};
+
+    const title = chat.isGroup
+      ? chat.groupName || 'Community'
+      : otherUser?.name || '...';
+
+    return (
+      <View style={styles.header}>
+        <TouchableOpacity style={styles.headerInfo} onPress={goToInfo}>
+          <Image source={imageSource} style={styles.headerImage} />
+          <Text style={styles.headerTitle}>{title}</Text>
+        </TouchableOpacity>
+      </View>
+    );
   };
 
   return (
     <SafeAreaView style={styles.safeArea}>
+      {renderHeader()}
+      {selectedImage && (
+        <Modal
+          visible
+          transparent
+          onRequestClose={() => setSelectedImage(null)}>
+          <TouchableOpacity
+            style={{
+              flex: 1,
+              backgroundColor: 'rgba(0,0,0,0.9)',
+              justifyContent: 'center',
+              alignItems: 'center',
+            }}
+            onPress={() => setSelectedImage(null)}
+            activeOpacity={1}>
+            <Image
+              source={{uri: selectedImage}}
+              style={{
+                width: '90%',
+                height: '80%',
+                resizeMode: 'contain',
+              }}
+            />
+          </TouchableOpacity>
+        </Modal>
+      )}
+      <Modal
+        visible={showModal}
+        animationType="slide"
+        transparent
+        onRequestClose={() => setShowModal(false)}>
+        <TouchableOpacity
+          style={styles.modalOverlay}
+          activeOpacity={1}
+          onPressOut={() => setShowModal(false)}>
+          <View style={styles.modalContainer}>
+            <TouchableOpacity activeOpacity={1} style={styles.modalContent}>
+              {chat.isGroup ? (
+                <>
+                  <TouchableOpacity
+                    onPress={() => setShowModal(false)}
+                    style={styles.modalClose}>
+                    <Text style={styles.modalCloseText}>✕</Text>
+                  </TouchableOpacity>
+
+                  <Image
+                    source={{
+                      uri: chat.groupImage || 'https://via.placeholder.com/100',
+                    }}
+                    style={styles.modalImage}
+                  />
+                  <Text style={styles.modalTitle}>{chat.groupName}</Text>
+
+                  <FlatList
+                    data={memberDetails}
+                    keyExtractor={item => item.id}
+                    style={{marginTop: 10, width: '100%'}}
+                    contentContainerStyle={{paddingHorizontal: 8}}
+                    renderItem={({item}) => {
+                      const isAdmin = item.id === chat.admin;
+                      return (
+                        <TouchableOpacity
+                          style={styles.memberItem}
+                          onPress={() => {
+                            setShowModal(false);
+                            if (item.id === user.uid) {
+                              navigation.navigate('Main', {
+                                screen: 'MyProfile',
+                              });
+                            } else {
+                              navigation.navigate('Main', {
+                                screen: 'Home',
+                                params: {
+                                  screen: 'UserProfile',
+                                  params: {userId: item.id},
+                                },
+                              });
+                            }
+                          }}>
+                          <Image
+                            source={{
+                              uri:
+                                item.profileImage ||
+                                'https://via.placeholder.com/50',
+                            }}
+                            style={styles.memberImage}
+                          />
+                          <Text style={styles.memberName}>
+                            {item.name}
+                            {item.id === user.uid && (
+                              <Text style={styles.meBadge}> • Me</Text>
+                            )}
+                            {item.id === chat.admin && (
+                              <Text style={styles.adminBadge}> • Admin</Text>
+                            )}
+                          </Text>
+                        </TouchableOpacity>
+                      );
+                    }}
+                  />
+
+                  {/* 🔧 Show Edit Button if current user is admin */}
+                  {chat.admin === user.uid && (
+                    <TouchableOpacity
+                      style={styles.editGroupButton}
+                      onPress={() => {
+                        setShowModal(false);
+                        navigation.navigate('EditGroup', {chatId});
+                      }}>
+                      <Text style={styles.editGroupText}>Edit Group</Text>
+                    </TouchableOpacity>
+                  )}
+                </>
+              ) : (
+                <>
+                  <TouchableOpacity
+                    onPress={() => setShowModal(false)}
+                    style={styles.modalClose}>
+                    <Text style={styles.modalCloseText}>✕</Text>
+                  </TouchableOpacity>
+                  <Image
+                    source={{
+                      uri:
+                        otherUser?.profileImage ||
+                        'https://via.placeholder.com/100',
+                    }}
+                    style={styles.modalImage}
+                  />
+                  <Text style={styles.modalTitle}>{otherUser?.name}</Text>
+                  <Text style={styles.modalSub}>{otherUser?.country}</Text>
+                  <Text style={styles.modalBadge}>
+                    {otherUser?.type === 'professional'
+                      ? 'Professional'
+                      : 'Personal'}
+                  </Text>
+                  <TouchableOpacity
+                    style={styles.goToButton}
+                    onPress={() => {
+                      setShowModal(false);
+                      if (otherUser.id === user.uid) {
+                        navigation.navigate('Main', {
+                          screen: 'MyProfile',
+                        });
+                      } else {
+                        navigation.navigate('Main', {
+                          screen: 'Home',
+                          params: {
+                            screen: 'UserProfile',
+                            params: {userId: otherUser.id},
+                          },
+                        });
+                      }
+                    }}>
+                    <Text style={styles.goToText}>Go to Profile</Text>
+                  </TouchableOpacity>
+                </>
+              )}
+            </TouchableOpacity>
+          </View>
+        </TouchableOpacity>
+      </Modal>
+
       <KeyboardAvoidingView
         style={styles.container}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         keyboardVerticalOffset={10}>
-        {isGroup && isAdmin && (
-          <TouchableOpacity style={styles.editButton} onPress={handleEditGroup}>
-            <Text style={styles.editButtonText}>Edit Community</Text>
-          </TouchableOpacity>
-        )}
-
         <FlatList
           data={messages}
           keyExtractor={item => item.id}
           renderItem={({item}) => (
             <MessageBubble
               message={item}
-              isOwn={item.senderId === user._user.uid}
+              isOwn={isOwnMessage(item.senderId)}
               chatId={chatId}
               isGroup={chat.isGroup}
               adminId={chat.admin}
+              onImagePress={uri => setSelectedImage(uri)}
             />
           )}
           contentContainerStyle={styles.messageList}
@@ -104,29 +286,162 @@ const styles = StyleSheet.create({
   },
   container: {
     flex: 1,
-    backgroundColor: '#fff',
-  },
-  editButton: {
-    backgroundColor: '#C85D7C',
-    paddingVertical: 12,
-    paddingHorizontal: 24,
-    margin: 20,
-    borderRadius: 10,
-    alignItems: 'center',
-    alignSelf: 'center',
-  },
-  editButtonText: {
-    color: '#fff',
-    fontWeight: 'bold',
-    fontSize: 14,
   },
   messageList: {
     paddingHorizontal: 16,
-    paddingVertical: 10,
+    paddingBottom: 10,
+    gap: 8,
+    flexGrow: 1,
+    justifyContent: 'flex-end',
   },
   inputWrapper: {
     paddingHorizontal: 16,
-    paddingBottom: 8,
+    paddingBottom: Platform.OS === 'ios' ? 16 : 8,
     backgroundColor: '#fff',
+  },
+  headerTouchable: {
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: '#eee',
+    backgroundColor: '#F9F9F9',
+  },
+
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 14,
+    borderBottomWidth: 1,
+    borderBottomColor: '#eee',
+    backgroundColor: '#F9F9F9',
+    justifyContent: 'center', // ✅ center everything
+  },
+  headerInfo: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  headerImage: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    marginRight: 12,
+    backgroundColor: '#ccc',
+  },
+  headerTitle: {
+    fontSize: 17,
+    fontWeight: '600',
+    color: '#222',
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.4)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  modalContainer: {
+    width: '85%',
+    maxHeight: '80%',
+  },
+  modalContent: {
+    backgroundColor: '#fff',
+    borderRadius: 16,
+    padding: 24,
+    alignItems: 'center',
+  },
+  modalImage: {
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+    backgroundColor: '#ddd',
+    marginBottom: 12,
+  },
+  modalTitle: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    marginBottom: 4,
+  },
+  modalSub: {
+    fontSize: 14,
+    color: 'gray',
+    marginBottom: 8,
+  },
+  modalBadge: {
+    backgroundColor: '#C85D7C33',
+    color: '#C85D7C',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 12,
+    marginBottom: 16,
+  },
+  goToButton: {
+    backgroundColor: '#C85D7C',
+    paddingHorizontal: 20,
+    paddingVertical: 10,
+    borderRadius: 8,
+  },
+  goToText: {
+    color: '#fff',
+    fontWeight: 'bold',
+  },
+  memberText: {
+    fontSize: 14,
+    color: '#444',
+    marginBottom: 4,
+  },
+  modalClose: {
+    position: 'absolute',
+    top: 12,
+    right: 12,
+    zIndex: 10,
+  },
+  modalCloseText: {
+    fontSize: 22,
+    color: '#999',
+  },
+  memberImage: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: '#ccc',
+    marginRight: 10,
+  },
+  memberName: {
+    fontSize: 15,
+    fontWeight: '500',
+    color: '#333',
+  },
+  meBadge: {
+    color: '#666',
+    fontSize: 13,
+    fontWeight: '500',
+  },
+
+  adminBadge: {
+    color: '#C85D7C',
+    fontSize: 13,
+    fontWeight: 'bold',
+  },
+  editGroupButton: {
+    backgroundColor: '#C85D7C',
+    paddingVertical: 12,
+    paddingHorizontal: 24,
+    borderRadius: 12,
+    alignSelf: 'center',
+    marginTop: 16,
+  },
+  editGroupText: {
+    color: '#fff',
+    fontWeight: 'bold',
+    fontSize: 16,
+  },
+  memberItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    borderRadius: 16,
+    backgroundColor: '#F4EAEA',
+    marginBottom: 10,
+    width: '100%',
   },
 });

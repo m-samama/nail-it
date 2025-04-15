@@ -34,7 +34,7 @@ const NewChat = ({navigation}) => {
   }, []);
 
   const handleUserPress = async selectedUser => {
-    const chatId = await createOrGetSingleChat(user._user.uid, selectedUser.id);
+    const chatId = await createOrGetSingleChat(user.uid, selectedUser.id);
     if (chatId) {
       navigation.navigate('ChatRoom', {
         chatId,
@@ -107,7 +107,6 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.05,
     shadowOffset: {width: 0, height: 2},
     shadowRadius: 4,
-    elevation: 1,
     position: 'relative',
   },
   chatProfileImage: {

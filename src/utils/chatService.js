@@ -67,21 +67,17 @@ export const sendMessage = async ({
   emoji,
   imageUrl,
   type = 'text',
+  profileImage = '', // ⬅️ Add this
 }) => {
-  console.log('📤 Sending message:', {
-    chatId,
-    senderId,
-    text,
-  });
   const message = {
     senderId,
     text: text || '',
     emoji: emoji || '',
     imageUrl: imageUrl || '',
-    type, // 'text' | 'emoji' | 'image'
+    type,
+    profileImage, // ⬅️ Add this
     timestamp: firestore.FieldValue.serverTimestamp(),
   };
-  console.log('📦 Message object to save:', message);
 
   const messageRef = chatsRef.doc(chatId).collection('messages').doc();
   await messageRef.set(message);

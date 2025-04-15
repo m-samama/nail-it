@@ -66,10 +66,7 @@ const EditProfileScreen = ({navigation}) => {
     if (profileImage !== user.profileImage) {
       try {
         setUploading(true);
-        updatedProfileImage = await uploadProfileImage(
-          user._user.uid,
-          profileImage,
-        );
+        updatedProfileImage = await uploadProfileImage(user.uid, profileImage);
         if (!updatedProfileImage) {
           Alert.alert('Upload Failed', 'Profile image update failed');
           return;
@@ -89,7 +86,7 @@ const EditProfileScreen = ({navigation}) => {
       bio,
       profileImage: updatedProfileImage,
     };
-    const result = await updateUserProfile(user._user.uid, updates);
+    const result = await updateUserProfile(user.uid, updates);
     if (result.success) {
       setUser(prevUser => ({...prevUser, ...updates}));
       Alert.alert('Profile Updated', 'Your changes have been saved.');

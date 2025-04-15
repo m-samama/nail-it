@@ -7,7 +7,11 @@ export const checkUserAuth = (setUser, setIsLoading) => {
     if (currentUser) {
       try {
         const docData = await getUserDocument(currentUser.uid);
-        setUser({...currentUser, ...docData});
+        setUser({
+          uid: currentUser.uid,
+          email: currentUser.email,
+          ...docData, // Firestore data like name, profileImage, etc.
+        });
       } catch (error) {
         setUser(currentUser);
       }
@@ -53,7 +57,12 @@ export const loginWithGoogle = async setUser => {
       userDoc = userData;
     }
 
-    setUser({...user, ...userDoc});
+    setUser({
+      uid: user.uid,
+      email: user.email,
+      ...userDoc,
+    });
+
     console.log('✅ User authenticated & data stored successfully!');
     return user;
   } catch (error) {

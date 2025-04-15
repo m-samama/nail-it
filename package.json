@@ -32,7 +32,7 @@
     "firebase": "^11.4.0",
     "ios": "^0.0.1",
     "react": "19.0.0",
-    "react-dom": "^19.0.0",
+    "react-dom": "19.0.0",
     "react-native": "0.78.0",
     "react-native-dropdown-picker": "^5.4.6",
     "react-native-fbsdk-next": "^13.4.1",

@@ -25,9 +25,11 @@ import {timeAgo, downloadImage} from '../helpers';
 import generalStyles from '../assets/styles/generalStyles';
 import Spinner from '../components/Spinner';
 import firestore from '@react-native-firebase/firestore';
+import {useSmartBack} from '../navigation/navigationHelpers';
 
 const SingleDesignScreen = ({route, navigation}) => {
   const {design, previousScreen} = route.params || {};
+  useSmartBack(navigation, previousScreen);
   const {user} = useContext(UserContext);
   const [relatedDesigns, setRelatedDesigns] = useState([]);
   const [downloading, setDownloading] = useState(false);
@@ -77,7 +79,7 @@ const SingleDesignScreen = ({route, navigation}) => {
   useEffect(() => {
     const saveViewedDesign = async () => {
       try {
-        const userId = user._user.uid;
+        const userId = user.uid;
         const viewedRef = firestore()
           .collection('users')
           .doc(userId)
@@ -102,7 +104,7 @@ const SingleDesignScreen = ({route, navigation}) => {
         const updatedDesign = await getDesignById(design.id);
         if (updatedDesign) {
           setCurrentDesign(updatedDesign);
-          setIsLiked(updatedDesign.likedBy?.includes(user._user.uid));
+          setIsLiked(updatedDesign.likedBy?.includes(user.uid));
           setLikesCount(updatedDesign.likes);
         }
       } catch (error) {
@@ -151,7 +153,7 @@ const SingleDesignScreen = ({route, navigation}) => {
 
   const toggleLike = async () => {
     try {
-      await toggleLikeDesign(design.id, user._user.uid);
+      await toggleLikeDesign(design.id, user.uid);
       setIsLiked(prev => !prev);
       setLikesCount(prev => (isLiked ? prev - 1 : prev + 1));
     } catch (error) {
@@ -219,7 +221,7 @@ const SingleDesignScreen = ({route, navigation}) => {
                       <Text style={styles.title}>{currentDesign.title}</Text>
                       <TouchableOpacity
                         onPress={() => {
-                          if (design.creatorId !== user._user.uid) {
+                          if (design.creatorId !== user.uid) {
                             navigation.navigate('UserProfile', {
                               userId: design.creatorId,
                             });
@@ -287,9 +289,7 @@ const SingleDesignScreen = ({route, navigation}) => {
             <TouchableOpacity
               key={item.id}
               style={styles.relatedCard}
-              onPress={() =>
-                navigation.replace('SingleDesign', {design: item})
-              }>
+              onPress={() => navigation.push('SingleDesign', {design: item})}>
               <View>
                 <Image
                   source={{uri: item.imageUrl}}

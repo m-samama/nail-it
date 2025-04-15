@@ -1,63 +1,169 @@
-import React, {useContext} from 'react';
-import {View, Text, StyleSheet, TouchableOpacity, Alert} from 'react-native';
+import React, {useContext, useState} from 'react';
+import {
+  View,
+  Text,
+  StyleSheet,
+  Image,
+  Alert,
+  TouchableOpacity,
+  Modal,
+  Pressable,
+} from 'react-native';
 import {UserContext} from '../context/UserContext';
 import {deleteMessage} from '../utils/chatService';
 
-const MessageBubble = ({message, isOwn, chatId, isGroup, adminId}) => {
+const MessageBubble = ({
+  message,
+  isOwn,
+  chatId,
+  isGroup,
+  adminId,
+  onImagePress,
+}) => {
   const {user} = useContext(UserContext);
-  const currentUserId = user._user.uid;
+  const currentUserId = user.uid;
 
   const canDelete =
     message.senderId === currentUserId ||
     (isGroup && adminId === currentUserId);
 
   const confirmDelete = () => {
-    Alert.alert(
-      'Delete Message',
-      'Are you sure you want to delete this message?',
-      [
-        {text: 'Cancel', style: 'cancel'},
-        {
-          text: 'Delete',
-          style: 'destructive',
-          onPress: () => {
-            console.log('🧼 Attempting to delete message...');
-            console.log('👤 Current user ID:', currentUserId);
-            console.log('✉️ Message sender ID:', message.senderId);
-            console.log('👥 Is Group:', isGroup);
-            console.log('👑 Group Admin ID:', adminId);
-            console.log('🔑 Chat ID:', chatId);
-            console.log('🧾 Message ID:', message.id);
-            deleteMessage(chatId, message.id);
-          },
-        },
-      ],
-    );
+    Alert.alert('Delete Message', 'Are you sure?', [
+      {text: 'Cancel', style: 'cancel'},
+      {
+        text: 'Delete',
+        style: 'destructive',
+        onPress: () => deleteMessage(chatId, message.id),
+      },
+    ]);
   };
 
   return (
-    <TouchableOpacity
-      onLongPress={canDelete ? confirmDelete : null}
-      style={[styles.bubble, isOwn ? styles.ownBubble : styles.otherBubble]}>
-      <Text>{message.text}</Text>
-    </TouchableOpacity>
+    <View
+      style={[
+        styles.messageRow,
+        isOwn ? styles.messageRowOwn : styles.messageRowOther,
+      ]}>
+      {!isOwn && (
+        <Image
+          source={{
+            uri: message.profileImage || 'https://via.placeholder.com/30',
+          }}
+          style={styles.avatar}
+        />
+      )}
+
+      <TouchableOpacity
+        onLongPress={canDelete ? confirmDelete : null}
+        activeOpacity={0.85}
+        style={[styles.bubble, isOwn ? styles.bubbleOwn : styles.bubbleOther]}>
+        {message.imageUrl && onImagePress && (
+          <TouchableOpacity onPress={() => onImagePress(message.imageUrl)}>
+            <Image
+              source={{uri: message.imageUrl}}
+              style={styles.messageImage}
+            />
+          </TouchableOpacity>
+        )}
+
+        {!!message.text && (
+          <Text style={[styles.messageText, isOwn && {color: '#fff'}]}>
+            {message.text}
+          </Text>
+        )}
+
+        {message.timestamp && (
+          <Text style={styles.timestamp}>
+            {new Date(message.timestamp.toDate()).toLocaleTimeString([], {
+              hour: '2-digit',
+              minute: '2-digit',
+            })}
+          </Text>
+        )}
+      </TouchableOpacity>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
-  bubble: {
-    marginVertical: 4,
-    padding: 10,
-    borderRadius: 10,
-    maxWidth: '80%',
+  messageText: {
+    fontSize: 15,
+    color: '#111',
+    lineHeight: 20,
   },
-  ownBubble: {
+
+  timestamp: {
+    fontSize: 10,
+    color: 'black',
+    textAlign: 'right',
+    marginTop: 4,
+  },
+  messageImage: {
+    width: 180,
+    height: 180,
+    borderRadius: 12,
+    marginBottom: 6,
+  },
+  imageOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.95)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  fullscreenImage: {
+    width: '90%',
+    height: '80%',
+  },
+  messageRow: {
+    flexDirection: 'row',
+    marginBottom: 10,
+    marginHorizontal: 12,
+    alignItems: 'flex-end',
+    maxWidth: '90%',
+  },
+
+  messageRowOwn: {
     alignSelf: 'flex-end',
-    backgroundColor: '#DCF8C6',
+    flexDirection: 'row-reverse',
   },
-  otherBubble: {
+
+  messageRowOther: {
     alignSelf: 'flex-start',
-    backgroundColor: '#E5E5EA',
+  },
+
+  avatar: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    marginHorizontal: 8,
+    backgroundColor: '#ccc',
+  },
+
+  bubble: {
+    // padding: 10,
+    paddingHorizontal: 10,
+    paddingVertical: 7,
+    borderRadius: 18,
+    backgroundColor: '#F4EAEA',
+    maxWidth: '100%',
+    minWidth: 100,
+  },
+  bubbleOwn: {
+    backgroundColor: '#C85D7C', // WhatsApp green-ish
+    borderTopLeftRadius: 18,
+    borderTopRightRadius: 18,
+    borderBottomLeftRadius: 18,
+    borderBottomRightRadius: 4, // tail
+  },
+
+  bubbleOther: {
+    backgroundColor: '#F4EAEA',
+    borderTopLeftRadius: 18,
+    borderTopRightRadius: 18,
+    borderBottomRightRadius: 18,
+    borderBottomLeftRadius: 4, // tail
+    borderWidth: 0.5,
+    borderColor: '#ccc',
   },
 });
 

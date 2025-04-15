@@ -70,7 +70,7 @@ const UploadPreviewScreen = ({navigation}) => {
       setUploading(true); // 🔄 Start spinner
 
       const isPrivate = uploadType === 'private';
-      const userId = user._user.uid;
+      const userId = user.uid;
 
       const uploadedImageUrl = await uploadImageToStorage(imageUri, userId);
 

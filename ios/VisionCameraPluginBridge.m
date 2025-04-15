@@ -1,6 +1,14 @@
+//
+//  VisionCameraPluginBridge.m
+//  nailit
+//
+//  Created by Piotr Voloshchuk on 14/04/2025.
+//
+//
 //#import "VisionCameraPluginBridge.h"
-//#import <VisionCamera/FrameProcessorPluginRegistry.h>
-//#import "HandDetectionPlugin.mm" // 👈 You can import .mm this way if needed
+//#import "../node_modules/react-native-vision-camera/ios/FrameProcessors/FrameProcessorPluginRegistry.h"
+//
+//#import "nailit-Swift.h"
 //
 //void registerPlugins(void) {
 //  [FrameProcessorPluginRegistry addFrameProcessorPlugin:@"handDetection"

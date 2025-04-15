@@ -8,9 +8,9 @@
 
 /* Begin PBXBuildFile section */
 		13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
+		5F2741D32DAD0B8200BE676F /* HandDetectionPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F2741D22DAD0B8200BE676F /* HandDetectionPlugin.swift */; };
+		5F2741D52DAD0C6C00BE676F /* VisionCameraPluginBridge.m in Sources */ = {isa = PBXBuildFile; fileRef = 5F2741D42DAD0C6C00BE676F /* VisionCameraPluginBridge.m */; };
 		5F45BDFA2D8ED6CB00F5AAA2 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 5F45BDF92D8ED6CB00F5AAA2 /* GoogleService-Info.plist */; };
-		5F76ED7A2D90541600DE2FF7 /* VisionCameraPluginBridge.mm in Sources */ = {isa = PBXBuildFile; fileRef = 5F76ED792D90540B00DE2FF7 /* VisionCameraPluginBridge.mm */; };
-		5F76ED802D905BAC00DE2FF7 /* HandDetectionPlugin.mm in Sources */ = {isa = PBXBuildFile; fileRef = 5F76ED7F2D905BAA00DE2FF7 /* HandDetectionPlugin.mm */; };
 		761780ED2CA45674006654EE /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 761780EC2CA45674006654EE /* AppDelegate.swift */; };
 		81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */; };
 		9381CFBD63D8578118299034 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */; };
@@ -24,11 +24,11 @@
 		13B07FB61A68108700A75B9A /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = Info.plist; path = nailit/Info.plist; sourceTree = "<group>"; };
 		13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = PrivacyInfo.xcprivacy; path = nailit/PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		2C7B1CB774C3CE737D86057D /* Pods-nailit.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-nailit.release.xcconfig"; path = "Target Support Files/Pods-nailit/Pods-nailit.release.xcconfig"; sourceTree = "<group>"; };
+		5F2741CE2DAD0B3500BE676F /* VisionCameraPluginBridge.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = VisionCameraPluginBridge.h; sourceTree = "<group>"; };
+		5F2741D22DAD0B8200BE676F /* HandDetectionPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HandDetectionPlugin.swift; sourceTree = "<group>"; };
+		5F2741D42DAD0C6C00BE676F /* VisionCameraPluginBridge.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = VisionCameraPluginBridge.m; sourceTree = "<group>"; };
+		5F2741D62DAD117200BE676F /* nailit-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "nailit-Bridging-Header.h"; sourceTree = "<group>"; };
 		5F45BDF92D8ED6CB00F5AAA2 /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
-		5F76ED792D90540B00DE2FF7 /* VisionCameraPluginBridge.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = VisionCameraPluginBridge.mm; sourceTree = "<group>"; };
-		5F76ED7B2D90544000DE2FF7 /* VisionCameraPluginBridge.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = VisionCameraPluginBridge.h; sourceTree = "<group>"; };
-		5F76ED7C2D9054B700DE2FF7 /* nailit-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "nailit-Bridging-Header.h"; sourceTree = "<group>"; };
-		5F76ED7F2D905BAA00DE2FF7 /* HandDetectionPlugin.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = HandDetectionPlugin.mm; sourceTree = "<group>"; };
 		761780EC2CA45674006654EE /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppDelegate.swift; path = nailit/AppDelegate.swift; sourceTree = "<group>"; };
 		81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = LaunchScreen.storyboard; path = nailit/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		8F92D2E6D29C968B046C9AB0 /* Pods-nailit.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-nailit.debug.xcconfig"; path = "Target Support Files/Pods-nailit/Pods-nailit.debug.xcconfig"; sourceTree = "<group>"; };
@@ -50,16 +50,15 @@
 		13B07FAE1A68108700A75B9A /* nailit */ = {
 			isa = PBXGroup;
 			children = (
-				5F76ED7F2D905BAA00DE2FF7 /* HandDetectionPlugin.mm */,
-				5F76ED7B2D90544000DE2FF7 /* VisionCameraPluginBridge.h */,
-				5F76ED792D90540B00DE2FF7 /* VisionCameraPluginBridge.mm */,
 				13B07FB51A68108700A75B9A /* Images.xcassets */,
 				761780EC2CA45674006654EE /* AppDelegate.swift */,
 				13B07FB61A68108700A75B9A /* Info.plist */,
 				81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */,
 				13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */,
 				5F45BDF92D8ED6CB00F5AAA2 /* GoogleService-Info.plist */,
-				5F76ED7C2D9054B700DE2FF7 /* nailit-Bridging-Header.h */,
+				5F2741CE2DAD0B3500BE676F /* VisionCameraPluginBridge.h */,
+				5F2741D22DAD0B8200BE676F /* HandDetectionPlugin.swift */,
+				5F2741D42DAD0C6C00BE676F /* VisionCameraPluginBridge.m */,
 			);
 			name = nailit;
 			sourceTree = "<group>";
@@ -88,6 +87,7 @@
 				83CBBA001A601CBA00E9B192 /* Products */,
 				2D16E6871FA4F8E400B85C8A /* Frameworks */,
 				BBD78D7AC51CEA395F1C20DB /* Pods */,
+				5F2741D62DAD117200BE676F /* nailit-Bridging-Header.h */,
 			);
 			indentWidth = 2;
 			sourceTree = "<group>";
@@ -274,9 +274,9 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				5F76ED7A2D90541600DE2FF7 /* VisionCameraPluginBridge.mm in Sources */,
+				5F2741D32DAD0B8200BE676F /* HandDetectionPlugin.swift in Sources */,
+				5F2741D52DAD0C6C00BE676F /* VisionCameraPluginBridge.m in Sources */,
 				761780ED2CA45674006654EE /* AppDelegate.swift in Sources */,
-				5F76ED802D905BAC00DE2FF7 /* HandDetectionPlugin.mm in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

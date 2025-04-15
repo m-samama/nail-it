@@ -47,11 +47,7 @@ const CreateGroupScreen = ({navigation}) => {
   const handleCreateGroup = async () => {
     if (!groupName.trim() || selectedUsers.length === 0) return;
 
-    const chatId = await createGroupChat(
-      user._user.uid,
-      selectedUsers,
-      groupName,
-    );
+    const chatId = await createGroupChat(user.uid, selectedUsers, groupName);
 
     navigation.replace('ChatRoom', {
       chatId,
@@ -67,6 +63,7 @@ const CreateGroupScreen = ({navigation}) => {
         value={groupName}
         onChangeText={setGroupName}
         style={styles.input}
+        placeholderTextColor="#999"
       />
 
       <FlatList
@@ -143,7 +140,6 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.05,
     shadowOffset: {width: 0, height: 2},
     shadowRadius: 4,
-    elevation: 1,
     marginHorizontal: 20,
   },
   selectedItem: {

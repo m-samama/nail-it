@@ -1,22 +1,31 @@
 import React, {useState, useContext} from 'react';
-import {View, TextInput, Button, StyleSheet} from 'react-native';
+import {
+  View,
+  TextInput,
+  StyleSheet,
+  TouchableOpacity,
+  Text,
+  ActivityIndicator,
+} from 'react-native';
 import {UserContext} from '../context/UserContext';
 import {sendMessage} from '../utils/chatService';
 import {launchImageLibrary} from 'react-native-image-picker';
-import {uploadFile} from '../utils/storage'; // uses uploadFile(path, uri)
+import {uploadFile} from '../utils/storage';
 
 const MessageInput = ({chatId}) => {
   const {user} = useContext(UserContext);
   const [text, setText] = useState('');
+  const [uploading, setUploading] = useState(false);
 
   const handleSend = async () => {
-    if (!text.trim()) return;
+    if (!text.trim() || uploading) return;
 
     await sendMessage({
       chatId,
-      senderId: user._user.uid,
+      senderId: user.uid,
       text,
       type: 'text',
+      profileImage: user.profileImage, // ✅ Pass profile image
     });
     setText('');
   };
@@ -25,29 +34,51 @@ const MessageInput = ({chatId}) => {
     const result = await launchImageLibrary({mediaType: 'photo'});
     if (result?.assets?.length) {
       const uri = result.assets[0].uri;
-      const imageUrl = await uploadFile(
-        `chat_images/${chatId}/${Date.now()}.jpg`,
-        uri,
-      );
-      await sendMessage({
-        chatId,
-        senderId: user._user.uid,
-        imageUrl,
-        type: 'image',
-      });
+      setUploading(true);
+      try {
+        const imageUrl = await uploadFile(
+          `chat_images/${chatId}/${Date.now()}.jpg`,
+          uri,
+        );
+        await sendMessage({
+          chatId,
+          senderId: user.uid,
+          imageUrl,
+          type: 'image',
+          profileImage: user.profileImage, // ✅ Pass profile image
+        });
+      } catch (e) {
+        console.error('❌ Failed to send image:', e);
+      } finally {
+        setUploading(false);
+      }
     }
   };
 
   return (
     <View style={styles.inputContainer}>
+      <TouchableOpacity onPress={handleImagePick} disabled={uploading}>
+        <Text style={styles.icon}>📷</Text>
+      </TouchableOpacity>
       <TextInput
         style={styles.input}
-        placeholder="Message..."
         value={text}
         onChangeText={setText}
+        placeholder="Type a message..."
+        editable={!uploading}
+        placeholderTextColor="#999"
       />
-      <Button title="Send" onPress={handleSend} />
-      <Button title="📷" onPress={handleImagePick} />
+      {uploading ? (
+        <ActivityIndicator
+          size="small"
+          color="#C85D7C"
+          style={styles.spinner}
+        />
+      ) : (
+        <TouchableOpacity onPress={handleSend} disabled={!text.trim()}>
+          <Text style={styles.sendButton}>➤</Text>
+        </TouchableOpacity>
+      )}
     </View>
   );
 };
@@ -57,19 +88,32 @@ export default MessageInput;
 const styles = StyleSheet.create({
   inputContainer: {
     flexDirection: 'row',
-    padding: 10,
-    borderTopWidth: 1,
-    borderColor: '#ddd',
     alignItems: 'center',
-    backgroundColor: '#fff',
+    backgroundColor: '#F4EAEA',
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 30,
+    marginHorizontal: 12,
+    marginBottom: 12,
   },
   input: {
     flex: 1,
-    borderWidth: 1,
-    borderColor: '#ddd',
-    borderRadius: 20,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    marginRight: 8,
+    paddingHorizontal: 10,
+    fontSize: 16,
+    color: 'black',
+    tintColor: 'black',
+  },
+  icon: {
+    fontSize: 22,
+    marginRight: 10,
+  },
+  sendButton: {
+    fontSize: 20,
+    color: '#C85D7C',
+    marginLeft: 10,
+    fontWeight: 'bold',
+  },
+  spinner: {
+    marginLeft: 10,
   },
 });

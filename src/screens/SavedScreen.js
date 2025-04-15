@@ -14,7 +14,7 @@ import cameraIcon from '../assets/icons/camera.png';
 import heartIcon from '../assets/icons/heart.png';
 import {UserContext} from '../context/UserContext';
 import {getLikedDesigns} from '../utils/firestore';
-
+import {navigateWithContext} from '../navigation/navigationHelpers';
 const SavedScreen = ({navigation}) => {
   const {user} = useContext(UserContext);
   const [likedDesigns, setLikedDesigns] = useState([]);
@@ -23,7 +23,7 @@ const SavedScreen = ({navigation}) => {
   useEffect(() => {
     const fetchLikedDesigns = async () => {
       setLoading(true);
-      const designs = await getLikedDesigns(user._user.uid);
+      const designs = await getLikedDesigns(user.uid);
       setLikedDesigns(designs);
       setLoading(false);
     };
@@ -43,6 +43,13 @@ const SavedScreen = ({navigation}) => {
         renderItem={({item}) => (
           <TouchableOpacity
             onPress={() =>
+              // navigateWithContext(
+              //   navigation,
+              //   'Home',
+              //   'SingleDesign',
+              //   {design: item},
+              //   'Saved',
+              // )
               navigation.navigate('Home', {
                 screen: 'SingleDesign',
                 params: {
@@ -132,8 +139,8 @@ const styles = StyleSheet.create({
   },
   iconContainer2: {
     position: 'absolute',
-    bottom: 8,
-    right: 45,
+    bottom: 45,
+    right: 8,
     width: 32,
     height: 32,
     borderRadius: 16,

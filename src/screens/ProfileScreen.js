@@ -53,7 +53,7 @@ const ProfileScreen = ({navigation}) => {
 
   const fetchAllData = useCallback(async () => {
     if (!user) return;
-    const userId = user._user.uid;
+    const userId = user.uid;
 
     try {
       const [uploaded, liked, viewed, updatedUser, groups] = await Promise.all([
@@ -169,7 +169,7 @@ const ProfileScreen = ({navigation}) => {
                 onPress={() =>
                   navigation.navigate('Home', {
                     screen: 'FollowersList',
-                    params: {mode: 'followers'},
+                    params: {mode: 'followers', previousScreen: 'MyProfile'},
                   })
                 }>
                 <Text style={styles.followText}>
@@ -180,7 +180,7 @@ const ProfileScreen = ({navigation}) => {
                 onPress={() =>
                   navigation.navigate('Home', {
                     screen: 'FollowersList',
-                    params: {mode: 'following'},
+                    params: {mode: 'following', previousScreen: 'MyProfile'},
                   })
                 }>
                 <Text style={styles.followText}>
@@ -197,7 +197,7 @@ const ProfileScreen = ({navigation}) => {
                   onPress={() =>
                     navigation.navigate('Home', {
                       screen: 'FollowersList',
-                      params: {mode: 'groups'},
+                      params: {mode: 'groups', previousScreen: 'MyProfile'},
                     })
                   }>
                   <Text style={styles.showAll}>Show All</Text>
@@ -275,7 +275,7 @@ const ProfileScreen = ({navigation}) => {
             onPress={() =>
               navigation.navigate('Home', {
                 screen: 'SingleDesign',
-                params: {design: item, previousScreen: 'Profile'},
+                params: {design: item, previousScreen: 'MyProfile'},
               })
             }>
             <Image source={{uri: item.imageUrl}} style={styles.image} />

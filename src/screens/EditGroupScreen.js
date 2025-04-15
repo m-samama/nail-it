@@ -32,7 +32,7 @@ const EditGroupScreen = () => {
     const fetchGroup = async () => {
       const doc = await firestore().collection('chats').doc(chatId).get();
       const data = doc.data();
-      if (!data || data.admin !== user._user.uid) {
+      if (!data || data.admin !== user.uid) {
         Alert.alert('Access Denied', 'You are not the admin of this group.');
         navigation.goBack();
         return;
@@ -97,7 +97,7 @@ const EditGroupScreen = () => {
     const exists = members.find(m => m.id === selectedUser.id);
     if (exists) {
       // Prevent removing self
-      if (selectedUser.id === user._user.uid) return;
+      if (selectedUser.id === user.uid) return;
       setMembers(prev => prev.filter(m => m.id !== selectedUser.id));
     } else {
       setMembers(prev => [...prev, selectedUser]);
@@ -181,6 +181,7 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#fff',
     paddingTop: 24,
+    paddingBottom: 24,
   },
   title: {
     fontSize: 22,
@@ -216,7 +217,6 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.05,
     shadowOffset: {width: 0, height: 2},
     shadowRadius: 4,
-    elevation: 1,
   },
   selected: {
     backgroundColor: '#EAD6DC',

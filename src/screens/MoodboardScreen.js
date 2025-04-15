@@ -97,10 +97,18 @@ const MoodboardScreen = () => {
       setUploading(false);
     }
   };
-
+  const placeholderImages = [
+    'https://plus.unsplash.com/premium_photo-1670348051093-a3f94b408bcb?q=80&w=1472&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+    'https://images.unsplash.com/photo-1610992015762-45dca7fa3a85?q=80&w=1564&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+    'https://images.unsplash.com/photo-1534131270927-b0704a572b6f?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTV8fG5haWxzfGVufDB8fDB8fHww',
+    'https://plus.unsplash.com/premium_photo-1673977139722-f65ad9900acd?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MjF8fG5haWxzfGVufDB8fDB8fHww',
+    'https://images.unsplash.com/photo-1587393794661-ef05657e10b9?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MzB8fG5haWxzfGVufDB8fDB8fHww',
+  ];
   const renderTemplate = () => {
     const TemplateComponent = selectedTemplate.component;
-    return <TemplateComponent images={selectedImages} />;
+    const imagesToShow =
+      selectedImages.length > 0 ? selectedImages : placeholderImages;
+    return <TemplateComponent images={imagesToShow} />;
   };
 
   return (
@@ -110,24 +118,24 @@ const MoodboardScreen = () => {
       <Text style={styles.title}>Choose Your Moodboard Style</Text>
 
       <View style={styles.templateScrollContainer}>
-        {templates.map(item => (
-          <TouchableOpacity
-            key={item.key}
-            onPress={() => setSelectedTemplate(item)}
-            style={[
-              styles.fullTemplateCard,
-              selectedTemplate.key === item.key && styles.selectedCard,
-            ]}>
-            <Image source={item.preview} style={styles.fullPreviewImage} />
-            <Text
+        <FlatList
+          horizontal
+          data={templates}
+          keyExtractor={item => item.key}
+          contentContainerStyle={styles.horizontalScroll}
+          showsHorizontalScrollIndicator={false}
+          renderItem={({item}) => (
+            <TouchableOpacity
+              onPress={() => setSelectedTemplate(item)}
               style={[
-                styles.templateText,
-                selectedTemplate.key === item.key && styles.selectedText,
+                styles.templateThumbnailCard,
+                selectedTemplate.key === item.key && styles.selectedCard,
               ]}>
-              {item.name}
-            </Text>
-          </TouchableOpacity>
-        ))}
+              <Image source={item.preview} style={styles.thumbnailImage} />
+              <Text style={styles.thumbnailText}>{item.name}</Text>
+            </TouchableOpacity>
+          )}
+        />
       </View>
 
       <TouchableOpacity style={styles.pickButton} onPress={pickImages}>
@@ -259,5 +267,45 @@ const styles = StyleSheet.create({
   selectedText: {
     color: '#C85D7C',
     fontWeight: 'bold',
+  },
+  horizontalScroll: {
+    paddingVertical: 10,
+    paddingHorizontal: 5,
+    marginBottom: 10,
+  },
+  templateThumbnailCard: {
+    marginRight: 12,
+    alignItems: 'center',
+    borderRadius: 10,
+    overflow: 'hidden',
+    borderWidth: 2,
+    borderColor: '#ccc',
+    width: 100,
+    backgroundColor: '#f9f9f9',
+  },
+
+  thumbnailImage: {
+    width: 100,
+    height: 60,
+    resizeMode: 'cover',
+  },
+
+  thumbnailText: {
+    fontSize: 11,
+    textAlign: 'center',
+    paddingVertical: 4,
+    paddingHorizontal: 4,
+    color: '#333',
+    fontWeight: '500',
+  },
+  liveThumbnailCard: {
+    width: 140,
+    height: 140,
+    borderWidth: 1,
+    borderColor: '#ccc',
+    marginRight: 10,
+    borderRadius: 10,
+    overflow: 'hidden',
+    backgroundColor: '#fff',
   },
 });

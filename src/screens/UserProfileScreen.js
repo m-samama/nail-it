@@ -30,35 +30,33 @@ import Header from '../components/Header';
 import AppIcon from '../components/AppIcon';
 
 import schedularIcon from '../assets/icons/schedular.png';
-import editIcon from '../assets/icons/editIcon.png';
-import paletteIcon from '../assets/icons/palette.png';
 import starIcon from '../assets/icons/star.png';
-
+import {navigateWithContext} from '../navigation/navigationHelpers';
 const screenWidth = Dimensions.get('window').width;
 const horizontalPadding = 20;
 
 const UserProfileScreen = ({route, navigation}) => {
   const {userId} = route.params;
   const {user: loggedInUser} = useContext(UserContext);
-  const currentUserId = loggedInUser.uid || loggedInUser._user?.uid;
+  const currentUserId = loggedInUser.uid || loggedInUser.user?.uid;
 
   const [profileUser, setProfileUser] = useState(null);
   const [galleryDesigns, setGalleryDesigns] = useState([]);
   const [likedDesigns, setLikedDesigns] = useState([]);
   const [savedDesigns, setSavedDesigns] = useState([]);
+  const [viewedDesigns, setViewedDesigns] = useState([]);
   const [activeTab, setActiveTab] = useState('My Designs');
+  const [isFollowing, setIsFollowing] = useState(false);
+
   const underlinePosition = useRef(new Animated.Value(0)).current;
   const tabs = ['My Art', 'My Views', 'Favorites', 'My Designs'];
   const tabWidth = (screenWidth - horizontalPadding * 2) / tabs.length;
-  const [viewedDesigns, setViewedDesigns] = useState([]);
-  const [isFollowing, setIsFollowing] = useState(false);
 
   useEffect(() => {
     Animated.timing(underlinePosition, {
       toValue: tabs.indexOf(activeTab) * tabWidth + horizontalPadding,
       duration: 300,
       useNativeDriver: false,
-      isInteraction: true,
     }).start();
   }, [activeTab]);
 
@@ -68,13 +66,14 @@ const UserProfileScreen = ({route, navigation}) => {
     const uploaded = await getUserUploadedDesigns(userId);
     const liked = await getLikedDesigns(userId);
     const saved = await getSavedDesigns(userId);
+    const viewed = await getViewedDesigns(userId);
+
     setProfileUser(userData);
     setGalleryDesigns(uploaded);
     setLikedDesigns(liked);
     setSavedDesigns(saved);
-    setIsFollowing(userData.nailCrewFollowers?.includes(currentUserId));
-    const viewed = await getViewedDesigns(userId);
     setViewedDesigns(viewed);
+    setIsFollowing(userData.nailCrewFollowers?.includes(currentUserId));
   };
 
   useFocusEffect(
@@ -152,6 +151,7 @@ const UserProfileScreen = ({route, navigation}) => {
                   </View>
                 )}
               </View>
+
               <View style={styles.nameBioContainer}>
                 <Text style={styles.name}>{profileUser.name}</Text>
                 <Text style={styles.bio}>
@@ -160,15 +160,34 @@ const UserProfileScreen = ({route, navigation}) => {
               </View>
             </View>
 
+            {/* Followers & Following */}
             <View style={styles.followContainer}>
-              <Text style={styles.followText}>
-                {profileUser.nailCrewFollowers?.length || 0} Followers
-              </Text>
-              <Text style={styles.followText}>
-                {profileUser.nailCrewFollowing?.length || 0} Following
-              </Text>
+              <TouchableOpacity
+                onPress={() =>
+                  navigation.navigate('Home', {
+                    screen: 'FollowersList',
+                    params: {mode: 'followers', targetUserId: profileUser.id},
+                  })
+                }>
+                <Text style={styles.followText}>
+                  {profileUser.nailCrewFollowers?.length || 0} Followers
+                </Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                onPress={() =>
+                  navigation.navigate('Home', {
+                    screen: 'FollowersList',
+                    params: {mode: 'following', targetUserId: profileUser.id},
+                  })
+                }>
+                <Text style={styles.followText}>
+                  {profileUser.nailCrewFollowing?.length || 0} Following
+                </Text>
+              </TouchableOpacity>
             </View>
 
+            {/* Tabs */}
             <View style={styles.tabsWrapper}>
               <View style={styles.navContainer}>
                 {tabs.map((tab, index) => (

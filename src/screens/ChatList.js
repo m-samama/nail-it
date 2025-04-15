@@ -25,13 +25,13 @@ const ChatList = ({navigation}) => {
       try {
         await firestore()
           .collection('chats')
-          .where('members', 'array-contains', user._user.uid)
+          .where('members', 'array-contains', user.uid)
           .orderBy('updatedAt', 'desc')
           .get({source: 'server'});
 
         const unsubscribe = firestore()
           .collection('chats')
-          .where('members', 'array-contains', user._user.uid)
+          .where('members', 'array-contains', user.uid)
           .orderBy('updatedAt', 'desc')
           .onSnapshot(async snapshot => {
             const chatData = await Promise.all(
@@ -42,9 +42,7 @@ const ChatList = ({navigation}) => {
                 let photoURL = null;
 
                 if (!data.isGroup) {
-                  const otherUserId = data.members.find(
-                    id => id !== user._user.uid,
-                  );
+                  const otherUserId = data.members.find(id => id !== user.uid);
                   const otherUser = await getUserById(otherUserId);
 
                   title = otherUser?.name || 'User';
@@ -86,9 +84,6 @@ const ChatList = ({navigation}) => {
       chatName: chat.title,
     });
   };
-
-  // 🛠️ Full code with all requested features
-  // Keep your import section the same, just replace the return and styles
 
   return (
     <SafeAreaView style={styles.container}>
@@ -235,7 +230,6 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.05,
     shadowOffset: {width: 0, height: 2},
     shadowRadius: 4,
-    elevation: 1, // Android shadow
     position: 'relative',
   },
 

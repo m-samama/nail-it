@@ -39,6 +39,7 @@ import notificationIcon from '../assets/icons/notification.png';
 import logo from '../assets/icons/logo.png';
 import logoTxt from '../assets/icons/logotxtblk.png';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
+import {resetTabStack} from './navigationHelpers';
 
 const Tab = createBottomTabNavigator();
 const HomeStack = createStackNavigator();
@@ -69,7 +70,23 @@ const TabNavigator = () => {
     <>
       <View style={{flex: 1, backgroundColor: 'transparent'}}>
         <Tab.Navigator
-          screenOptions={({route}) => ({
+          screenOptions={({route, navigation}) => ({
+            tabBarButton: props => {
+              const isHome = route.name === 'Home';
+
+              return (
+                <TouchableOpacity
+                  {...props}
+                  onPress={() => {
+                    if (isHome) {
+                      resetTabStack(navigation, 'Home', 'HomeMain'); // ✅ Reset HomeStack
+                    } else {
+                      props.onPress?.(); // ✅ Default behavior for others
+                    }
+                  }}
+                />
+              );
+            },
             animation: 'fade',
             tabBarIcon: ({focused}) => {
               let iconSource;
@@ -87,14 +104,13 @@ const TabNavigator = () => {
               const activeColor = focused ? 'black' : '#C85D7C';
               return <AppIcon iconSource={iconSource} color={activeColor} />;
             },
-
             tabBarStyle: {
               backgroundColor: 'transparent',
-              paddingBottom: Platform.OS === 'ios' ? insets.bottom + 8 : 2, // ✅ Extra padding only on iOS
-              height: Platform.OS === 'ios' ? 40 + insets.bottom : 54, // ✅ Adjust height accordingly
-              position: 'absolute', // ✅ Required to float on top of content
-              borderTopWidth: 0, // ✅ Remove default border
-              elevation: 0, // ✅ Remove Android shadow
+              paddingBottom: Platform.OS === 'ios' ? insets.bottom + 8 : 2,
+              height: Platform.OS === 'ios' ? 40 + insets.bottom : 54,
+              position: 'absolute',
+              borderTopWidth: 0,
+              elevation: 0,
               shadowOpacity: 0,
             },
             tabBarBackground: () => <View style={styles.tabBarBackground} />,

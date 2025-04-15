@@ -14,17 +14,25 @@ import Header from '../components/Header';
 import generalStyles from '../assets/styles/generalStyles';
 import AppIcon from '../components/AppIcon';
 import dots from '../assets/icons/3dots.png';
+import {useSmartBack} from '../navigation/navigationHelpers';
 
 const FollowersListScreen = ({route, navigation}) => {
   const {user: loggedInUser, setUser} = useContext(UserContext);
-  const {mode = 'followers'} = route.params;
+  const {
+    mode = 'followers',
+    targetUserId = loggedInUser.uid,
+    previousScreen,
+  } = route.params;
+  const isOwnProfile = targetUserId === loggedInUser.uid;
   const [listData, setListData] = useState([]);
-
+  useSmartBack(navigation, previousScreen);
   useEffect(() => {
     const fetchData = async () => {
       try {
+        const profileUser = await getUserById(targetUserId);
+
         if (mode === 'followers') {
-          const ids = loggedInUser.nailCrewFollowers || [];
+          const ids = profileUser.nailCrewFollowers || [];
           const users = await Promise.all(ids.map(id => getUserById(id)));
           setListData(
             users.map(u => ({
@@ -35,16 +43,21 @@ const FollowersListScreen = ({route, navigation}) => {
         }
 
         if (mode === 'following') {
-          const ids = loggedInUser.nailCrewFollowing || [];
+          const ids = profileUser.nailCrewFollowing || [];
           const users = await Promise.all(ids.map(id => getUserById(id)));
-          setListData(users.map(u => ({...u, isFollowing: true})));
+          setListData(
+            users.map(u => ({
+              ...u,
+              isFollowing: loggedInUser.nailCrewFollowing.includes(u.id),
+            })),
+          );
         }
 
         if (mode === 'groups') {
           const snapshot = await firestore()
             .collection('chats')
             .where('isGroup', '==', true)
-            .where('members', 'array-contains', loggedInUser._user.uid)
+            .where('members', 'array-contains', targetUserId)
             .get();
 
           const groups = snapshot.docs.map(doc => ({
@@ -60,30 +73,34 @@ const FollowersListScreen = ({route, navigation}) => {
     };
 
     fetchData();
-  }, [loggedInUser, mode]);
+  }, [loggedInUser, targetUserId, mode]);
 
-  const handleFollowToggle = async targetUserId => {
+  const handleFollowToggle = async targetUserIdToFollow => {
+    if (!isOwnProfile) return; // prevent follow toggling in someone else's profile
+
     try {
       const isCurrentlyFollowing =
-        loggedInUser.nailCrewFollowing.includes(targetUserId);
+        loggedInUser.nailCrewFollowing.includes(targetUserIdToFollow);
 
       if (isCurrentlyFollowing) {
-        await unfollowUser(loggedInUser._user.uid, targetUserId);
+        await unfollowUser(loggedInUser.uid, targetUserIdToFollow);
       } else {
-        await followUser(loggedInUser._user.uid, targetUserId);
+        await followUser(loggedInUser.uid, targetUserIdToFollow);
       }
 
       setListData(prev =>
         prev.map(f =>
-          f.id === targetUserId ? {...f, isFollowing: !f.isFollowing} : f,
+          f.id === targetUserIdToFollow
+            ? {...f, isFollowing: !f.isFollowing}
+            : f,
         ),
       );
 
       setUser(prev => ({
         ...prev,
         nailCrewFollowing: isCurrentlyFollowing
-          ? prev.nailCrewFollowing.filter(id => id !== targetUserId)
-          : [...prev.nailCrewFollowing, targetUserId],
+          ? prev.nailCrewFollowing.filter(id => id !== targetUserIdToFollow)
+          : [...prev.nailCrewFollowing, targetUserIdToFollow],
       }));
     } catch (error) {
       console.error('Error following/unfollowing user:', error);
@@ -128,17 +145,19 @@ const FollowersListScreen = ({route, navigation}) => {
           )}
         </TouchableOpacity>
         <Text style={styles.followerName}>{item.name}</Text>
-        <TouchableOpacity
-          style={[
-            generalStyles.button,
-            item.isFollowing,
-            generalStyles.buttonFollow,
-          ]}
-          onPress={() => handleFollowToggle(item.id)}>
-          <Text style={{color: '#fff'}}>
-            {item.isFollowing ? 'Unfollow' : 'Follow'}
-          </Text>
-        </TouchableOpacity>
+        {isOwnProfile && (
+          <TouchableOpacity
+            style={[
+              generalStyles.button,
+              item.isFollowing,
+              generalStyles.buttonFollow,
+            ]}
+            onPress={() => handleFollowToggle(item.id)}>
+            <Text style={{color: '#fff'}}>
+              {item.isFollowing ? 'Unfollow' : 'Follow'}
+            </Text>
+          </TouchableOpacity>
+        )}
         <TouchableOpacity>
           <AppIcon iconSource={dots} color={'black'} size={20} />
         </TouchableOpacity>
