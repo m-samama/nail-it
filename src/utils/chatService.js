@@ -34,7 +34,12 @@ export const createOrGetSingleChat = async (uid1, uid2) => {
 /**
  * Create a group chat with an admin and multiple members
  */
-export const createGroupChat = async (creatorId, memberIds, groupName) => {
+export const createGroupChat = async (
+  creatorId,
+  memberIds,
+  groupName,
+  groupImageUrl,
+) => {
   try {
     const fullMembers = [...new Set([creatorId, ...memberIds])];
     console.log('🔧 Creating group chat with:', fullMembers);
@@ -43,6 +48,7 @@ export const createGroupChat = async (creatorId, memberIds, groupName) => {
       isGroup: true,
       admin: creatorId,
       groupName,
+      groupImage: groupImageUrl || null, // 👈 Save the random group image URL
       members: fullMembers,
       createdAt: firestore.FieldValue.serverTimestamp(),
       updatedAt: firestore.FieldValue.serverTimestamp(),

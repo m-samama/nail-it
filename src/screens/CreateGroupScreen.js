@@ -18,7 +18,18 @@ const CreateGroupScreen = ({navigation}) => {
   const [groupName, setGroupName] = useState('');
   const [users, setUsers] = useState([]);
   const [selectedUsers, setSelectedUsers] = useState([]);
-
+  const groupImages = [
+    'https://firebasestorage.googleapis.com/v0/b/nail-it-76e64.firebasestorage.app/o/groupDefaults%2Fgroup1.png?alt=media&token=b14fda93-e953-46f1-9e75-e29953c586d4',
+    'https://firebasestorage.googleapis.com/v0/b/nail-it-76e64.firebasestorage.app/o/groupDefaults%2Fgroup10.png?alt=media&token=02ffa2db-327c-44c3-a887-09ff487e75de',
+    'https://firebasestorage.googleapis.com/v0/b/nail-it-76e64.firebasestorage.app/o/groupDefaults%2Fgroup2.png?alt=media&token=4a513fe2-b35b-4689-8dac-95e0b6cd94c2',
+    'https://firebasestorage.googleapis.com/v0/b/nail-it-76e64.firebasestorage.app/o/groupDefaults%2Fgroup3.png?alt=media&token=25d2ddc9-a731-470d-9214-7deccab9de0b',
+    'https://firebasestorage.googleapis.com/v0/b/nail-it-76e64.firebasestorage.app/o/groupDefaults%2Fgroup4.png?alt=media&token=cb553442-f3f0-4a18-8cd9-bbf8a249c790',
+    'https://firebasestorage.googleapis.com/v0/b/nail-it-76e64.firebasestorage.app/o/groupDefaults%2Fgroup5.png?alt=media&token=6b43a466-a670-4799-a656-1b616f2c2117',
+    'https://firebasestorage.googleapis.com/v0/b/nail-it-76e64.firebasestorage.app/o/groupDefaults%2Fgroup6.png?alt=media&token=c7c3f73b-66dc-409d-a16c-4e314cc2616d',
+    'https://firebasestorage.googleapis.com/v0/b/nail-it-76e64.firebasestorage.app/o/groupDefaults%2Fgroup7.png?alt=media&token=0ca2a63d-5d12-4f51-9699-df493a2cf845',
+    'https://firebasestorage.googleapis.com/v0/b/nail-it-76e64.firebasestorage.app/o/groupDefaults%2Fgroup8.png?alt=media&token=3946a5a1-8e83-44c7-b47d-a95078c56755',
+    'https://firebasestorage.googleapis.com/v0/b/nail-it-76e64.firebasestorage.app/o/groupDefaults%2Fgroup9.png?alt=media&token=b87015f1-d278-49f3-b41c-1255078b4102',
+  ];
   useEffect(() => {
     const loadConnections = async () => {
       const allIds = new Set([
@@ -46,12 +57,20 @@ const CreateGroupScreen = ({navigation}) => {
 
   const handleCreateGroup = async () => {
     if (!groupName.trim() || selectedUsers.length === 0) return;
+    const randomImage =
+      groupImages[Math.floor(Math.random() * groupImages.length)];
 
-    const chatId = await createGroupChat(user.uid, selectedUsers, groupName);
+    const chatId = await createGroupChat(
+      user.uid,
+      selectedUsers,
+      groupName,
+      randomImage, // ⬅️ pass the image
+    );
 
     navigation.replace('ChatRoom', {
       chatId,
       chatName: groupName,
+      groupImage: randomImage,
     });
   };
 

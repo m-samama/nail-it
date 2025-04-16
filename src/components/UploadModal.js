@@ -11,6 +11,7 @@ import {launchCamera, launchImageLibrary} from 'react-native-image-picker';
 import {useNavigation} from '@react-navigation/native';
 import generalStyles from '../assets/styles/generalStyles';
 import {PermissionsAndroid, Platform} from 'react-native';
+import ImageLabeling from '@react-native-ml-kit/image-labeling';
 
 const requestAndroidCameraPermission = async () => {
   if (Platform.OS === 'android') {
@@ -33,6 +34,24 @@ const requestAndroidCameraPermission = async () => {
   }
   return true;
 };
+const detectHandsOrNails = async imageUri => {
+  try {
+    const labels = await ImageLabeling.label(imageUri);
+    const keywords = ['hand', 'finger', 'nail'];
+
+    const found = labels.some(label =>
+      keywords.some(keyword =>
+        label.text.toLowerCase().includes(keyword.toLowerCase()),
+      ),
+    );
+
+    return found;
+  } catch (error) {
+    console.error('ML Kit Image Labeling Error:', error);
+    return false;
+  }
+};
+
 const UploadModal = ({visible, onClose}) => {
   const navigation = useNavigation();
 
@@ -75,7 +94,14 @@ const UploadModal = ({visible, onClose}) => {
       if (result.assets && result.assets.length > 0 && result.assets[0].uri) {
         const imageUri = result.assets[0].uri;
         console.log('Image selected:', imageUri);
-
+        const valid = await detectHandsOrNails(imageUri);
+        if (!valid) {
+          Alert.alert(
+            'Invalid Image',
+            'Please upload a photo clearly showing fingers or nails.',
+          );
+          return;
+        }
         onClose(); // ✅ Close the modal before navigation
 
         navigation.navigate('Main', {

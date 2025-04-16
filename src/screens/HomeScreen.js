@@ -1,4 +1,10 @@
-import React, {useState, useEffect, useContext, useRef} from 'react';
+import React, {
+  useState,
+  useEffect,
+  useContext,
+  useRef,
+  useCallback,
+} from 'react';
 import {
   View,
   TouchableOpacity,
@@ -8,6 +14,7 @@ import {
   Image,
   Animated,
   Dimensions,
+  RefreshControl,
 } from 'react-native';
 import cameraIcon from '../assets/icons/camera.png';
 import heartIcon from '../assets/icons/heart.png';
@@ -28,9 +35,22 @@ const HomeScreen = ({navigation}) => {
   const [following, setFollowing] = useState([]);
   const [loading, setLoading] = useState(false);
   const underlinePosition = useRef(new Animated.Value(0)).current;
+  const [refreshing, setRefreshing] = useState(false);
 
   const hasCheckedInstructions = useRef(false); // ✅ Prevents infinite loop
 
+  const onRefresh = useCallback(async () => {
+    if (refreshing) return;
+    setRefreshing(true);
+    try {
+      const designList = await getDesigns();
+      const publicDesigns = designList.filter(design => !design.private);
+      setDesigns(publicDesigns);
+    } catch (error) {
+      console.error('Error refreshing designs:', error);
+    }
+    setRefreshing(false);
+  }, [refreshing]);
   useEffect(() => {
     if (!hasCheckedInstructions.current && user && !user.hasSeenInstructions) {
       hasCheckedInstructions.current = true; // ✅ Ensures it runs only once
@@ -79,6 +99,14 @@ const HomeScreen = ({navigation}) => {
         data={filteredDesigns}
         keyExtractor={item => item.id}
         numColumns={2}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            colors={['#C85D7C']}
+            tintColor={'#C85D7C'}
+          />
+        }
         columnWrapperStyle={styles.row}
         showsVerticalScrollIndicator={false}
         ListHeaderComponent={
