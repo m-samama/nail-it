@@ -14,6 +14,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "332780014749-359mmddmvb79od6m6qk89lk8g1jmn0un.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.nailit",
+            "certificate_hash": "60e12cd02489fd714fc8192570b29f87a52c1045"
+          }
+        },
+        {
           "client_id": "332780014749-fd35l1f2uqa11tu8fk1hjgv61ua5h9dd.apps.googleusercontent.com",
           "client_type": 3
         }

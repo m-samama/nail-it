@@ -11,7 +11,7 @@ import {launchCamera, launchImageLibrary} from 'react-native-image-picker';
 import {useNavigation} from '@react-navigation/native';
 import generalStyles from '../assets/styles/generalStyles';
 import {PermissionsAndroid, Platform} from 'react-native';
-import ImageLabeling from '@react-native-ml-kit/image-labeling';
+import {detectHandsOrNails} from '../utils/ml/detectHandsOrNails';
 
 const requestAndroidCameraPermission = async () => {
   if (Platform.OS === 'android') {
@@ -33,23 +33,6 @@ const requestAndroidCameraPermission = async () => {
     }
   }
   return true;
-};
-const detectHandsOrNails = async imageUri => {
-  try {
-    const labels = await ImageLabeling.label(imageUri);
-    const keywords = ['hand', 'finger', 'nail'];
-
-    const found = labels.some(label =>
-      keywords.some(keyword =>
-        label.text.toLowerCase().includes(keyword.toLowerCase()),
-      ),
-    );
-
-    return found;
-  } catch (error) {
-    console.error('ML Kit Image Labeling Error:', error);
-    return false;
-  }
 };
 
 const UploadModal = ({visible, onClose}) => {

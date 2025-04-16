@@ -88,13 +88,13 @@ android {
         multiDexEnabled true 
     }
     signingConfigs {
-        debug {
-            storeFile file('../my-debug-key.keystore') // adjust path
-            storePassword 'android'
-            keyAlias 'my-key-alias'
-            keyPassword 'android'
-        }
+    debug {
+        storeFile file('debug.keystore')
+        storePassword 'android'
+        keyAlias 'my-key-alias'
+        keyPassword 'android'
     }
+}
     buildTypes {
         debug {
             signingConfig signingConfigs.debug
