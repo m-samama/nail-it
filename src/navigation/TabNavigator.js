@@ -40,6 +40,9 @@ import logo from '../assets/icons/logo.png';
 import logoTxt from '../assets/icons/logotxtblk.png';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {resetTabStack} from './navigationHelpers';
+import RedirectScreen from '../screens/RedirectScreen';
+import SingleDesignRedirect from './SingleDesignRedirect';
+import FollowersListRedirect from './FollowersListRedirect';
 
 const Tab = createBottomTabNavigator();
 const HomeStack = createStackNavigator();
@@ -52,6 +55,15 @@ const ANDROID_HEADER_HEIGHT = Math.min(
 const HomeStackNavigator = () => (
   <HomeStack.Navigator screenOptions={{headerShown: false}}>
     <HomeStack.Screen name="HomeMain" component={HomeScreen} />
+    <HomeStack.Screen
+      name="SingleDesignRedirect"
+      component={SingleDesignRedirect}
+    />
+    <HomeStack.Screen
+      name="FollowersListRedirect"
+      component={FollowersListRedirect}
+      options={{headerShown: false}}
+    />
     <HomeStack.Screen name="SingleDesign" component={SingleDesignScreen} />
     <HomeStack.Screen name="UserProfile" component={UserProfileScreen} />
     <HomeStack.Screen name="FollowersList" component={FollowersListScreen} />

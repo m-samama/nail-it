@@ -168,7 +168,7 @@ const ProfileScreen = ({navigation}) => {
               <TouchableOpacity
                 onPress={() =>
                   navigation.navigate('Home', {
-                    screen: 'FollowersList',
+                    screen: 'FollowersListRedirect',
                     params: {mode: 'followers', previousScreen: 'MyProfile'},
                   })
                 }>
@@ -179,7 +179,7 @@ const ProfileScreen = ({navigation}) => {
               <TouchableOpacity
                 onPress={() =>
                   navigation.navigate('Home', {
-                    screen: 'FollowersList',
+                    screen: 'FollowersListRedirect',
                     params: {mode: 'following', previousScreen: 'MyProfile'},
                   })
                 }>
@@ -196,7 +196,7 @@ const ProfileScreen = ({navigation}) => {
                 <TouchableOpacity
                   onPress={() =>
                     navigation.navigate('Home', {
-                      screen: 'FollowersList',
+                      screen: 'FollowersListRedirect',
                       params: {mode: 'groups', previousScreen: 'MyProfile'},
                     })
                   }>

@@ -29,7 +29,7 @@ import {useSmartBack} from '../navigation/navigationHelpers';
 
 const SingleDesignScreen = ({route, navigation}) => {
   const {design, previousScreen} = route.params || {};
-  useSmartBack(navigation, previousScreen);
+  useSmartBack();
   const {user} = useContext(UserContext);
   const [relatedDesigns, setRelatedDesigns] = useState([]);
   const [downloading, setDownloading] = useState(false);
@@ -163,7 +163,7 @@ const SingleDesignScreen = ({route, navigation}) => {
 
   return (
     <View style={styles.container}>
-      <Header />
+      <Header previousScreen={route?.params?.previousScreen} />
       <Modal transparent={true} animationType="fade" visible={!!downloading}>
         <View style={styles.modalBackground}>
           <View style={styles.modalContent}>

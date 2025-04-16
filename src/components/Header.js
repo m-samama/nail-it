@@ -13,7 +13,7 @@ import AppIcon from './AppIcon';
 import backIcon from '../assets/icons/goBackIcon.png';
 import editIcon from '../assets/icons/editIcon.png';
 
-const Header = ({isFollowing, onFollowToggle}) => {
+const Header = ({isFollowing, onFollowToggle, previousScreen}) => {
   const {user} = useContext(UserContext);
   const nav = useNavigation();
   const [headerText, setHeaderText] = useState('');
@@ -86,15 +86,29 @@ const Header = ({isFollowing, onFollowToggle}) => {
         break;
     }
   }, [currentScreen]);
-
+  const handleBack = () => {
+    if (currentScreen === 'SingleDesign' || currentScreen === 'FollowersList') {
+      switch (previousScreen) {
+        case 'MyProfile':
+          nav.navigate('MyProfile');
+          return;
+        case 'Saved':
+          nav.navigate('Saved');
+          return;
+        default:
+          nav.goBack();
+          return;
+      }
+    } else {
+      nav.goBack();
+    }
+  };
   return (
     <SafeAreaView style={styles.safeContainer}>
       <View style={[styles.container]}>
         <View style={styles.headerContent}>
           {headerIcon && (
-            <TouchableOpacity
-              style={styles.iconContainer}
-              onPress={() => nav.goBack()}>
+            <TouchableOpacity style={styles.iconContainer} onPress={handleBack}>
               <AppIcon iconSource={headerIcon} color={'black'} size={28} />
             </TouchableOpacity>
           )}

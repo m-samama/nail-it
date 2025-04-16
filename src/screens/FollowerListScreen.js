@@ -1,4 +1,4 @@
-import React, {useContext, useEffect, useState} from 'react';
+import React, {useContext, useEffect, useState, useRef} from 'react';
 import {
   View,
   Text,
@@ -25,7 +25,7 @@ const FollowersListScreen = ({route, navigation}) => {
   } = route.params;
   const isOwnProfile = targetUserId === loggedInUser.uid;
   const [listData, setListData] = useState([]);
-  useSmartBack(navigation, previousScreen);
+  useSmartBack();
   useEffect(() => {
     const fetchData = async () => {
       try {
@@ -167,7 +167,7 @@ const FollowersListScreen = ({route, navigation}) => {
 
   return (
     <View style={styles.container}>
-      <Header previousScreen="Profile" />
+      <Header previousScreen={route?.params?.previousScreen} />
       <FlatList
         data={listData}
         keyExtractor={item => item.id}

@@ -1,8 +1,7 @@
-import React from 'react';
+import React, {useCallback, useRef} from 'react';
 import {BackHandler} from 'react-native';
-import {useFocusEffect} from '@react-navigation/native';
-import {CommonActions} from '@react-navigation/native';
-
+import {useFocusEffect, CommonActions} from '@react-navigation/native';
+import {useNavigation, useRoute} from '@react-navigation/native';
 export const resetTabStack = (navigation, tabName, initialRoute = '') => {
   navigation.navigate(tabName);
   setTimeout(() => {
@@ -15,33 +14,62 @@ export const resetTabStack = (navigation, tabName, initialRoute = '') => {
   }, 10);
 };
 
-export const useSmartBack = (navigation, previousScreen) => {
+export const useSmartBack = () => {
+  const navigation = useNavigation();
+  const route = useRoute();
+  const previousScreen = route?.params?.previousScreen;
+  const didHandleBack = useRef(false);
+
+  const handleSmartBack = useCallback(() => {
+    if (didHandleBack.current) return true;
+    didHandleBack.current = true;
+
+    switch (previousScreen) {
+      case 'Saved':
+        navigation.dispatch(
+          CommonActions.reset({
+            index: 0,
+            routes: [{name: 'Saved'}],
+          }),
+        );
+        return true;
+      case 'MyProfile':
+        navigation.dispatch(
+          CommonActions.reset({
+            index: 0,
+            routes: [{name: 'MyProfile'}],
+          }),
+        );
+        return true;
+      default:
+        return false;
+    }
+  }, [navigation, previousScreen]);
+
   useFocusEffect(
-    React.useCallback(() => {
+    useCallback(() => {
       const onBackPress = () => {
-        switch (previousScreen) {
-          case 'Saved':
-            navigation.navigate('Saved');
-            return true;
-          case 'MyProfile':
-            navigation.navigate('MyProfile');
-            return true;
-          case 'UserProfile':
-            navigation.goBack(); // already stacked in Home tab
-            return true;
-          case 'Home':
-            navigation.goBack();
-            return true;
-          default:
-            return false;
-        }
+        return handleSmartBack();
       };
 
-      const sub = BackHandler.addEventListener(
+      const backSub = BackHandler.addEventListener(
         'hardwareBackPress',
         onBackPress,
       );
-      return () => sub.remove();
-    }, [navigation, previousScreen]),
+      const gestureSub = navigation.addListener('beforeRemove', e => {
+        if (didHandleBack.current) return;
+
+        if (previousScreen === 'Saved' || previousScreen === 'MyProfile') {
+          e.preventDefault();
+          handleSmartBack();
+        }
+      });
+
+      return () => {
+        didHandleBack.current = false;
+        backSub.remove();
+        gestureSub();
+      };
+    }, [handleSmartBack]),
   );
 };

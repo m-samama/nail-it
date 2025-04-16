@@ -38,7 +38,7 @@ const App = () => {
 
   return (
     <NavigationContainer>
-      <Stack.Navigator screenOptions={{headerShown: false}}>
+      <Stack.Navigator screenOptions={{headerShown: false, animation: 'fade'}}>
         {!user ? (
           <>
             <Stack.Screen name="Welcome" component={WelcomeScreen} />
