@@ -1,4 +1,4 @@
-import React, {useContext, useEffect, useState, useRef} from 'react';
+import React, {useContext, useEffect, useState, useCallback} from 'react';
 import {
   View,
   Text,
@@ -26,57 +26,58 @@ const FollowersListScreen = ({route, navigation}) => {
   const isOwnProfile = targetUserId === loggedInUser.uid;
   const [listData, setListData] = useState([]);
   useSmartBack();
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const profileUser = await getUserById(targetUserId);
 
-        if (mode === 'followers') {
-          const ids = profileUser.nailCrewFollowers || [];
-          const users = await Promise.all(ids.map(id => getUserById(id)));
-          setListData(
-            users.map(u => ({
-              ...u,
-              isFollowing: loggedInUser.nailCrewFollowing.includes(u.id),
-            })),
-          );
-        }
+  const fetchData = useCallback(async () => {
+    try {
+      const profileUser = await getUserById(targetUserId);
 
-        if (mode === 'following') {
-          const ids = profileUser.nailCrewFollowing || [];
-          const users = await Promise.all(ids.map(id => getUserById(id)));
-          setListData(
-            users.map(u => ({
-              ...u,
-              isFollowing: loggedInUser.nailCrewFollowing.includes(u.id),
-            })),
-          );
-        }
-
-        if (mode === 'groups') {
-          const snapshot = await firestore()
-            .collection('chats')
-            .where('isGroup', '==', true)
-            .where('members', 'array-contains', targetUserId)
-            .get();
-
-          const groups = snapshot.docs.map(doc => ({
-            id: doc.id,
-            ...doc.data(),
-          }));
-
-          setListData(groups);
-        }
-      } catch (error) {
-        console.error('Error fetching list data:', error);
+      if (mode === 'followers') {
+        const ids = profileUser.nailCrewFollowers || [];
+        const users = await Promise.all(ids.map(id => getUserById(id)));
+        setListData(
+          users.map(u => ({
+            ...u,
+            isFollowing: loggedInUser.nailCrewFollowing.includes(u.id),
+          })),
+        );
       }
-    };
 
-    fetchData();
+      if (mode === 'following') {
+        const ids = profileUser.nailCrewFollowing || [];
+        const users = await Promise.all(ids.map(id => getUserById(id)));
+        setListData(
+          users.map(u => ({
+            ...u,
+            isFollowing: loggedInUser.nailCrewFollowing.includes(u.id),
+          })),
+        );
+      }
+
+      if (mode === 'groups') {
+        const snapshot = await firestore()
+          .collection('chats')
+          .where('isGroup', '==', true)
+          .where('members', 'array-contains', targetUserId)
+          .get();
+
+        const groups = snapshot.docs.map(doc => ({
+          id: doc.id,
+          ...doc.data(),
+        }));
+
+        setListData(groups);
+      }
+    } catch (error) {
+      console.error('Error fetching list data:', error);
+    }
   }, [loggedInUser, targetUserId, mode]);
 
+  useEffect(() => {
+    fetchData();
+  }, [fetchData]);
+
   const handleFollowToggle = async targetUserIdToFollow => {
-    if (!isOwnProfile) return; // prevent follow toggling in someone else's profile
+    if (!isOwnProfile) return;
 
     try {
       const isCurrentlyFollowing =
@@ -167,7 +168,7 @@ const FollowersListScreen = ({route, navigation}) => {
 
   return (
     <View style={styles.container}>
-      <Header previousScreen={route?.params?.previousScreen} />
+      <Header previousScreen={previousScreen} />
       <FlatList
         data={listData}
         keyExtractor={item => item.id}

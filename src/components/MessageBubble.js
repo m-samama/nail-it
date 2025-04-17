@@ -1,4 +1,4 @@
-import React, {useContext, useState} from 'react';
+import React, {useContext, useCallback} from 'react';
 import {
   View,
   Text,
@@ -6,8 +6,6 @@ import {
   Image,
   Alert,
   TouchableOpacity,
-  Modal,
-  Pressable,
 } from 'react-native';
 import {UserContext} from '../context/UserContext';
 import {deleteMessage} from '../utils/chatService';
@@ -27,7 +25,7 @@ const MessageBubble = ({
     message.senderId === currentUserId ||
     (isGroup && adminId === currentUserId);
 
-  const confirmDelete = () => {
+  const confirmDelete = useCallback(() => {
     Alert.alert('Delete Message', 'Are you sure?', [
       {text: 'Cancel', style: 'cancel'},
       {
@@ -36,7 +34,7 @@ const MessageBubble = ({
         onPress: () => deleteMessage(chatId, message.id),
       },
     ]);
-  };
+  }, [chatId, message.id]);
 
   return (
     <View
@@ -91,7 +89,6 @@ const styles = StyleSheet.create({
     color: '#111',
     lineHeight: 20,
   },
-
   timestamp: {
     fontSize: 10,
     color: 'black',
@@ -104,16 +101,6 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     marginBottom: 6,
   },
-  imageOverlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.95)',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  fullscreenImage: {
-    width: '90%',
-    height: '80%',
-  },
   messageRow: {
     flexDirection: 'row',
     marginBottom: 10,
@@ -121,16 +108,13 @@ const styles = StyleSheet.create({
     alignItems: 'flex-end',
     maxWidth: '90%',
   },
-
   messageRowOwn: {
     alignSelf: 'flex-end',
     flexDirection: 'row-reverse',
   },
-
   messageRowOther: {
     alignSelf: 'flex-start',
   },
-
   avatar: {
     width: 30,
     height: 30,
@@ -138,9 +122,7 @@ const styles = StyleSheet.create({
     marginHorizontal: 8,
     backgroundColor: '#ccc',
   },
-
   bubble: {
-    // padding: 10,
     paddingHorizontal: 10,
     paddingVertical: 7,
     borderRadius: 18,
@@ -149,19 +131,18 @@ const styles = StyleSheet.create({
     minWidth: 100,
   },
   bubbleOwn: {
-    backgroundColor: '#C85D7C', // WhatsApp green-ish
+    backgroundColor: '#C85D7C',
     borderTopLeftRadius: 18,
     borderTopRightRadius: 18,
     borderBottomLeftRadius: 18,
-    borderBottomRightRadius: 4, // tail
+    borderBottomRightRadius: 4,
   },
-
   bubbleOther: {
     backgroundColor: '#F4EAEA',
     borderTopLeftRadius: 18,
     borderTopRightRadius: 18,
     borderBottomRightRadius: 18,
-    borderBottomLeftRadius: 4, // tail
+    borderBottomLeftRadius: 4,
     borderWidth: 0.5,
     borderColor: '#ccc',
   },

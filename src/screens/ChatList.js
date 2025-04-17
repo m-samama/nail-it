@@ -1,4 +1,4 @@
-import React, {useEffect, useState, useContext} from 'react';
+import React, {useEffect, useState, useContext, useCallback} from 'react';
 import {
   View,
   Text,
@@ -21,80 +21,90 @@ const ChatList = ({navigation}) => {
   useEffect(() => {
     if (!user) return;
 
-    const fetchAndSubscribe = async () => {
-      try {
-        await firestore()
-          .collection('chats')
-          .where('members', 'array-contains', user.uid)
-          .orderBy('updatedAt', 'desc')
-          .get({source: 'server'});
+    const unsubscribe = firestore()
+      .collection('chats')
+      .where('members', 'array-contains', user.uid)
+      .orderBy('updatedAt', 'desc')
+      .onSnapshot(async snapshot => {
+        const chatPromises = snapshot.docs.map(async doc => {
+          const data = doc.data();
+          let title = 'Community';
+          let photoURL = null;
 
-        const unsubscribe = firestore()
-          .collection('chats')
-          .where('members', 'array-contains', user.uid)
-          .orderBy('updatedAt', 'desc')
-          .onSnapshot(async snapshot => {
-            const chatData = await Promise.all(
-              snapshot.docs.map(async doc => {
-                const data = doc.data();
+          if (!data.isGroup) {
+            const otherUserId = data.members.find(id => id !== user.uid);
+            const otherUser = await getUserById(otherUserId);
+            title = otherUser?.name || 'User';
+            photoURL = otherUser?.profileImage || null;
+          } else {
+            title = data.groupName || 'Unnamed Community';
+            photoURL = data.groupImage || null;
+          }
 
-                let title = 'Community';
-                let photoURL = null;
+          if (photoURL) Image.prefetch(photoURL);
 
-                if (!data.isGroup) {
-                  const otherUserId = data.members.find(id => id !== user.uid);
-                  const otherUser = await getUserById(otherUserId);
+          return {
+            id: doc.id,
+            title,
+            lastMessage: data.lastMessage?.text || 'No messages yet',
+            photoURL,
+            unreadCount: data.unreadCount || 0,
+          };
+        });
 
-                  title = otherUser?.name || 'User';
-                  photoURL = otherUser?.profileImage || null;
-                } else {
-                  title = data.groupName || 'Unnamed Community';
-                  photoURL = data.groupImage || null; // ✅ Add this line
-                }
+        const chatData = await Promise.all(chatPromises);
+        setChats(chatData);
+      });
 
-                return {
-                  id: doc.id,
-                  title,
-                  lastMessage: data.lastMessage?.text || 'No messages yet',
-                  photoURL,
-                  unreadCount: data.unreadCount || 0, // ✅ prevent undefined
-                };
-              }),
-            );
-
-            setChats(chatData);
-          });
-
-        return unsubscribe;
-      } catch (error) {
-        console.error('🔥 Failed to fetch chats from server:', error);
-      }
-    };
-
-    const unsub = fetchAndSubscribe();
-
-    return () => {
-      if (typeof unsub === 'function') unsub();
-    };
+    return () => unsubscribe();
   }, [user]);
 
-  const handleChatPress = chat => {
-    navigation.navigate('ChatRoom', {
-      chatId: chat.id,
-      chatName: chat.title,
-    });
-  };
+  const handleChatPress = useCallback(
+    chat => {
+      navigation.navigate('ChatRoom', {
+        chatId: chat.id,
+        chatName: chat.title,
+      });
+    },
+    [navigation],
+  );
+
+  const handleLongPress = useCallback(chatId => {
+    Alert.alert('Delete Chat', 'Are you sure?', [
+      {text: 'Cancel', style: 'cancel'},
+      {
+        text: 'Delete',
+        style: 'destructive',
+        onPress: () => deleteChat(chatId),
+      },
+    ]);
+  }, []);
+
+  const MemoizedChatItem = React.memo(({item}) => (
+    <TouchableOpacity
+      onPress={() => handleChatPress(item)}
+      onLongPress={() => handleLongPress(item.id)}
+      style={styles.chatItem}>
+      <Image
+        source={{uri: item.photoURL || 'https://via.placeholder.com/50'}}
+        style={styles.chatProfileImage}
+      />
+      <View style={styles.chatTextBubble}>
+        <Text style={styles.chatTitle}>{item.title}</Text>
+        <Text style={styles.lastMessage}>{item.lastMessage}</Text>
+      </View>
+      {item.unreadCount > 0 && (
+        <View style={styles.unreadBadge}>
+          <Text style={styles.unreadText}>{item.unreadCount}</Text>
+        </View>
+      )}
+    </TouchableOpacity>
+  ));
 
   return (
     <SafeAreaView style={styles.container}>
-      {/* 👋 Welcome Header */}
       <View style={styles.header}>
-        <Image
-          source={{
-            uri: user.profileImage,
-          }}
-          style={styles.profileImage}
-        />
+        <Image source={{uri: user.profileImage}} style={styles.profileImage} />
         <View>
           <Text style={styles.welcomeText}>Welcome back,</Text>
           <Text style={styles.userName}>{user.name}</Text>
@@ -112,44 +122,10 @@ const ChatList = ({navigation}) => {
           </TouchableOpacity>
         </View>
       </View>
-
-      {/* 💬 Chat List */}
       <FlatList
         data={chats}
         keyExtractor={item => item.id}
-        renderItem={({item}) => (
-          <TouchableOpacity
-            onPress={() => handleChatPress(item)}
-            onLongPress={() =>
-              Alert.alert('Delete Chat', 'Are you sure?', [
-                {text: 'Cancel', style: 'cancel'},
-                {
-                  text: 'Delete',
-                  style: 'destructive',
-                  onPress: () => deleteChat(item.id),
-                },
-              ])
-            }
-            style={styles.chatItem}>
-            <Image
-              source={{
-                uri: item.photoURL || 'https://via.placeholder.com/50',
-              }}
-              style={styles.chatProfileImage}
-            />
-            <View style={styles.chatTextBubble}>
-              <Text style={styles.chatTitle}>{item.title}</Text>
-              <Text style={styles.lastMessage}>{item.lastMessage}</Text>
-            </View>
-
-            {/* 🔴 Unread badge */}
-            {item.unreadCount > 0 && (
-              <View style={styles.unreadBadge}>
-                <Text style={styles.unreadText}>{item.unreadCount}</Text>
-              </View>
-            )}
-          </TouchableOpacity>
-        )}
+        renderItem={({item}) => <MemoizedChatItem item={item} />}
         ListEmptyComponent={
           <View style={styles.emptyContainer}>
             <Text>No chats yet</Text>
@@ -167,25 +143,6 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#fff',
   },
-
-  userInfo: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  profileImage: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    marginRight: 10,
-  },
-
-  chatTextContainer: {
-    flex: 1,
-  },
-  emptyContainer: {
-    marginTop: 50,
-    alignItems: 'center',
-  },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -195,6 +152,12 @@ const styles = StyleSheet.create({
     borderBottomColor: '#ddd',
     justifyContent: 'space-between',
     marginBottom: 32,
+  },
+  profileImage: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    marginRight: 10,
   },
   welcomeText: {
     fontSize: 14,
@@ -224,7 +187,7 @@ const styles = StyleSheet.create({
     padding: 12,
     marginHorizontal: 16,
     marginVertical: 6,
-    borderRadius: 30, // 💬 Big pill-style bubble!
+    borderRadius: 30,
     backgroundColor: '#F4EAEA',
     shadowColor: '#000',
     shadowOpacity: 0.05,
@@ -232,7 +195,6 @@ const styles = StyleSheet.create({
     shadowRadius: 4,
     position: 'relative',
   },
-
   chatProfileImage: {
     width: 50,
     height: 50,
@@ -270,5 +232,9 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontSize: 12,
     fontWeight: 'bold',
+  },
+  emptyContainer: {
+    marginTop: 50,
+    alignItems: 'center',
   },
 });

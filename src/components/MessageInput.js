@@ -1,4 +1,4 @@
-import React, {useState, useContext} from 'react';
+import React, {useState, useContext, useCallback} from 'react';
 import {
   View,
   TextInput,
@@ -17,20 +17,24 @@ const MessageInput = ({chatId}) => {
   const [text, setText] = useState('');
   const [uploading, setUploading] = useState(false);
 
-  const handleSend = async () => {
+  const handleSend = useCallback(async () => {
     if (!text.trim() || uploading) return;
 
-    await sendMessage({
-      chatId,
-      senderId: user.uid,
-      text,
-      type: 'text',
-      profileImage: user.profileImage, // ✅ Pass profile image
-    });
-    setText('');
-  };
+    try {
+      await sendMessage({
+        chatId,
+        senderId: user.uid,
+        text,
+        type: 'text',
+        profileImage: user.profileImage,
+      });
+      setText('');
+    } catch (error) {
+      console.error('❌ Failed to send message:', error);
+    }
+  }, [text, uploading, user, chatId]);
 
-  const handleImagePick = async () => {
+  const handleImagePick = useCallback(async () => {
     const result = await launchImageLibrary({mediaType: 'photo'});
     if (result?.assets?.length) {
       const uri = result.assets[0].uri;
@@ -45,7 +49,7 @@ const MessageInput = ({chatId}) => {
           senderId: user.uid,
           imageUrl,
           type: 'image',
-          profileImage: user.profileImage, // ✅ Pass profile image
+          profileImage: user.profileImage,
         });
       } catch (e) {
         console.error('❌ Failed to send image:', e);
@@ -53,7 +57,7 @@ const MessageInput = ({chatId}) => {
         setUploading(false);
       }
     }
-  };
+  }, [chatId, user]);
 
   return (
     <View style={styles.inputContainer}>

@@ -4,6 +4,7 @@ import React, {
   useRef,
   useCallback,
   useEffect,
+  useMemo,
 } from 'react';
 import {
   View,
@@ -28,10 +29,10 @@ import {
 } from '../utils/firestore';
 import Header from '../components/Header';
 import AppIcon from '../components/AppIcon';
-
 import schedularIcon from '../assets/icons/schedular.png';
 import starIcon from '../assets/icons/star.png';
 import {navigateWithContext} from '../navigation/navigationHelpers';
+
 const screenWidth = Dimensions.get('window').width;
 const horizontalPadding = 20;
 
@@ -49,7 +50,10 @@ const UserProfileScreen = ({route, navigation}) => {
   const [isFollowing, setIsFollowing] = useState(false);
 
   const underlinePosition = useRef(new Animated.Value(0)).current;
-  const tabs = ['My Art', 'My Views', 'Favorites', 'My Designs'];
+  const tabs = useMemo(
+    () => ['My Art', 'My Views', 'Favorites', 'My Designs'],
+    [],
+  );
   const tabWidth = (screenWidth - horizontalPadding * 2) / tabs.length;
 
   useEffect(() => {
@@ -58,26 +62,28 @@ const UserProfileScreen = ({route, navigation}) => {
       duration: 300,
       useNativeDriver: false,
     }).start();
-  }, [activeTab]);
-
-  const fetchUserProfile = async () => {
-    if (!userId) return;
-    const userData = await getUserById(userId);
-    const uploaded = await getUserUploadedDesigns(userId);
-    const liked = await getLikedDesigns(userId);
-    const saved = await getSavedDesigns(userId);
-    const viewed = await getViewedDesigns(userId);
-
-    setProfileUser(userData);
-    setGalleryDesigns(uploaded);
-    setLikedDesigns(liked);
-    setSavedDesigns(saved);
-    setViewedDesigns(viewed);
-    setIsFollowing(userData.nailCrewFollowers?.includes(currentUserId));
-  };
+  }, [activeTab, tabWidth, tabs, underlinePosition]);
 
   useFocusEffect(
     useCallback(() => {
+      const fetchUserProfile = async () => {
+        if (!userId) return;
+        const userData = await getUserById(userId);
+        const [uploaded, liked, saved, viewed] = await Promise.all([
+          getUserUploadedDesigns(userId),
+          getLikedDesigns(userId),
+          getSavedDesigns(userId),
+          getViewedDesigns(userId),
+        ]);
+
+        setProfileUser(userData);
+        setGalleryDesigns(uploaded);
+        setLikedDesigns(liked);
+        setSavedDesigns(saved);
+        setViewedDesigns(viewed);
+        setIsFollowing(userData.nailCrewFollowers?.includes(currentUserId));
+      };
+
       fetchUserProfile();
     }, [userId, currentUserId]),
   );
@@ -89,10 +95,11 @@ const UserProfileScreen = ({route, navigation}) => {
     } else {
       await followUser(currentUserId, userId);
     }
-    fetchUserProfile();
+    const userData = await getUserById(userId);
+    setIsFollowing(userData.nailCrewFollowers?.includes(currentUserId));
   };
 
-  const getTabData = () => {
+  const tabData = useMemo(() => {
     switch (activeTab) {
       case 'Favorites':
         return likedDesigns;
@@ -103,7 +110,7 @@ const UserProfileScreen = ({route, navigation}) => {
       default:
         return [];
     }
-  };
+  }, [activeTab, likedDesigns, galleryDesigns, viewedDesigns]);
 
   if (!profileUser) {
     return (
@@ -160,7 +167,6 @@ const UserProfileScreen = ({route, navigation}) => {
               </View>
             </View>
 
-            {/* Followers & Following */}
             <View style={styles.followContainer}>
               <TouchableOpacity
                 onPress={() =>
@@ -187,7 +193,6 @@ const UserProfileScreen = ({route, navigation}) => {
               </TouchableOpacity>
             </View>
 
-            {/* Tabs */}
             <View style={styles.tabsWrapper}>
               <View style={styles.navContainer}>
                 {tabs.map((tab, index) => (
@@ -214,7 +219,7 @@ const UserProfileScreen = ({route, navigation}) => {
             </View>
           </View>
         }
-        data={getTabData()}
+        data={tabData}
         keyExtractor={item => item.id}
         numColumns={3}
         columnWrapperStyle={styles.row}

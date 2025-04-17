@@ -1,10 +1,10 @@
-// 🔄 Imports remain unchanged
 import React, {
   useContext,
   useState,
   useRef,
   useCallback,
   useEffect,
+  useMemo,
 } from 'react';
 import {
   View,
@@ -37,9 +37,13 @@ const horizontalPadding = 20;
 const ProfileScreen = ({navigation}) => {
   const {user, setUser} = useContext(UserContext);
   const isProfessional = user?.type === 'professional';
-  const tabs = isProfessional
-    ? ['My Art', 'My Views', 'Favorites', 'My Designs']
-    : ['My Views', 'Favorites', 'My Designs'];
+  const tabs = useMemo(
+    () =>
+      isProfessional
+        ? ['My Art', 'My Views', 'Favorites', 'My Designs']
+        : ['My Views', 'Favorites', 'My Designs'],
+    [isProfessional],
+  );
 
   const [activeTab, setActiveTab] = useState(tabs[0]);
   const [galleryDesigns, setGalleryDesigns] = useState([]);
@@ -51,26 +55,32 @@ const ProfileScreen = ({navigation}) => {
   const underlinePosition = useRef(new Animated.Value(0)).current;
   const tabWidth = (screenWidth - horizontalPadding * 2) / tabs.length;
 
+  useEffect(() => {
+    const preloadGroupChats = async () => {
+      if (!user) return;
+      const groups = await getUserGroupChats(user.uid);
+      setGroupChats(groups);
+    };
+    preloadGroupChats();
+  }, [user]);
+
   const fetchAllData = useCallback(async () => {
     if (!user) return;
     const userId = user.uid;
 
     try {
-      const [uploaded, liked, viewed, updatedUser, groups] = await Promise.all([
+      const [uploaded, liked, viewed, updatedUser] = await Promise.all([
         getUserUploadedDesigns(userId),
         getLikedDesigns(userId),
         getViewedDesigns(userId),
         getUserById(userId),
-        getUserGroupChats(userId),
       ]);
 
       setGalleryDesigns(uploaded);
       setLikedDesigns(liked);
       setViewedDesigns(viewed);
       setUser(prev => ({...prev, ...updatedUser}));
-      setGroupChats(groups);
 
-      // Fetch followers
       if (user.nailCrewFollowing?.length) {
         const followersDetails = await Promise.all(
           user.nailCrewFollowing.map(id => getUserById(id)),
@@ -84,10 +94,7 @@ const ProfileScreen = ({navigation}) => {
 
   useFocusEffect(
     useCallback(() => {
-      const fetch = async () => {
-        await fetchAllData(); // already declared above
-      };
-      fetch();
+      fetchAllData();
     }, [fetchAllData]),
   );
 
@@ -97,14 +104,14 @@ const ProfileScreen = ({navigation}) => {
       duration: 300,
       useNativeDriver: false,
     }).start();
-  }, [activeTab]);
+  }, [activeTab, tabs, tabWidth]);
 
-  const getTabData = () => {
+  const tabData = useMemo(() => {
     if (activeTab === 'Favorites') return likedDesigns;
     if (activeTab === 'My Designs') return galleryDesigns;
     if (activeTab === 'My Views') return viewedDesigns;
     return [];
-  };
+  }, [activeTab, likedDesigns, galleryDesigns, viewedDesigns]);
 
   return (
     <View style={styles.container}>
@@ -118,7 +125,6 @@ const ProfileScreen = ({navigation}) => {
       <FlatList
         ListHeaderComponent={
           <View>
-            {/* Header/Profile Section */}
             <View style={styles.profileHeader}>
               <View style={styles.iconColumn}>
                 <TouchableOpacity
@@ -163,7 +169,6 @@ const ProfileScreen = ({navigation}) => {
               </View>
             </View>
 
-            {/* Follower counts */}
             <View style={styles.followContainer}>
               <TouchableOpacity
                 onPress={() =>
@@ -189,7 +194,6 @@ const ProfileScreen = ({navigation}) => {
               </TouchableOpacity>
             </View>
 
-            {/* Nail Art Crew Preview (Groups) */}
             <View style={styles.sectionContainer}>
               <View style={styles.sectionHeader}>
                 <Text style={styles.sectionTitle}>My Nail Art Crew</Text>
@@ -232,7 +236,6 @@ const ProfileScreen = ({navigation}) => {
               />
             </View>
 
-            {/* Tab Navigation */}
             <View style={styles.tabsWrapper}>
               <View style={styles.navContainer}>
                 {tabs.map((tab, index) => (
@@ -259,7 +262,7 @@ const ProfileScreen = ({navigation}) => {
             </View>
           </View>
         }
-        data={getTabData()}
+        data={tabData}
         keyExtractor={item => item.id}
         numColumns={3}
         columnWrapperStyle={styles.row}

@@ -1,5 +1,5 @@
-// 📱 screens/MoodboardScreen.jsx
-import React, {useState} from 'react';
+// Optimized MoodboardScreen.jsx
+import React, {useState, useRef, useMemo, useCallback} from 'react';
 import {
   View,
   Text,
@@ -9,6 +9,7 @@ import {
   FlatList,
   StatusBar,
   Image,
+  Alert,
 } from 'react-native';
 import {launchImageLibrary} from 'react-native-image-picker';
 import ViewShot from 'react-native-view-shot';
@@ -56,23 +57,31 @@ const templates = [
   },
 ];
 
+const placeholderImages = [
+  'https://plus.unsplash.com/premium_photo-1670348051093-a3f94b408bcb?q=80&w=1472&auto=format&fit=crop',
+  'https://images.unsplash.com/photo-1610992015762-45dca7fa3a85?q=80&w=1564&auto=format&fit=crop',
+  'https://images.unsplash.com/photo-1534131270927-b0704a572b6f?w=500&auto=format&fit=crop',
+  'https://plus.unsplash.com/premium_photo-1673977139722-f65ad9900acd?w=500&auto=format&fit=crop',
+  'https://images.unsplash.com/photo-1587393794661-ef05657e10b9?w=500&auto=format&fit=crop',
+];
+
 const MoodboardScreen = () => {
   const [selectedImages, setSelectedImages] = useState([]);
   const [selectedTemplate, setSelectedTemplate] = useState(templates[0]);
   const [uploading, setUploading] = useState(false);
-  const viewShotRef = React.useRef();
+  const viewShotRef = useRef();
 
-  const pickImages = () => {
+  const pickImages = useCallback(() => {
     launchImageLibrary({selectionLimit: 5, mediaType: 'photo'}, response => {
       if (!response.didCancel && response.assets) {
         const uris = response.assets.map(asset => asset.uri);
         setSelectedImages(uris);
       }
     });
-  };
+  }, []);
 
-  const saveMoodboard = async () => {
-    if (!auth().currentUser) return alert('Please log in');
+  const saveMoodboard = useCallback(async () => {
+    if (!auth().currentUser) return Alert.alert('Please log in');
     setUploading(true);
     try {
       const uri = await viewShotRef.current.capture();
@@ -88,33 +97,26 @@ const MoodboardScreen = () => {
         createdAt: firestore.FieldValue.serverTimestamp(),
       });
 
-      alert('Moodboard saved to your profile!');
+      Alert.alert('Success', 'Moodboard saved to your profile!');
       setSelectedImages([]);
     } catch (error) {
       console.error('Error uploading moodboard:', error);
-      alert('Failed to save moodboard.');
+      Alert.alert('Error', 'Failed to save moodboard.');
     } finally {
       setUploading(false);
     }
-  };
-  const placeholderImages = [
-    'https://plus.unsplash.com/premium_photo-1670348051093-a3f94b408bcb?q=80&w=1472&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-    'https://images.unsplash.com/photo-1610992015762-45dca7fa3a85?q=80&w=1564&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-    'https://images.unsplash.com/photo-1534131270927-b0704a572b6f?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTV8fG5haWxzfGVufDB8fDB8fHww',
-    'https://plus.unsplash.com/premium_photo-1673977139722-f65ad9900acd?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MjF8fG5haWxzfGVufDB8fDB8fHww',
-    'https://images.unsplash.com/photo-1587393794661-ef05657e10b9?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MzB8fG5haWxzfGVufDB8fDB8fHww',
-  ];
-  const renderTemplate = () => {
+  }, [selectedTemplate, viewShotRef]);
+
+  const renderTemplate = useMemo(() => {
     const TemplateComponent = selectedTemplate.component;
     const imagesToShow =
       selectedImages.length > 0 ? selectedImages : placeholderImages;
     return <TemplateComponent images={imagesToShow} />;
-  };
+  }, [selectedImages, selectedTemplate]);
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
       <StatusBar barStyle="dark-content" backgroundColor="#fff" />
-
       <Text style={styles.title}>Choose Your Moodboard Style</Text>
 
       <View style={styles.templateScrollContainer}>
@@ -148,7 +150,7 @@ const MoodboardScreen = () => {
 
       <View style={styles.previewContainer}>
         <ViewShot ref={viewShotRef} options={{format: 'jpg', quality: 0.9}}>
-          {renderTemplate()}
+          {renderTemplate}
         </ViewShot>
       </View>
 
@@ -182,22 +184,6 @@ const styles = StyleSheet.create({
     marginBottom: 15,
     textAlign: 'center',
   },
-  templateList: {
-    paddingBottom: 10,
-  },
-  templateButton: {
-    marginRight: 10,
-    paddingVertical: 8,
-    paddingHorizontal: 12,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: '#aaa',
-  },
-  selectedButton: {
-    backgroundColor: '#C85D7C',
-    borderColor: '#C85D7C',
-  },
-
   pickButton: {
     marginVertical: 20,
     backgroundColor: '#C85D7C',
@@ -227,46 +213,8 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: 'bold',
   },
-  previewImage: {
-    width: 80,
-    height: 80,
-    borderRadius: 10,
-    marginBottom: 5,
-    resizeMode: 'cover',
-  },
   templateScrollContainer: {
     marginBottom: 20,
-  },
-
-  fullTemplateCard: {
-    marginBottom: 15,
-    borderRadius: 12,
-    overflow: 'hidden',
-    borderWidth: 2,
-    borderColor: '#ccc',
-  },
-
-  selectedCard: {
-    borderColor: '#C85D7C',
-  },
-
-  fullPreviewImage: {
-    width: '100%',
-    height: 300,
-    resizeMode: 'cover',
-  },
-
-  templateText: {
-    fontSize: 16,
-    textAlign: 'center',
-    paddingVertical: 8,
-    fontWeight: '500',
-    color: '#333',
-  },
-
-  selectedText: {
-    color: '#C85D7C',
-    fontWeight: 'bold',
   },
   horizontalScroll: {
     paddingVertical: 10,
@@ -283,13 +231,14 @@ const styles = StyleSheet.create({
     width: 100,
     backgroundColor: '#f9f9f9',
   },
-
+  selectedCard: {
+    borderColor: '#C85D7C',
+  },
   thumbnailImage: {
     width: 100,
     height: 60,
     resizeMode: 'cover',
   },
-
   thumbnailText: {
     fontSize: 11,
     textAlign: 'center',
@@ -297,15 +246,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: 4,
     color: '#333',
     fontWeight: '500',
-  },
-  liveThumbnailCard: {
-    width: 140,
-    height: 140,
-    borderWidth: 1,
-    borderColor: '#ccc',
-    marginRight: 10,
-    borderRadius: 10,
-    overflow: 'hidden',
-    backgroundColor: '#fff',
   },
 });

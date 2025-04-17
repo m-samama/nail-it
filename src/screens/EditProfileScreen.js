@@ -1,4 +1,4 @@
-import React, {useState, useContext} from 'react';
+import React, {useState, useContext, useCallback, useMemo} from 'react';
 import {
   View,
   Text,
@@ -19,7 +19,6 @@ import Header from '../components/Header';
 import DropDownPicker from 'react-native-dropdown-picker';
 import {COUNTRIES} from '../utils/constants';
 import {uploadProfileImage} from '../utils/storage';
-import auth from '@react-native-firebase/auth';
 const MAX_BIO_LENGTH = 50;
 
 const EditProfileScreen = ({navigation}) => {
@@ -31,14 +30,12 @@ const EditProfileScreen = ({navigation}) => {
   const [uploading, setUploading] = useState(false);
   const [countryOpen, setCountryOpen] = useState(false);
 
-  const [countries, setCountries] = useState(
-    COUNTRIES.map(c => ({
-      label: c,
-      value: c,
-    })),
+  const countries = useMemo(
+    () => COUNTRIES.map(c => ({label: c, value: c})),
+    [],
   );
 
-  const handleImagePick = async () => {
+  const handleImagePick = useCallback(async () => {
     const result = await launchImageLibrary({
       mediaType: 'photo',
       quality: 1,
@@ -52,12 +49,10 @@ const EditProfileScreen = ({navigation}) => {
     } else {
       Alert.alert('Error', 'Image selection failed');
     }
-  };
+  }, []);
 
   const handleBioChange = text => {
-    if (text.length <= MAX_BIO_LENGTH) {
-      setBio(text);
-    }
+    if (text.length <= MAX_BIO_LENGTH) setBio(text);
   };
 
   const handleSave = async () => {
@@ -80,12 +75,7 @@ const EditProfileScreen = ({navigation}) => {
       }
     }
 
-    const updates = {
-      name,
-      country,
-      bio,
-      profileImage: updatedProfileImage,
-    };
+    const updates = {name, country, bio, profileImage: updatedProfileImage};
     const result = await updateUserProfile(user.uid, updates);
     if (result.success) {
       setUser(prevUser => ({...prevUser, ...updates}));
@@ -99,15 +89,13 @@ const EditProfileScreen = ({navigation}) => {
   return (
     <View style={styles.container}>
       <Header />
-
       <FlatList
         ListHeaderComponent={
           <View style={styles.listContainer}>
-            {/* 🔥 Profile Image Section */}
             <View style={styles.profileImageContainer}>
               {profileImage ? (
                 <Image
-                  source={{uri: profileImage}}
+                  source={{uri: profileImage, cache: 'force-cache'}}
                   style={styles.profileImage}
                 />
               ) : (
@@ -120,7 +108,6 @@ const EditProfileScreen = ({navigation}) => {
               </TouchableOpacity>
             </View>
 
-            {/* 🔥 Name Input */}
             <Text style={styles.label}>Name</Text>
             <TextInput
               style={styles.input}
@@ -130,7 +117,6 @@ const EditProfileScreen = ({navigation}) => {
               placeholderTextColor="black"
             />
 
-            {/* 🔥 Country Selector (Dropdown) */}
             <Text style={styles.label}>Country</Text>
             <View style={styles.dropdownWrapper}>
               <DropDownPicker
@@ -139,7 +125,7 @@ const EditProfileScreen = ({navigation}) => {
                 items={countries}
                 setOpen={setCountryOpen}
                 setValue={setCountry}
-                setItems={setCountries}
+                setItems={() => {}}
                 placeholder="Select your country"
                 placeholderTextColor="black"
                 style={styles.dropdown}
@@ -150,7 +136,6 @@ const EditProfileScreen = ({navigation}) => {
               />
             </View>
 
-            {/* 🔥 Bio Input with Character Counter */}
             <Text style={styles.label}>Bio</Text>
             <View style={styles.textAreaContainer}>
               <TextInput
@@ -166,7 +151,6 @@ const EditProfileScreen = ({navigation}) => {
               </Text>
             </View>
 
-            {/* 🔥 Save Button */}
             <TouchableOpacity
               style={[
                 generalStyles.button,
@@ -181,8 +165,8 @@ const EditProfileScreen = ({navigation}) => {
             </TouchableOpacity>
           </View>
         }
-        data={[]} // ✅ FlatList requires data; use empty array for layout purposes
-        keyExtractor={() => 'dummy'} // ✅ Prevents warning about missing keys
+        data={[]}
+        keyExtractor={() => 'dummy'}
       />
     </View>
   );

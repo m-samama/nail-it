@@ -1,4 +1,4 @@
-import React, {useEffect, useState, useContext} from 'react';
+import React, {useEffect, useState, useContext, useCallback} from 'react';
 import {
   View,
   FlatList,
@@ -14,22 +14,49 @@ import cameraIcon from '../assets/icons/camera.png';
 import heartIcon from '../assets/icons/heart.png';
 import {UserContext} from '../context/UserContext';
 import {getLikedDesigns} from '../utils/firestore';
-import {navigateWithContext} from '../navigation/navigationHelpers';
+
 const SavedScreen = ({navigation}) => {
   const {user} = useContext(UserContext);
   const [likedDesigns, setLikedDesigns] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    const fetchLikedDesigns = async () => {
-      setLoading(true);
-      const designs = await getLikedDesigns(user.uid);
-      setLikedDesigns(designs);
-      setLoading(false);
-    };
+  const fetchLikedDesigns = useCallback(async () => {
+    setLoading(true);
+    const designs = await getLikedDesigns(user.uid);
+    setLikedDesigns(designs);
+    setLoading(false);
+  }, [user.uid]);
 
+  useEffect(() => {
     fetchLikedDesigns();
-  }, []);
+  }, [fetchLikedDesigns]);
+
+  const renderItem = useCallback(
+    ({item}) => (
+      <TouchableOpacity
+        onPress={() =>
+          navigation.navigate('Home', {
+            screen: 'SingleDesignRedirect',
+            params: {
+              design: item,
+              previousScreen: 'Saved',
+            },
+          })
+        }
+        style={styles.designCard}>
+        <View style={styles.imageWrapper}>
+          <Image source={{uri: item.imageUrl}} style={styles.image} />
+          <View style={styles.iconContainer}>
+            <AppIcon iconSource={cameraIcon} size={20} color={'#C85D7C'} />
+          </View>
+          <View style={styles.iconContainer2}>
+            <AppIcon iconSource={heartIcon} size={20} color={'#C85D7C'} />
+          </View>
+        </View>
+      </TouchableOpacity>
+    ),
+    [navigation],
+  );
 
   return (
     <View style={styles.container}>
@@ -40,29 +67,7 @@ const SavedScreen = ({navigation}) => {
         columnWrapperStyle={styles.row}
         showsVerticalScrollIndicator={false}
         ListHeaderComponent={<Header />}
-        renderItem={({item}) => (
-          <TouchableOpacity
-            onPress={() =>
-              navigation.navigate('Home', {
-                screen: 'SingleDesignRedirect',
-                params: {
-                  design: item,
-                  previousScreen: 'Saved',
-                },
-              })
-            }
-            style={styles.designCard}>
-            <View style={styles.imageWrapper}>
-              <Image source={{uri: item.imageUrl}} style={styles.image} />
-              <View style={styles.iconContainer}>
-                <AppIcon iconSource={cameraIcon} size={20} color={'#C85D7C'} />
-              </View>
-              <View style={styles.iconContainer2}>
-                <AppIcon iconSource={heartIcon} size={20} color={'#C85D7C'} />
-              </View>
-            </View>
-          </TouchableOpacity>
-        )}
+        renderItem={renderItem}
         ListEmptyComponent={
           loading ? (
             <Spinner />

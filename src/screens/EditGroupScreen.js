@@ -1,4 +1,10 @@
-import React, {useState, useEffect, useContext} from 'react';
+import React, {
+  useState,
+  useEffect,
+  useContext,
+  useCallback,
+  useMemo,
+} from 'react';
 import {
   View,
   Text,
@@ -13,7 +19,7 @@ import firestore from '@react-native-firebase/firestore';
 import {UserContext} from '../context/UserContext';
 import {getUserById} from '../utils/firestore';
 import {useRoute, useNavigation} from '@react-navigation/native';
-import {uploadFile} from '../utils/storage'; // Assumes same pattern
+import {uploadFile} from '../utils/storage';
 import {launchImageLibrary} from 'react-native-image-picker';
 import {updateGroupImage} from '../utils/chatService';
 import Spinner from '../components/Spinner';
@@ -58,9 +64,9 @@ const EditGroupScreen = () => {
 
     fetchGroup();
     fetchConnections();
-  }, []);
+  }, [chatId, navigation, user]);
 
-  const updateGroup = async () => {
+  const updateGroup = useCallback(async () => {
     await firestore()
       .collection('chats')
       .doc(chatId)
@@ -69,42 +75,47 @@ const EditGroupScreen = () => {
         members: members.map(m => m.id),
       });
     navigation.goBack();
-  };
-  const handleImageChange = async () => {
+  }, [chatId, groupName, members, navigation]);
+
+  const handleImageChange = useCallback(async () => {
     const result = await launchImageLibrary({mediaType: 'photo'});
     if (result?.assets?.length) {
       const uri = result.assets[0].uri;
 
       try {
-        setUploading(true); // ⬅️ Start loader
-
+        setUploading(true);
         const imageUrl = await uploadFile(
           `group_images/${chatId}/${Date.now()}.jpg`,
           uri,
         );
-
         await updateGroupImage(chatId, imageUrl);
         Alert.alert('Success', 'Community image updated!');
       } catch (err) {
         console.error('❌ Failed to upload group image:', err);
         Alert.alert('Error', 'Failed to upload Community image.');
       } finally {
-        setUploading(false); // ⬅️ End loader
+        setUploading(false);
       }
     }
-  };
-  const toggleMember = selectedUser => {
-    const exists = members.find(m => m.id === selectedUser.id);
-    if (exists) {
-      // Prevent removing self
-      if (selectedUser.id === user.uid) return;
-      setMembers(prev => prev.filter(m => m.id !== selectedUser.id));
-    } else {
-      setMembers(prev => [...prev, selectedUser]);
-    }
-  };
+  }, [chatId]);
 
-  const clearMessages = () => {
+  const toggleMember = useCallback(
+    selectedUser => {
+      setMembers(prev => {
+        const exists = prev.find(m => m.id === selectedUser.id);
+        if (exists) {
+          return selectedUser.id === user.uid
+            ? prev
+            : prev.filter(m => m.id !== selectedUser.id);
+        } else {
+          return [...prev, selectedUser];
+        }
+      });
+    },
+    [user.uid],
+  );
+
+  const clearMessages = useCallback(() => {
     Alert.alert('Confirm', 'Erase all messages in this community?', [
       {text: 'Cancel'},
       {
@@ -115,7 +126,6 @@ const EditGroupScreen = () => {
             .collection('chats')
             .doc(chatId)
             .collection('messages');
-
           const snapshot = await messagesRef.get();
           const batch = firestore().batch();
 
@@ -125,7 +135,10 @@ const EditGroupScreen = () => {
         },
       },
     ]);
-  };
+  }, [chatId]);
+
+  const memoizedConnections = useMemo(() => allConnections, [allConnections]);
+
   if (uploading) {
     return (
       <SafeAreaView style={styles.loadingContainer}>
@@ -146,7 +159,7 @@ const EditGroupScreen = () => {
       />
       <Text style={styles.section}>Add/Remove Members</Text>
       <FlatList
-        data={allConnections}
+        data={memoizedConnections}
         keyExtractor={item => item.id}
         renderItem={({item}) => {
           const selected = members.find(m => m.id === item.id);

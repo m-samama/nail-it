@@ -1,4 +1,4 @@
-import React, {useState, useContext} from 'react';
+import React, {useState, useContext, useCallback, useMemo} from 'react';
 import firestore from '@react-native-firebase/firestore';
 import {
   View,
@@ -22,12 +22,6 @@ import {uploadImageToStorage} from '../utils/storage';
 import {UserContext} from '../context/UserContext';
 import {createDesign} from '../utils/firestore';
 import Spinner from '../components/Spinner';
-import {
-  downloadImage,
-  shareToInstagram,
-  shareToFacebook,
-  shareToWhatsApp,
-} from '../helpers';
 
 const screenHeight = Dimensions.get('window').height;
 const IMAGE_CONTAINER_HEIGHT = Math.min(
@@ -37,22 +31,15 @@ const IMAGE_CONTAINER_HEIGHT = Math.min(
 
 const UploadPreviewScreen = ({navigation}) => {
   const {user} = useContext(UserContext);
-  const route = useRoute();
-  const {imageUri} = route.params;
+  const {
+    params: {imageUri},
+  } = useRoute();
   const [downloading, setDownloading] = useState(false);
   const [modalVisible, setModalVisible] = useState(false);
   const [designTitle, setDesignTitle] = useState('');
   const [uploadType, setUploadType] = useState(null);
   const [uploading, setUploading] = useState(false);
   const insets = useSafeAreaInsets();
-
-  // const handleDownload = () => {
-  //   console.log(imageUri);
-  //   downloadImage(imageUri, setDownloading);
-  // };
-  // const handleInstagramShare = () => shareToInstagram(imageUri);
-  // const handleFacebookShare = () => shareToFacebook(imageUri);
-  // const handleWhatsappShare = () => shareToWhatsApp(imageUri);
 
   const triggerUpload = type => {
     setUploadType(type);
@@ -67,8 +54,7 @@ const UploadPreviewScreen = ({navigation}) => {
 
     try {
       setModalVisible(false);
-      setUploading(true); // 🔄 Start spinner
-
+      setUploading(true);
       const isPrivate = uploadType === 'private';
       const userId = user.uid;
 
@@ -91,7 +77,6 @@ const UploadPreviewScreen = ({navigation}) => {
             isPrivate ? 'saved to profile' : 'shared to inspirations'
           } successfully!`,
         );
-        setModalVisible(false);
         setDesignTitle('');
         navigation.reset({
           index: 0,
@@ -109,82 +94,68 @@ const UploadPreviewScreen = ({navigation}) => {
       console.error('🔥 Upload failed:', error);
       alert('Error uploading image.');
     } finally {
-      setUploading(false); // ✅ Stop spinner
+      setUploading(false);
     }
   };
 
+  const ActionButton = useCallback(
+    ({label, type}) => (
+      <TouchableOpacity
+        style={[
+          generalStyles.button,
+          generalStyles.buttonBlack,
+          generalStyles.marginBtmSM,
+          generalStyles.smallerButton,
+        ]}
+        onPress={() => triggerUpload(type)}>
+        <Text style={generalStyles.buttonText}>{label}</Text>
+      </TouchableOpacity>
+    ),
+    [],
+  );
+
   return (
     <View style={styles.container}>
-      {/* 🖼️ Image Preview */}
-      <Modal transparent={true} animationType="fade" visible={!!downloading}>
-        <View style={styles.modalBackground}>
-          <View style={styles.modalContent}>
-            <Spinner />
-            <Text style={styles.loadingText}>Downloading Image...</Text>
+      {(downloading || uploading) && (
+        <Modal transparent animationType="fade" visible>
+          <View style={styles.modalBackground}>
+            <View style={styles.modalContent}>
+              <Spinner />
+              <Text style={styles.loadingText}>
+                {uploading ? 'Uploading Design...' : 'Downloading Image...'}
+              </Text>
+            </View>
           </View>
-        </View>
-      </Modal>
-      <Modal transparent={true} animationType="fade" visible={uploading}>
-        <View style={styles.modalBackground}>
-          <View style={styles.modalContent}>
-            <Spinner />
-            <Text style={styles.loadingText}>Uploading Design...</Text>
-          </View>
-        </View>
-      </Modal>
+        </Modal>
+      )}
+
       <View
         style={[styles.imageContainer, {maxHeight: IMAGE_CONTAINER_HEIGHT}]}>
         <Image source={{uri: imageUri}} style={styles.image} />
         <View style={styles.iconContainer}>
-          <TouchableOpacity
-            style={styles.iconButton}
-            onPress={() => alert('WA')}>
-            <AppIcon iconSource={whatsappIcon} size={20} />
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={styles.iconButton}
-            onPress={() => alert('facebook')}>
-            <AppIcon iconSource={facebookIcon} size={20} />
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={styles.iconButton}
-            onPress={() => alert('insta')}>
-            <AppIcon iconSource={instagramIcon} size={20} />
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={styles.iconButton}
-            onPress={() => alert('download')}>
-            <AppIcon iconSource={downloadIcon} size={20} color="white" />
-          </TouchableOpacity>
+          {[whatsappIcon, facebookIcon, instagramIcon, downloadIcon].map(
+            (icon, i) => (
+              <TouchableOpacity
+                key={i}
+                style={styles.iconButton}
+                onPress={() => alert('Action')}>
+                <AppIcon
+                  iconSource={icon}
+                  size={20}
+                  color={icon === downloadIcon ? 'white' : undefined}
+                />
+              </TouchableOpacity>
+            ),
+          )}
         </View>
       </View>
 
-      {/* 🔘 Action Buttons */}
       <View
         style={[styles.buttonContainer, {paddingBottom: insets.bottom + 16}]}>
-        <TouchableOpacity
-          style={[
-            generalStyles.button,
-            generalStyles.buttonBlack,
-            generalStyles.marginBtmSM,
-            generalStyles.smallerButton,
-          ]}
-          onPress={() => triggerUpload('public')}>
-          <Text style={generalStyles.buttonText}>Share to Inspirations</Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={[
-            generalStyles.button,
-            generalStyles.buttonBlack,
-            generalStyles.smallerButton,
-          ]}
-          onPress={() => triggerUpload('private')}>
-          <Text style={generalStyles.buttonText}>Save to My Profile only</Text>
-        </TouchableOpacity>
+        <ActionButton label="Share to Inspirations" type="public" />
+        <ActionButton label="Save to My Profile only" type="private" />
       </View>
 
-      {/* 🛠️ Modal */}
       <Modal
         visible={modalVisible}
         transparent

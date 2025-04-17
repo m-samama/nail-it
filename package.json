@@ -26,6 +26,7 @@
     "@tensorflow/tfjs-core": "^4.22.0",
     "base64-js": "^1.5.1",
     "cd": "^0.3.3",
+    "email-validator": "^2.0.4",
     "expo-auth-session": "^6.0.3",
     "expo-file-system": "^18.0.12",
     "expo-modules-core": "^2.2.3",

@@ -40,7 +40,6 @@ import logo from '../assets/icons/logo.png';
 import logoTxt from '../assets/icons/logotxtblk.png';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {resetTabStack} from './navigationHelpers';
-import RedirectScreen from '../screens/RedirectScreen';
 import SingleDesignRedirect from './SingleDesignRedirect';
 import FollowersListRedirect from './FollowersListRedirect';
 

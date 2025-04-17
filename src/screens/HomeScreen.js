@@ -4,8 +4,8 @@ import React, {
   useContext,
   useRef,
   useCallback,
+  useMemo,
 } from 'react';
-
 import {
   View,
   TouchableOpacity,
@@ -38,7 +38,7 @@ const HomeScreen = ({navigation}) => {
   const underlinePosition = useRef(new Animated.Value(0)).current;
   const [refreshing, setRefreshing] = useState(false);
 
-  const hasCheckedInstructions = useRef(false); // ✅ Prevents infinite loop
+  const hasCheckedInstructions = useRef(false);
 
   const onRefresh = useCallback(async () => {
     if (refreshing) return;
@@ -52,14 +52,15 @@ const HomeScreen = ({navigation}) => {
     }
     setRefreshing(false);
   }, [refreshing]);
+
   useEffect(() => {
     if (!hasCheckedInstructions.current && user && !user.hasSeenInstructions) {
-      hasCheckedInstructions.current = true; // ✅ Ensures it runs only once
+      hasCheckedInstructions.current = true;
       setTimeout(() => {
-        navigation.replace('Instructions'); // ✅ Uses replace to avoid back button issue
+        navigation.replace('Instructions');
       }, 100);
     }
-  }, [user]); // ✅ Runs only when user updates
+  }, [user]);
 
   useEffect(() => {
     Animated.timing(underlinePosition, {
@@ -67,7 +68,7 @@ const HomeScreen = ({navigation}) => {
       duration: 300,
       useNativeDriver: false,
     }).start();
-  }, [filterDesigns]); // ✅ Runs only when filter changes
+  }, [filterDesigns]);
 
   useEffect(() => {
     const fetchDesigns = async () => {
@@ -83,16 +84,43 @@ const HomeScreen = ({navigation}) => {
     };
 
     if (user?.nailCrewFollowing && Array.isArray(user.nailCrewFollowing)) {
-      setFollowing(user.nailCrewFollowing); // ✅ Ensures following is set correctly
+      setFollowing(user.nailCrewFollowing);
     }
 
     fetchDesigns();
-  }, [filterDesigns, user]); // ✅ Ensures correct dependency handling
+  }, [filterDesigns, user]);
 
-  const filteredDesigns =
-    filterDesigns === 'all'
+  useEffect(() => {
+    designs.forEach(d => Image.prefetch(d.imageUrl));
+  }, [designs]);
+
+  const filteredDesigns = useMemo(() => {
+    return filterDesigns === 'all'
       ? designs
       : designs.filter(design => following.includes(design.creatorId));
+  }, [designs, filterDesigns, following]);
+
+  const renderItem = useCallback(
+    ({item}) => (
+      <TouchableOpacity
+        onPress={() => navigation.navigate('SingleDesign', {design: item})}
+        style={styles.designCard}>
+        <View style={styles.imageWrapper}>
+          <Image
+            source={{uri: item.imageUrl, cache: 'force-cache'}}
+            style={styles.image}
+          />
+          <View style={styles.iconContainer}>
+            <AppIcon iconSource={cameraIcon} size={20} color={'#C85D7C'} />
+          </View>
+          <View style={styles.iconContainer2}>
+            <AppIcon iconSource={heartIcon} size={20} color={'#C85D7C'} />
+          </View>
+        </View>
+      </TouchableOpacity>
+    ),
+    [navigation],
+  );
 
   return (
     <View style={styles.container}>
@@ -100,6 +128,7 @@ const HomeScreen = ({navigation}) => {
         data={filteredDesigns}
         keyExtractor={item => item.id}
         numColumns={2}
+        renderItem={renderItem}
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
@@ -112,10 +141,7 @@ const HomeScreen = ({navigation}) => {
         showsVerticalScrollIndicator={false}
         ListHeaderComponent={
           <>
-            {/* 🔥 Header stays in ListHeaderComponent */}
             <Header />
-
-            {/* 🔥 Navigation Tabs */}
             <View style={styles.navContainer}>
               <TouchableOpacity
                 style={[
@@ -125,7 +151,6 @@ const HomeScreen = ({navigation}) => {
                 onPress={() => setFilterDesigns('all')}>
                 <Text style={styles.navText}>For You</Text>
               </TouchableOpacity>
-
               <TouchableOpacity
                 style={[
                   styles.navButton,
@@ -134,7 +159,6 @@ const HomeScreen = ({navigation}) => {
                 onPress={() => setFilterDesigns('following')}>
                 <Text style={styles.navText}>Following</Text>
               </TouchableOpacity>
-
               <Animated.View
                 style={[
                   styles.underline,
@@ -148,21 +172,6 @@ const HomeScreen = ({navigation}) => {
             </View>
           </>
         }
-        renderItem={({item}) => (
-          <TouchableOpacity
-            onPress={() => navigation.navigate('SingleDesign', {design: item})}
-            style={styles.designCard}>
-            <View style={styles.imageWrapper}>
-              <Image source={{uri: item.imageUrl}} style={styles.image} />
-              <View style={styles.iconContainer}>
-                <AppIcon iconSource={cameraIcon} size={20} color={'#C85D7C'} />
-              </View>
-              <View style={styles.iconContainer2}>
-                <AppIcon iconSource={heartIcon} size={20} color={'#C85D7C'} />
-              </View>
-            </View>
-          </TouchableOpacity>
-        )}
         ListEmptyComponent={() =>
           loading ? (
             <Spinner />
@@ -174,6 +183,11 @@ const HomeScreen = ({navigation}) => {
             </View>
           )
         }
+        initialNumToRender={6}
+        maxToRenderPerBatch={8}
+        updateCellsBatchingPeriod={50}
+        windowSize={10}
+        removeClippedSubviews
       />
     </View>
   );

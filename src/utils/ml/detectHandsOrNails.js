@@ -7,12 +7,18 @@ import {toByteArray} from 'base64-js';
 let session = null;
 
 const getModelPath = async () => {
-  const filename = 'palm_detection_lite.onnx';
+  const filename = 'yolov8n.onnx';
+  const destPath = `${RNFS.DocumentDirectoryPath}/${filename}`;
 
   if (Platform.OS === 'ios') {
     return `${RNFS.MainBundlePath}/${filename}`;
   } else {
-    return filename; // Android: ONNX runtime reads directly from assets
+    const exists = await RNFS.exists(destPath);
+    if (!exists) {
+      console.log('📦 Copying ONNX model to filesystem...');
+      await RNFS.copyFileAssets(filename, destPath);
+    }
+    return destPath;
   }
 };
 
@@ -20,8 +26,8 @@ export const convertImageToTensor = async uri => {
   try {
     const resizedImage = await ImageResizer.createResizedImage(
       uri,
-      224,
-      224,
+      640,
+      640,
       'JPEG',
       100,
     );
@@ -29,16 +35,16 @@ export const convertImageToTensor = async uri => {
     const base64 = await RNFS.readFile(resizedImage.uri, 'base64');
     const rawBytes = toByteArray(base64);
 
-    const pixelArray = new Float32Array(3 * 224 * 224);
+    const pixelArray = new Float32Array(3 * 640 * 640);
 
-    for (let i = 0; i < 224 * 224; i++) {
+    for (let i = 0; i < 640 * 640; i++) {
       const r = rawBytes[i * 3] / 255;
       const g = rawBytes[i * 3 + 1] / 255;
       const b = rawBytes[i * 3 + 2] / 255;
 
-      pixelArray[i] = r;
-      pixelArray[i + 224 * 224] = g;
-      pixelArray[i + 2 * 224 * 224] = b;
+      pixelArray[i] = r; // Red channel
+      pixelArray[i + 640 * 640] = g; // Green channel
+      pixelArray[i + 2 * 640 * 640] = b; // Blue channel
     }
 
     return {data: pixelArray};
@@ -52,19 +58,39 @@ export const detectHandsOrNails = async imageUri => {
   try {
     if (!session) {
       const modelPath = await getModelPath();
+      console.log('🧠 Trying to load ONNX model from path:', modelPath);
       session = await InferenceSession.create(modelPath);
+      console.log('✅ ONNX model loaded successfully');
     }
 
     const tensor = await convertImageToTensor(imageUri);
-    const input = new Tensor('float32', tensor.data, [1, 3, 224, 224]);
+    const input = new Tensor('float32', tensor.data, [1, 3, 640, 640]);
+    const feeds = {[session.inputNames[0]]: input};
+    const output = await session.run(feeds);
 
-    const output = await session.run({input});
+    const outputTensor = output.output0;
+    const data = outputTensor.data;
+    const [batch, channels, width] = outputTensor.dims; // dims: [1, 84, 8400]
 
-    const detection = output.boxes || output.detection || output.output;
+    const NUM_CLASSES = channels - 5;
+    const HAND_CLASS_ID = 0; // <-- CHANGE THIS if needed
+    const threshold = 0.5;
 
-    if (!detection || detection.length === 0) return false;
+    for (let i = 0; i < width; i++) {
+      const objConf = data[4 * width + i];
+      const classConf = data[(5 + HAND_CLASS_ID) * width + i];
+      const finalConf = objConf * classConf;
 
-    return detection.some(item => item.score > 0.5);
+      if (finalConf > threshold) {
+        console.log(
+          `✋ Detected hand! Confidence: ${finalConf.toFixed(2)} at index ${i}`,
+        );
+        return true;
+      }
+    }
+
+    console.warn('❌ No hands detected.');
+    return false;
   } catch (err) {
     console.error('Hand detection failed:', err);
     return false;

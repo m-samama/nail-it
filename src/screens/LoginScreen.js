@@ -20,7 +20,7 @@ import generalStyles from '../assets/styles/generalStyles';
 import {getUserDocument} from '../utils/firestore';
 import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
 import {loginWithGoogle} from '../utils/auth'; // ✅ Import Google login function
-
+import {validate as validateEmail} from 'email-validator';
 const LoginScreen = ({navigation}) => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -31,6 +31,35 @@ const LoginScreen = ({navigation}) => {
   // 🔹 Handle Email/Password Login
   const handleLogin = async () => {
     setLoading(true);
+    if (!email || !password) {
+      Alert.alert('Missing Fields', 'Please enter both email and password.');
+      return;
+    }
+
+    if (!validateEmail(email)) {
+      Alert.alert('Invalid Email', 'Please enter a valid email address.');
+      return;
+    }
+
+    if (password.length < 6) {
+      Alert.alert(
+        'Weak Password',
+        'Password must be at least 6 characters long.',
+      );
+      return;
+    }
+
+    const hasLetter = /[A-Za-z]/.test(password);
+    const hasNumber = /[0-9]/.test(password);
+
+    if (!hasLetter || !hasNumber) {
+      Alert.alert(
+        'Invalid Password',
+        'Password must include both letters and numbers.',
+      );
+      return;
+    }
+
     try {
       // const userCredential = await loginWithEmail(email, password);
       const userCredential = await auth().signInWithEmailAndPassword(

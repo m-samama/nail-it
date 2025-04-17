@@ -1,4 +1,10 @@
-import React, {useContext, useEffect, useState} from 'react';
+import React, {
+  useContext,
+  useEffect,
+  useState,
+  useCallback,
+  useMemo,
+} from 'react';
 import {
   View,
   Text,
@@ -31,43 +37,53 @@ const NewChat = ({navigation}) => {
     };
 
     loadConnections();
-  }, []);
+  }, [user]);
 
-  const handleUserPress = async selectedUser => {
-    const chatId = await createOrGetSingleChat(user.uid, selectedUser.id);
-    if (chatId) {
-      navigation.navigate('ChatRoom', {
-        chatId,
-        chatName: selectedUser.name,
-      });
-    }
-  };
+  const handleUserPress = useCallback(
+    async selectedUser => {
+      const chatId = await createOrGetSingleChat(user.uid, selectedUser.id);
+      if (chatId) {
+        navigation.navigate('ChatRoom', {
+          chatId,
+          chatName: selectedUser.name,
+        });
+      }
+    },
+    [navigation, user.uid],
+  );
+
+  const renderItem = useCallback(
+    ({item}) => (
+      <TouchableOpacity
+        style={styles.chatItem}
+        onPress={() => handleUserPress(item)}>
+        <Image
+          source={{
+            uri: item.profileImage || 'https://via.placeholder.com/50',
+          }}
+          style={styles.chatProfileImage}
+        />
+        <View style={styles.chatTextBubble}>
+          <Text style={styles.chatTitle}>{item.name}</Text>
+          <Text style={styles.accountType}>
+            {item.type === 'professional' ? 'Pro Account' : 'Personal'}
+          </Text>
+        </View>
+      </TouchableOpacity>
+    ),
+    [handleUserPress],
+  );
+
+  const memoizedUsers = useMemo(() => users, [users]);
 
   return (
     <SafeAreaView style={styles.container}>
       <Text style={styles.title}>Start a New Chat</Text>
       <FlatList
-        data={users}
+        data={memoizedUsers}
         keyExtractor={item => item.id}
         contentContainerStyle={styles.listContainer}
-        renderItem={({item}) => (
-          <TouchableOpacity
-            style={styles.chatItem}
-            onPress={() => handleUserPress(item)}>
-            <Image
-              source={{
-                uri: item.profileImage || 'https://via.placeholder.com/50',
-              }}
-              style={styles.chatProfileImage}
-            />
-            <View style={styles.chatTextBubble}>
-              <Text style={styles.chatTitle}>{item.name}</Text>
-              <Text style={styles.accountType}>
-                {item.type === 'professional' ? 'Pro Account' : 'Personal'}
-              </Text>
-            </View>
-          </TouchableOpacity>
-        )}
+        renderItem={renderItem}
         ListEmptyComponent={
           <View style={styles.empty}>
             <Text>No followers or following users yet.</Text>

@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import React, {useEffect, useState, useCallback} from 'react';
 import {
   View,
   Text,
@@ -60,18 +60,28 @@ const CameraScreen = () => {
     }
   };
 
-  const toggleTab = async (tab, event) => {
-    event.stopPropagation();
-    if (activeTab === tab) {
-      setActiveTab(null);
-      setFilters([]);
-    } else {
-      setActiveTab(tab);
-      const fetchedFilters = await getFiltersByType(tab);
-      setFilters(fetchedFilters);
-      console.log('Print Filters:', fetchedFilters);
-    }
-  };
+  const toggleTab = useCallback(
+    async (tab, event) => {
+      event.stopPropagation();
+      if (activeTab === tab) {
+        setActiveTab(null);
+        setFilters([]);
+      } else {
+        setActiveTab(tab);
+        const fetchedFilters = await getFiltersByType(tab);
+
+        // Prefetch images for performance
+        fetchedFilters.forEach(filter => {
+          if (filter.imageURL) {
+            Image.prefetch(filter.imageURL);
+          }
+        });
+
+        setFilters(fetchedFilters);
+      }
+    },
+    [activeTab],
+  );
 
   const renderTabContent = () => {
     if (filters.length === 0) {
@@ -84,7 +94,7 @@ const CameraScreen = () => {
           {filters.map(filter => (
             <TouchableOpacity key={filter.id} style={styles.filterItem}>
               <Image
-                source={{uri: filter.imageURL}}
+                source={{uri: filter.imageURL, cache: 'force-cache'}}
                 style={styles.filterImage}
               />
               {activeTab !== 'print' && (
