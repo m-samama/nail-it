@@ -131,13 +131,13 @@ const ProfileScreen = ({navigation}) => {
                   onPress={() => navigation.navigate('EditProfile')}>
                   <AppIcon iconSource={editIcon} color={'black'} size={20} />
                 </TouchableOpacity>
-                <TouchableOpacity onPress={() => {}}>
-                  <AppIcon iconSource={paletteIcon} color={'black'} size={20} />
-                </TouchableOpacity>
                 <TouchableOpacity
                   onPress={() => {
                     navigation.navigate('MoodboardScreen');
                   }}>
+                  <AppIcon iconSource={paletteIcon} color={'black'} size={20} />
+                </TouchableOpacity>
+                <TouchableOpacity onPress={() => {}}>
                   <AppIcon
                     iconSource={schedularIcon}
                     color={'black'}

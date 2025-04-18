@@ -23,6 +23,7 @@ import {
   RunwayRow,
   DesignerFocus,
 } from '../components/moodboards/templates';
+import Header from '../components/Header';
 
 const templates = [
   {
@@ -115,56 +116,59 @@ const MoodboardScreen = () => {
   }, [selectedImages, selectedTemplate]);
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
-      <StatusBar barStyle="dark-content" backgroundColor="#fff" />
-      <Text style={styles.title}>Choose Your Moodboard Style</Text>
+    <>
+      <Header />
+      <ScrollView contentContainerStyle={styles.container}>
+        <StatusBar barStyle="dark-content" backgroundColor="#fff" />
+        <Text style={styles.title}>Choose Your Moodboard Style</Text>
 
-      <View style={styles.templateScrollContainer}>
-        <FlatList
-          horizontal
-          data={templates}
-          keyExtractor={item => item.key}
-          contentContainerStyle={styles.horizontalScroll}
-          showsHorizontalScrollIndicator={false}
-          renderItem={({item}) => (
-            <TouchableOpacity
-              onPress={() => setSelectedTemplate(item)}
-              style={[
-                styles.templateThumbnailCard,
-                selectedTemplate.key === item.key && styles.selectedCard,
-              ]}>
-              <Image source={item.preview} style={styles.thumbnailImage} />
-              <Text style={styles.thumbnailText}>{item.name}</Text>
-            </TouchableOpacity>
-          )}
-        />
-      </View>
+        <View style={styles.templateScrollContainer}>
+          <FlatList
+            horizontal
+            data={templates}
+            keyExtractor={item => item.key}
+            contentContainerStyle={styles.horizontalScroll}
+            showsHorizontalScrollIndicator={false}
+            renderItem={({item}) => (
+              <TouchableOpacity
+                onPress={() => setSelectedTemplate(item)}
+                style={[
+                  styles.templateThumbnailCard,
+                  selectedTemplate.key === item.key && styles.selectedCard,
+                ]}>
+                <Image source={item.preview} style={styles.thumbnailImage} />
+                <Text style={styles.thumbnailText}>{item.name}</Text>
+              </TouchableOpacity>
+            )}
+          />
+        </View>
 
-      <TouchableOpacity style={styles.pickButton} onPress={pickImages}>
-        <Text style={styles.pickText}>
-          {selectedImages.length > 0
-            ? 'Change Selected Images'
-            : 'Pick 5 Images'}
-        </Text>
-      </TouchableOpacity>
-
-      <View style={styles.previewContainer}>
-        <ViewShot ref={viewShotRef} options={{format: 'jpg', quality: 0.9}}>
-          {renderTemplate}
-        </ViewShot>
-      </View>
-
-      {selectedImages.length > 0 && (
-        <TouchableOpacity
-          style={[styles.saveButton, uploading && {opacity: 0.6}]}
-          onPress={saveMoodboard}
-          disabled={uploading}>
-          <Text style={styles.saveText}>
-            {uploading ? 'Saving...' : 'Save Moodboard to Profile'}
+        <TouchableOpacity style={styles.pickButton} onPress={pickImages}>
+          <Text style={styles.pickText}>
+            {selectedImages.length > 0
+              ? 'Change Selected Images'
+              : 'Pick 5 Images'}
           </Text>
         </TouchableOpacity>
-      )}
-    </ScrollView>
+
+        <View style={styles.previewContainer}>
+          <ViewShot ref={viewShotRef} options={{format: 'jpg', quality: 0.9}}>
+            {renderTemplate}
+          </ViewShot>
+        </View>
+
+        {selectedImages.length > 0 && (
+          <TouchableOpacity
+            style={[styles.saveButton, uploading && {opacity: 0.6}]}
+            onPress={saveMoodboard}
+            disabled={uploading}>
+            <Text style={styles.saveText}>
+              {uploading ? 'Saving...' : 'Save Moodboard to Profile'}
+            </Text>
+          </TouchableOpacity>
+        )}
+      </ScrollView>
+    </>
   );
 };
 

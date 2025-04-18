@@ -16,6 +16,8 @@ import {
   Animated,
   Dimensions,
   RefreshControl,
+  Platform,
+  InteractionManager,
 } from 'react-native';
 import cameraIcon from '../assets/icons/camera.png';
 import heartIcon from '../assets/icons/heart.png';
@@ -29,15 +31,42 @@ const screenWidth = Dimensions.get('window').width;
 const padding = 20;
 const tabWidth = (screenWidth - padding) / 2;
 
+const DesignCard = ({item, onPress}) => {
+  const [isLoading, setIsLoading] = useState(true);
+
+  return (
+    <TouchableOpacity onPress={onPress} style={styles.designCard}>
+      <View style={styles.imageWrapper}>
+        <Image
+          source={{uri: item.imageUrl, cache: 'force-cache'}}
+          style={styles.image}
+          resizeMode="cover"
+          onLoadEnd={() => setIsLoading(false)}
+        />
+        {isLoading && (
+          <View style={styles.imageOverlay}>
+            <Spinner size="small" />
+          </View>
+        )}
+        <View style={styles.iconContainer}>
+          <AppIcon iconSource={cameraIcon} size={20} color={'#C85D7C'} />
+        </View>
+        <View style={styles.iconContainer2}>
+          <AppIcon iconSource={heartIcon} size={20} color={'#C85D7C'} />
+        </View>
+      </View>
+    </TouchableOpacity>
+  );
+};
+
 const HomeScreen = ({navigation}) => {
   const {user} = useContext(UserContext);
   const [designs, setDesigns] = useState([]);
   const [filterDesigns, setFilterDesigns] = useState('all');
   const [following, setFollowing] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const underlinePosition = useRef(new Animated.Value(0)).current;
   const [refreshing, setRefreshing] = useState(false);
-
   const hasCheckedInstructions = useRef(false);
 
   const onRefresh = useCallback(async () => {
@@ -87,12 +116,8 @@ const HomeScreen = ({navigation}) => {
       setFollowing(user.nailCrewFollowing);
     }
 
-    fetchDesigns();
+    InteractionManager.runAfterInteractions(fetchDesigns);
   }, [filterDesigns, user]);
-
-  useEffect(() => {
-    designs.forEach(d => Image.prefetch(d.imageUrl));
-  }, [designs]);
 
   const filteredDesigns = useMemo(() => {
     return filterDesigns === 'all'
@@ -102,22 +127,10 @@ const HomeScreen = ({navigation}) => {
 
   const renderItem = useCallback(
     ({item}) => (
-      <TouchableOpacity
+      <DesignCard
+        item={item}
         onPress={() => navigation.navigate('SingleDesign', {design: item})}
-        style={styles.designCard}>
-        <View style={styles.imageWrapper}>
-          <Image
-            source={{uri: item.imageUrl, cache: 'force-cache'}}
-            style={styles.image}
-          />
-          <View style={styles.iconContainer}>
-            <AppIcon iconSource={cameraIcon} size={20} color={'#C85D7C'} />
-          </View>
-          <View style={styles.iconContainer2}>
-            <AppIcon iconSource={heartIcon} size={20} color={'#C85D7C'} />
-          </View>
-        </View>
-      </TouchableOpacity>
+      />
     ),
     [navigation],
   );
@@ -184,10 +197,10 @@ const HomeScreen = ({navigation}) => {
           )
         }
         initialNumToRender={6}
-        maxToRenderPerBatch={8}
-        updateCellsBatchingPeriod={50}
-        windowSize={10}
-        removeClippedSubviews
+        maxToRenderPerBatch={6}
+        updateCellsBatchingPeriod={40}
+        windowSize={9}
+        removeClippedSubviews={Platform.OS === 'android'}
       />
     </View>
   );
@@ -248,6 +261,8 @@ const styles = StyleSheet.create({
     shadowOffset: {width: 0, height: 4},
     elevation: 8,
     borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   imageWrapper: {
     position: 'relative',
@@ -259,6 +274,18 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '100%',
     borderRadius: 10,
+  },
+  imageOverlay: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: 'rgba(255,255,255,0.7)',
+    borderRadius: 10,
+    zIndex: 1,
   },
   iconContainer: {
     position: 'absolute',

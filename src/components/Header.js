@@ -84,6 +84,16 @@ const Header = ({isFollowing, onFollowToggle, previousScreen}) => {
         ]);
         setHeaderIcon(backIcon);
         break;
+      case 'MoodboardScreen':
+        setHeaderText('Moodboards');
+        setHeaderStyle([generalStyles.title, generalStyles.titleHeader]);
+        setHeaderIcon(backIcon);
+        break;
+      case 'ChatList':
+        setHeaderText('Your Chats');
+        setHeaderStyle([generalStyles.title, generalStyles.titleHeader]);
+        setHeaderIcon(null);
+        break;
     }
   }, [currentScreen]);
   const handleBack = () => {

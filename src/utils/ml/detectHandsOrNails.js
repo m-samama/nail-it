@@ -7,7 +7,7 @@ import {toByteArray} from 'base64-js';
 let session = null;
 
 const getModelPath = async () => {
-  const filename = 'yolov8n.onnx';
+  const filename = 'nail_detector.onnx';
   const destPath = `${RNFS.DocumentDirectoryPath}/${filename}`;
 
   if (Platform.OS === 'ios') {
@@ -42,9 +42,9 @@ export const convertImageToTensor = async uri => {
       const g = rawBytes[i * 3 + 1] / 255;
       const b = rawBytes[i * 3 + 2] / 255;
 
-      pixelArray[i] = r; // Red channel
-      pixelArray[i + 640 * 640] = g; // Green channel
-      pixelArray[i + 2 * 640 * 640] = b; // Blue channel
+      pixelArray[i] = r;
+      pixelArray[i + 640 * 640] = g;
+      pixelArray[i + 2 * 640 * 640] = b;
     }
 
     return {data: pixelArray};
@@ -70,29 +70,39 @@ export const detectHandsOrNails = async imageUri => {
 
     const outputTensor = output.output0;
     const data = outputTensor.data;
-    const [batch, channels, width] = outputTensor.dims; // dims: [1, 84, 8400]
+    const [batch, channels, numDetections] = outputTensor.dims;
 
     const NUM_CLASSES = channels - 5;
-    const HAND_CLASS_ID = 0; // <-- CHANGE THIS if needed
+    const NAIL_CLASS_ID = 0;
     const threshold = 0.5;
 
-    for (let i = 0; i < width; i++) {
-      const objConf = data[4 * width + i];
-      const classConf = data[(5 + HAND_CLASS_ID) * width + i];
+    let detected = false;
+    let topConfidence = 0;
+
+    for (let i = 0; i < numDetections; i++) {
+      const objConf = data[4 * numDetections + i];
+      const classConf = data[(5 + NAIL_CLASS_ID) * numDetections + i];
       const finalConf = objConf * classConf;
+
+      if (finalConf > topConfidence) {
+        topConfidence = finalConf;
+      }
 
       if (finalConf > threshold) {
         console.log(
-          `✋ Detected hand! Confidence: ${finalConf.toFixed(2)} at index ${i}`,
+          `💅 Nail detected! Confidence: ${finalConf.toFixed(2)} at index ${i}`,
         );
-        return true;
+        detected = true;
+        break;
       }
     }
 
-    console.warn('❌ No hands detected.');
-    return false;
+    console.log(`🔍 Highest confidence seen: ${topConfidence.toFixed(3)}`);
+    if (!detected) console.warn('❌ No nails detected.');
+
+    return detected;
   } catch (err) {
-    console.error('Hand detection failed:', err);
+    console.error('💥 Hand detection failed:', err);
     return false;
   }
 };
