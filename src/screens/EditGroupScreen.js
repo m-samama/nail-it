@@ -23,7 +23,7 @@ import {uploadFile} from '../utils/storage';
 import {launchImageLibrary} from 'react-native-image-picker';
 import {updateGroupImage} from '../utils/chatService';
 import Spinner from '../components/Spinner';
-
+import Header from '../components/Header';
 const EditGroupScreen = () => {
   const {user} = useContext(UserContext);
   const navigation = useNavigation();
@@ -150,7 +150,7 @@ const EditGroupScreen = () => {
 
   return (
     <SafeAreaView style={styles.container}>
-      <Text style={styles.title}>Edit Community</Text>
+      <Header />
       <TextInput
         value={groupName}
         onChangeText={setGroupName}

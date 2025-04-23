@@ -7,17 +7,31 @@ import {
   StyleSheet,
   Alert,
   Image,
+  Modal,
 } from 'react-native';
 import firestore from '@react-native-firebase/firestore';
 import {UserContext} from '../context/UserContext';
 import {getUserById} from '../utils/firestore';
 import {SafeAreaView} from 'react-native';
 import {deleteChat} from '../utils/chatService';
-
+import backIcon from '../assets/icons/goBackIcon.png';
+import plusIcon from '../assets/icons/plusIcon.png';
+import AppIcon from '../components/AppIcon';
 const ChatList = ({navigation}) => {
   const {user} = useContext(UserContext);
   const [chats, setChats] = useState([]);
+  const [modalVisible, setModalVisible] = useState(false);
+  const openStartModal = () => setModalVisible(true);
+  const closeStartModal = () => setModalVisible(false);
+  const navigateToChat = () => {
+    closeStartModal();
+    navigation.navigate('NewChat');
+  };
 
+  const navigateToGroup = () => {
+    closeStartModal();
+    navigation.navigate('CreateGroup');
+  };
   useEffect(() => {
     if (!user) return;
 
@@ -104,24 +118,51 @@ const ChatList = ({navigation}) => {
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
-        <Image source={{uri: user.profileImage}} style={styles.profileImage} />
-        <View>
-          <Text style={styles.welcomeText}>Welcome back,</Text>
-          <Text style={styles.userName}>{user.name}</Text>
+        <TouchableOpacity
+          onPress={() => navigation.navigate('Main')}
+          style={styles.backButton}>
+          <Image source={backIcon} style={styles.backIcon} />
+        </TouchableOpacity>
+
+        <View style={styles.centerSection}>
+          <Image
+            source={{uri: user.profileImage}}
+            style={styles.profileImage}
+          />
+          <View>
+            <Text style={styles.welcomeText}>Welcome back,</Text>
+            <Text style={styles.userName}>{user.name}</Text>
+          </View>
         </View>
-        <View style={styles.chatButtons}>
-          <TouchableOpacity
-            style={styles.chatButton}
-            onPress={() => navigation.navigate('NewChat')}>
-            <Text style={styles.chatButtonText}>+ Chat</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={styles.chatButton}
-            onPress={() => navigation.navigate('CreateGroup')}>
-            <Text style={styles.chatButtonText}>+ Community</Text>
-          </TouchableOpacity>
-        </View>
+
+        <TouchableOpacity style={styles.plusIcon} onPress={openStartModal}>
+          <AppIcon iconSource={plusIcon} size={32} color={'white'} />
+        </TouchableOpacity>
       </View>
+      <Modal
+        animationType="slide"
+        transparent
+        visible={modalVisible}
+        onRequestClose={closeStartModal}>
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContent}>
+            <Text style={styles.modalTitle}>Start a new...</Text>
+            <TouchableOpacity
+              style={styles.modalButton}
+              onPress={navigateToChat}>
+              <Text style={styles.modalButtonText}>Chat with someone</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.modalButton}
+              onPress={navigateToGroup}>
+              <Text style={styles.modalButtonText}>Create a Community</Text>
+            </TouchableOpacity>
+            <TouchableOpacity onPress={closeStartModal}>
+              <Text style={styles.modalCancelText}>Cancel</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
       <FlatList
         data={chats}
         keyExtractor={item => item.id}
@@ -150,8 +191,8 @@ const styles = StyleSheet.create({
     backgroundColor: '#F0F0F0',
     borderBottomWidth: 1,
     borderBottomColor: '#ddd',
-    justifyContent: 'space-between',
     marginBottom: 32,
+    justifyContent: 'space-between',
   },
   profileImage: {
     width: 40,
@@ -236,5 +277,77 @@ const styles = StyleSheet.create({
   emptyContainer: {
     marginTop: 50,
     alignItems: 'center',
+  },
+  plusIcon: {
+    borderRadius: 35,
+    backgroundColor: '#C85D7C',
+    justifyContent: 'center',
+    alignItems: 'center',
+    color: 'white',
+    padding: 3,
+  },
+  backButton: {
+    marginRight: 10,
+  },
+
+  backIcon: {
+    width: 22,
+    height: 22,
+    tintColor: '#000',
+  },
+
+  headerTextContainer: {
+    flex: 1,
+  },
+
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.4)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+
+  modalContent: {
+    width: '80%',
+    backgroundColor: '#fff',
+    padding: 20,
+    borderRadius: 10,
+    alignItems: 'center',
+  },
+
+  modalTitle: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    marginBottom: 20,
+  },
+
+  modalButton: {
+    backgroundColor: '#C85D7C',
+    paddingVertical: 12,
+    paddingHorizontal: 20,
+    borderRadius: 8,
+    marginVertical: 8,
+    width: '100%',
+    alignItems: 'center',
+  },
+
+  modalButtonText: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: '600',
+  },
+
+  modalCancelText: {
+    marginTop: 16,
+    color: '#C85D7C',
+    fontSize: 16,
+    fontWeight: '500',
+  },
+  centerSection: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    flex: 1,
+    justifyContent: 'center',
   },
 });

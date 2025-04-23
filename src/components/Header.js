@@ -75,15 +75,6 @@ const Header = ({isFollowing, onFollowToggle, previousScreen}) => {
         ]);
         setHeaderIcon(backIcon);
         break;
-      case 'ChatRoom':
-        setHeaderText('Choose A Contact');
-        setHeaderStyle([
-          generalStyles.title,
-          generalStyles.titleHeader,
-          generalStyles.titleHeaderSmall,
-        ]);
-        setHeaderIcon(backIcon);
-        break;
       case 'MoodboardScreen':
         setHeaderText('Moodboards');
         setHeaderStyle([generalStyles.title, generalStyles.titleHeader]);
@@ -93,6 +84,21 @@ const Header = ({isFollowing, onFollowToggle, previousScreen}) => {
         setHeaderText('Your Chats');
         setHeaderStyle([generalStyles.title, generalStyles.titleHeader]);
         setHeaderIcon(null);
+        break;
+      case 'CreateGroup':
+        setHeaderText('New Community');
+        setHeaderStyle([generalStyles.title, generalStyles.titleHeader]);
+        setHeaderIcon(backIcon);
+        break;
+      case 'EditGroup':
+        setHeaderText('Edit Community');
+        setHeaderStyle([generalStyles.title, generalStyles.titleHeader]);
+        setHeaderIcon(backIcon);
+        break;
+      case 'NewChat':
+        setHeaderText(`Let's Chat!`);
+        setHeaderStyle([generalStyles.title, generalStyles.titleHeader]);
+        setHeaderIcon(backIcon);
         break;
     }
   }, [currentScreen]);

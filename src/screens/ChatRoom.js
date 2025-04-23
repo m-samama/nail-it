@@ -24,6 +24,7 @@ import MessageInput from '../components/MessageInput';
 import MessageBubble from '../components/MessageBubble';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {useNavigation} from '@react-navigation/native';
+import backIcon from '../assets/icons/goBackIcon.png';
 
 const ChatRoom = ({route}) => {
   const {chatId, chatName} = route.params;
@@ -83,6 +84,12 @@ const ChatRoom = ({route}) => {
 
     return (
       <View style={styles.header}>
+        <TouchableOpacity
+          style={styles.backButton}
+          onPress={() => navigation.goBack()}>
+          <Image source={backIcon} style={styles.backIcon} />
+        </TouchableOpacity>
+
         <TouchableOpacity style={styles.headerInfo} onPress={goToInfo}>
           <Image source={imageSource} style={styles.headerImage} />
           <Text style={styles.headerTitle}>{title}</Text>
@@ -116,7 +123,141 @@ const ChatRoom = ({route}) => {
         </Modal>
       )}
 
-      {/* ... Modal for chat info remains unchanged ... */}
+      <Modal
+        visible={showModal}
+        animationType="slide"
+        transparent
+        onRequestClose={() => setShowModal(false)}>
+        <TouchableOpacity
+          style={styles.modalOverlay}
+          activeOpacity={1}
+          onPressOut={() => setShowModal(false)}>
+          <View style={styles.modalContainer}>
+            <TouchableOpacity activeOpacity={1} style={styles.modalContent}>
+              {chat.isGroup ? (
+                <>
+                  <TouchableOpacity
+                    onPress={() => setShowModal(false)}
+                    style={styles.modalClose}>
+                    <Text style={styles.modalCloseText}>✕</Text>
+                  </TouchableOpacity>
+
+                  <Image
+                    source={{
+                      uri: chat.groupImage || 'https://via.placeholder.com/100',
+                    }}
+                    style={styles.modalImage}
+                  />
+                  <Text style={styles.modalTitle}>{chat.groupName}</Text>
+
+                  <FlatList
+                    data={memberDetails}
+                    keyExtractor={item => item.id}
+                    style={{marginTop: 10, width: '100%'}}
+                    contentContainerStyle={{paddingHorizontal: 8}}
+                    renderItem={({item}) => {
+                      const isAdmin = item.id === chat.admin;
+                      return (
+                        <TouchableOpacity
+                          style={styles.memberItem}
+                          onPress={() => {
+                            setShowModal(false);
+                            if (item.id === user.uid) {
+                              navigation.navigate('Main', {
+                                screen: 'MyProfile',
+                              });
+                            } else {
+                              navigation.navigate('Main', {
+                                screen: 'Home',
+                                params: {
+                                  screen: 'UserProfile',
+                                  params: {userId: item.id},
+                                },
+                              });
+                            }
+                          }}>
+                          <Image
+                            source={{
+                              uri:
+                                item.profileImage ||
+                                'https://via.placeholder.com/50',
+                            }}
+                            style={styles.memberImage}
+                          />
+                          <Text style={styles.memberName}>
+                            {item.name}
+                            {item.id === user.uid && (
+                              <Text style={styles.meBadge}> • Me</Text>
+                            )}
+                            {item.id === chat.admin && (
+                              <Text style={styles.adminBadge}> • Admin</Text>
+                            )}
+                          </Text>
+                        </TouchableOpacity>
+                      );
+                    }}
+                  />
+
+                  {/* 🔧 Show Edit Button if current user is admin */}
+                  {chat.admin === user.uid && (
+                    <TouchableOpacity
+                      style={styles.editGroupButton}
+                      onPress={() => {
+                        setShowModal(false);
+                        navigation.navigate('EditGroup', {chatId});
+                      }}>
+                      <Text style={styles.editGroupText}>Edit Group</Text>
+                    </TouchableOpacity>
+                  )}
+                </>
+              ) : (
+                <>
+                  <TouchableOpacity
+                    onPress={() => setShowModal(false)}
+                    style={styles.modalClose}>
+                    <Text style={styles.modalCloseText}>✕</Text>
+                  </TouchableOpacity>
+                  <Image
+                    source={{
+                      uri:
+                        otherUser?.profileImage ||
+                        'https://via.placeholder.com/100',
+                    }}
+                    style={styles.modalImage}
+                  />
+                  <Text style={styles.modalTitle}>{otherUser?.name}</Text>
+                  <Text style={styles.modalSub}>{otherUser?.country}</Text>
+                  <Text style={styles.modalBadge}>
+                    {otherUser?.type === 'professional'
+                      ? 'Professional'
+                      : 'Personal'}
+                  </Text>
+                  <TouchableOpacity
+                    style={styles.goToButton}
+                    onPress={() => {
+                      setShowModal(false);
+                      if (otherUser.id === user.uid) {
+                        navigation.navigate('Main', {
+                          screen: 'MyProfile',
+                        });
+                      } else {
+                        navigation.navigate('Main', {
+                          screen: 'Home',
+                          params: {
+                            screen: 'UserProfile',
+                            params: {userId: otherUser.id},
+                          },
+                        });
+                      }
+                    }}>
+                    <Text style={styles.goToText}>Go to Profile</Text>
+                  </TouchableOpacity>
+                </>
+              )}
+            </TouchableOpacity>
+          </View>
+        </TouchableOpacity>
+      </Modal>
 
       <KeyboardAvoidingView
         style={styles.container}
@@ -313,5 +454,17 @@ const styles = StyleSheet.create({
     backgroundColor: '#F4EAEA',
     marginBottom: 10,
     width: '100%',
+  },
+  backButton: {
+    position: 'absolute',
+    left: 14,
+    zIndex: 10,
+    padding: 4,
+  },
+
+  backIcon: {
+    width: 22,
+    height: 22,
+    tintColor: '#000',
   },
 });

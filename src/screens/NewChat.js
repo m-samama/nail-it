@@ -17,6 +17,7 @@ import {
 import {UserContext} from '../context/UserContext';
 import {getUserById} from '../utils/firestore';
 import {createOrGetSingleChat} from '../utils/chatService';
+import Header from '../components/Header';
 
 const NewChat = ({navigation}) => {
   const {user} = useContext(UserContext);
@@ -78,7 +79,7 @@ const NewChat = ({navigation}) => {
 
   return (
     <SafeAreaView style={styles.container}>
-      <Text style={styles.title}>Start a New Chat</Text>
+      <Header />
       <FlatList
         data={memoizedUsers}
         keyExtractor={item => item.id}

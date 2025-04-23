@@ -18,6 +18,7 @@ import {
 import {UserContext} from '../context/UserContext';
 import {getUserById} from '../utils/firestore';
 import {createGroupChat} from '../utils/chatService';
+import Header from '../components/Header';
 
 const groupImages = [
   'https://firebasestorage.googleapis.com/v0/b/nail-it-76e64.firebasestorage.app/o/groupDefaults%2Fgroup1.png?alt=media&token=b14fda93-e953-46f1-9e75-e29953c586d4',
@@ -104,7 +105,7 @@ const CreateGroupScreen = ({navigation}) => {
 
   return (
     <SafeAreaView style={styles.container}>
-      <Text style={styles.title}>Create New Community</Text>
+      <Header />
       <TextInput
         placeholder="Enter Community name"
         value={groupName}
