@@ -199,7 +199,7 @@ const styles = StyleSheet.create({
     gap: 15,
   },
   zoomButton: {
-    backgroundColor: 'rgba(0,0,0,0.7)',
+    backgroundColor: '#616681',
     paddingVertical: 8,
     paddingHorizontal: 12,
     borderRadius: 8,
@@ -213,7 +213,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     bottom: 0,
     width: '100%',
-    backgroundColor: 'black',
+    backgroundColor: '#616681',
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
     alignItems: 'center',

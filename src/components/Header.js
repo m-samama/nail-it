@@ -100,10 +100,19 @@ const Header = ({isFollowing, onFollowToggle, previousScreen}) => {
         setHeaderStyle([generalStyles.title, generalStyles.titleHeader]);
         setHeaderIcon(backIcon);
         break;
+      case 'Calendar':
+        setHeaderText('Nail Appointment?');
+        setHeaderStyle([generalStyles.title, generalStyles.titleHeader]);
+        setHeaderIcon(backIcon);
+        break;
     }
   }, [currentScreen]);
   const handleBack = () => {
-    if (currentScreen === 'SingleDesign' || currentScreen === 'FollowersList') {
+    if (
+      currentScreen === 'SingleDesign' ||
+      currentScreen === 'FollowersList' ||
+      currentScreen === 'Calendar' // 👈 Add this line
+    ) {
       switch (previousScreen) {
         case 'MyProfile':
           nav.navigate('MyProfile');

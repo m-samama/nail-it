@@ -137,7 +137,13 @@ const ProfileScreen = ({navigation}) => {
                   }}>
                   <AppIcon iconSource={paletteIcon} color={'black'} size={20} />
                 </TouchableOpacity>
-                <TouchableOpacity onPress={() => {}}>
+                <TouchableOpacity
+                  onPress={() => {
+                    navigation.navigate('Home', {
+                      screen: 'CalendarRedirect',
+                      params: {previousScreen: 'MyProfile'},
+                    });
+                  }}>
                   <AppIcon
                     iconSource={schedularIcon}
                     color={'black'}

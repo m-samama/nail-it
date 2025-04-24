@@ -42,6 +42,8 @@ import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {resetTabStack} from './navigationHelpers';
 import SingleDesignRedirect from './SingleDesignRedirect';
 import FollowersListRedirect from './FollowersListRedirect';
+import CalendarScreen from '../screens/CalendarScreen';
+import CalendarRedirect from './CalendarRedirect';
 
 const Tab = createBottomTabNavigator();
 const HomeStack = createStackNavigator();
@@ -52,8 +54,16 @@ const ANDROID_HEADER_HEIGHT = Math.min(
 );
 
 const HomeStackNavigator = () => (
-  <HomeStack.Navigator screenOptions={{headerShown: false}}>
-    <HomeStack.Screen name="HomeMain" component={HomeScreen} />
+  <HomeStack.Navigator
+    screenOptions={{headerShown: false}}
+    initialRouteName="HomeMain">
+    <HomeStack.Screen
+      name="HomeMain"
+      component={HomeScreen}
+      options={{
+        gestureEnabled: false, // 🚫 Disable iOS swipe back
+      }}
+    />
     <HomeStack.Screen
       name="SingleDesignRedirect"
       component={SingleDesignRedirect}
@@ -63,12 +73,18 @@ const HomeStackNavigator = () => (
       component={FollowersListRedirect}
       options={{headerShown: false}}
     />
+    <HomeStack.Screen
+      name="CalendarRedirect"
+      component={CalendarRedirect}
+      options={{headerShown: false}}
+    />
     <HomeStack.Screen name="SingleDesign" component={SingleDesignScreen} />
     <HomeStack.Screen name="UserProfile" component={UserProfileScreen} />
     <HomeStack.Screen name="FollowersList" component={FollowersListScreen} />
     <HomeStack.Screen name="UploadPreview" component={UploadPreviewScreen} />
     <HomeStack.Screen name="Instructions" component={InstructionsScreen} />
     <HomeStack.Screen name="ARScreen" component={CameraScreen} />
+    <HomeStack.Screen name="Calendar" component={CalendarScreen} />
   </HomeStack.Navigator>
 );
 
@@ -90,9 +106,24 @@ const TabNavigator = () => {
                   {...props}
                   onPress={() => {
                     if (isHome) {
-                      resetTabStack(navigation, 'Home', 'HomeMain'); // ✅ Reset HomeStack
+                      const state = navigation.getState();
+                      const homeTab = state.routes.find(r => r.name === 'Home');
+                      const isHomeFocused =
+                        state.index ===
+                        state.routes.findIndex(r => r.name === 'Home');
+                      const homeStack = homeTab?.state?.routes || [];
+                      const isNotAtHomeMain =
+                        homeStack[homeStack.length - 1]?.name !== 'HomeMain';
+
+                      if (isHomeFocused && isNotAtHomeMain) {
+                        navigation.navigate('Home', {
+                          screen: 'HomeMain',
+                        });
+                      } else {
+                        navigation.navigate('Home');
+                      }
                     } else {
-                      props.onPress?.(); // ✅ Default behavior for others
+                      props.onPress?.();
                     }
                   }}
                 />

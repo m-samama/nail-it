@@ -26,6 +26,8 @@ import Header from '../components/Header';
 import Spinner from '../components/Spinner';
 import AppIcon from '../components/AppIcon';
 import {UserContext} from '../context/UserContext';
+import {BackHandler} from 'react-native';
+import {useFocusEffect} from '@react-navigation/native';
 
 const screenWidth = Dimensions.get('window').width;
 const padding = 20;
@@ -68,6 +70,27 @@ const HomeScreen = ({navigation}) => {
   const underlinePosition = useRef(new Animated.Value(0)).current;
   const [refreshing, setRefreshing] = useState(false);
   const hasCheckedInstructions = useRef(false);
+  useFocusEffect(
+    useCallback(() => {
+      const onBackPress = () => {
+        // ❌ Do nothing
+        return true;
+      };
+
+      const backSub = BackHandler.addEventListener(
+        'hardwareBackPress',
+        onBackPress,
+      );
+      const gestureSub = navigation.addListener('beforeRemove', e => {
+        e.preventDefault(); // 🚫 Disable iOS swipe back
+      });
+
+      return () => {
+        backSub.remove();
+        gestureSub();
+      };
+    }, [navigation]),
+  );
 
   const onRefresh = useCallback(async () => {
     if (refreshing) return;
