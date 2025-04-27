@@ -24,7 +24,7 @@ import {
   getUserById,
   getLikedDesigns,
   getViewedDesigns,
-  getUserMoodboards,
+  getUserMoodboardsList,
 } from '../utils/firestore';
 import AppIcon from '../components/AppIcon';
 import schedularIcon from '../assets/icons/schedular.png';
@@ -41,8 +41,8 @@ const ProfileScreen = ({navigation}) => {
   const tabs = useMemo(
     () =>
       isProfessional
-        ? ['My Art', 'My Views', 'Favorites', 'My Designs']
-        : ['My Views', 'Favorites', 'My Designs'],
+        ? ['My Art', 'My Views', 'Moodboards', 'My Designs']
+        : ['My Views', 'Moodboards', 'My Designs'],
     [isProfessional],
   );
 
@@ -52,7 +52,7 @@ const ProfileScreen = ({navigation}) => {
   const [viewedDesigns, setViewedDesigns] = useState([]);
   const [groupChats, setGroupChats] = useState([]);
   const [followersData, setFollowersData] = useState([]);
-  const [latestMoodboard, setLatestMoodboard] = useState(null);
+  const [moodboards, setMoodboards] = useState([]);
 
   const underlinePosition = useRef(new Animated.Value(0)).current;
   const tabWidth = (screenWidth - horizontalPadding * 2) / tabs.length;
@@ -71,20 +71,20 @@ const ProfileScreen = ({navigation}) => {
     const userId = user.uid;
 
     try {
-      const [uploaded, liked, viewed, updatedUser, moodboard] =
+      const [uploaded, liked, viewed, updatedUser, moodboardsList] =
         await Promise.all([
           getUserUploadedDesigns(userId),
           getLikedDesigns(userId),
           getViewedDesigns(userId),
           getUserById(userId),
-          getUserMoodboards(userId),
+          getUserMoodboardsList(userId), // ✅ fetch moodboards
         ]);
 
       setGalleryDesigns(uploaded);
       setLikedDesigns(liked);
       setViewedDesigns(viewed);
       setUser(prev => ({...prev, ...updatedUser}));
-      setLatestMoodboard(moodboard);
+      setMoodboards(moodboardsList); // ✅ new
 
       if (user.nailCrewFollowing?.length) {
         const followersDetails = await Promise.all(
@@ -112,11 +112,11 @@ const ProfileScreen = ({navigation}) => {
   }, [activeTab, tabs, tabWidth]);
 
   const tabData = useMemo(() => {
-    if (activeTab === 'Favorites') return likedDesigns;
+    if (activeTab === 'Moodboards') return moodboards;
     if (activeTab === 'My Designs') return galleryDesigns;
     if (activeTab === 'My Views') return viewedDesigns;
     return [];
-  }, [activeTab, likedDesigns, galleryDesigns, viewedDesigns]);
+  }, [activeTab, moodboards, galleryDesigns, viewedDesigns]);
 
   return (
     <View style={styles.container}>
@@ -137,16 +137,18 @@ const ProfileScreen = ({navigation}) => {
                   <AppIcon iconSource={editIcon} color={'black'} size={20} />
                 </TouchableOpacity>
                 <TouchableOpacity
-                  onPress={() => navigation.navigate('MoodboardScreen')}>
+                  onPress={() => {
+                    navigation.navigate('MoodboardScreen');
+                  }}>
                   <AppIcon iconSource={paletteIcon} color={'black'} size={20} />
                 </TouchableOpacity>
                 <TouchableOpacity
-                  onPress={() =>
+                  onPress={() => {
                     navigation.navigate('Home', {
                       screen: 'CalendarRedirect',
                       params: {previousScreen: 'MyProfile'},
-                    })
-                  }>
+                    });
+                  }}>
                   <AppIcon
                     iconSource={schedularIcon}
                     color={'black'}
@@ -155,49 +157,27 @@ const ProfileScreen = ({navigation}) => {
                 </TouchableOpacity>
               </View>
 
-              <View style={styles.middleColumn}>
-                <View style={styles.avatarWrapper}>
-                  {user.profileImage ? (
-                    <Image
-                      source={{uri: user.profileImage}}
-                      style={styles.avatar}
-                    />
-                  ) : (
-                    <View style={styles.placeholderAvatar} />
-                  )}
-                  {isProfessional && (
-                    <View style={styles.proBadge}>
-                      <AppIcon
-                        iconSource={starIcon}
-                        size={12}
-                        color="#C85D7C"
-                      />
-                      <Text style={styles.proText}>P</Text>
-                    </View>
-                  )}
-                </View>
-
-                <View style={styles.nameBioContainer}>
-                  <Text style={styles.name}>{user.name}</Text>
-                  <Text style={styles.bio}>{user.bio || 'No bio yet'}</Text>
-                </View>
+              <View style={styles.avatarWrapper}>
+                {user.profileImage ? (
+                  <Image
+                    source={{uri: user.profileImage}}
+                    style={styles.avatar}
+                  />
+                ) : (
+                  <View style={styles.placeholderAvatar} />
+                )}
+                {isProfessional && (
+                  <View style={styles.proBadge}>
+                    <AppIcon iconSource={starIcon} size={12} color="#C85D7C" />
+                    <Text style={styles.proText}>P</Text>
+                  </View>
+                )}
               </View>
 
-              {latestMoodboard && (
-                <TouchableOpacity
-                  onPress={() =>
-                    navigation.navigate('Home', {
-                      screen: 'MyMoodboards',
-                      params: {previousScreen: 'MyProfile'}, // 🔥 pass previousScreen here
-                    })
-                  }
-                  style={styles.moodboardPreviewWrapper}>
-                  <Image
-                    source={{uri: latestMoodboard.imageUrl}}
-                    style={styles.moodboardAvatar}
-                  />
-                </TouchableOpacity>
-              )}
+              <View style={styles.nameBioContainer}>
+                <Text style={styles.name}>{user.name}</Text>
+                <Text style={styles.bio}>{user.bio || 'No bio yet'}</Text>
+              </View>
             </View>
 
             <View style={styles.followContainer}>
@@ -303,18 +283,25 @@ const ProfileScreen = ({navigation}) => {
             <Text style={styles.emptyText}>No content yet.</Text>
           </View>
         }
-        renderItem={({item, index}) => (
-          <TouchableOpacity
-            style={[styles.designCard, index % 3 === 2 && {marginRight: 0}]}
-            onPress={() =>
-              navigation.navigate('Home', {
-                screen: 'SingleDesign',
-                params: {design: item, previousScreen: 'MyProfile'},
-              })
-            }>
-            <Image source={{uri: item.imageUrl}} style={styles.image} />
-          </TouchableOpacity>
-        )}
+        renderItem={({item, index}) =>
+          activeTab === 'Moodboards' ? (
+            <View
+              style={[styles.designCard, index % 3 === 2 && {marginRight: 0}]}>
+              <Image source={{uri: item.imageUrl}} style={styles.image} />
+            </View>
+          ) : (
+            <TouchableOpacity
+              style={[styles.designCard, index % 3 === 2 && {marginRight: 0}]}
+              onPress={() =>
+                navigation.navigate('Home', {
+                  screen: 'SingleDesign',
+                  params: {design: item, previousScreen: 'MyProfile'},
+                })
+              }>
+              <Image source={{uri: item.imageUrl}} style={styles.image} />
+            </TouchableOpacity>
+          )
+        }
       />
     </View>
   );
@@ -339,7 +326,6 @@ const styles = StyleSheet.create({
   profileHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
     marginVertical: 20,
     paddingHorizontal: 15,
   },
@@ -371,33 +357,20 @@ const styles = StyleSheet.create({
     marginRight: 10,
   },
   avatar: {
-    width: 80,
-    height: 80,
+    width: 100,
+    height: 100,
     borderRadius: 50,
     backgroundColor: '#ddd',
   },
   placeholderAvatar: {
-    width: 80,
-    height: 80,
+    width: 100,
+    height: 100,
     borderRadius: 50,
     backgroundColor: '#ccc',
   },
-  moodboardPreviewWrapper: {
-    width: 60,
-    height: 60,
-    borderRadius: 10,
-    overflow: 'hidden',
-    backgroundColor: '#eee',
-  },
-  moodboardAvatar: {
-    width: '100%',
-    height: '100%',
-  },
   nameBioContainer: {
     flex: 1,
-    marginHorizontal: 10,
-    justifyContent: 'center', // ✅ centers vertically
-    alignItems: 'center', // ✅ centers horizontally
+    marginLeft: 15,
   },
   name: {
     fontSize: 22,
@@ -504,13 +477,5 @@ const styles = StyleSheet.create({
   emptyText: {
     fontSize: 18,
     color: 'gray',
-  },
-  middleColumn: {
-    flexDirection: 'row',
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginLeft: 10,
-    marginRight: 10,
   },
 });
