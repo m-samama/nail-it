@@ -385,3 +385,36 @@ export const getMoodboardTemplates = async () => {
     return [];
   }
 };
+
+export const getUserMoodboards = async userId => {
+  try {
+    const snapshot = await firestore()
+      .collection('moodboards')
+      .where('userId', '==', userId)
+      .orderBy('createdAt', 'desc')
+      .limit(1)
+      .get();
+
+    return snapshot.empty
+      ? null
+      : {id: snapshot.docs[0].id, ...snapshot.docs[0].data()};
+  } catch (error) {
+    console.error('Error fetching moodboards:', error);
+    return null;
+  }
+};
+
+export const getUserMoodboardsList = async userId => {
+  try {
+    const snapshot = await firestore()
+      .collection('moodboards')
+      .where('userId', '==', userId)
+      .orderBy('createdAt', 'desc')
+      .get();
+
+    return snapshot.docs.map(doc => ({id: doc.id, ...doc.data()}));
+  } catch (error) {
+    console.error('Error fetching moodboards list:', error);
+    return [];
+  }
+};

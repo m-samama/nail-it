@@ -7,7 +7,7 @@ import {toByteArray} from 'base64-js';
 let session = null;
 
 const getModelPath = async () => {
-  const filename = 'nail_detector.onnx';
+  const filename = 'yolov8n.onnx';
   const destPath = `${RNFS.DocumentDirectoryPath}/${filename}`;
 
   if (Platform.OS === 'ios') {
@@ -42,9 +42,9 @@ export const convertImageToTensor = async uri => {
       const g = rawBytes[i * 3 + 1] / 255;
       const b = rawBytes[i * 3 + 2] / 255;
 
-      pixelArray[i] = r;
-      pixelArray[i + 640 * 640] = g;
-      pixelArray[i + 2 * 640 * 640] = b;
+      pixelArray[i] = r; // Red
+      pixelArray[i + 640 * 640] = g; // Green
+      pixelArray[i + 2 * 640 * 640] = b; // Blue
     }
 
     return {data: pixelArray};
@@ -58,9 +58,9 @@ export const detectHandsOrNails = async imageUri => {
   try {
     if (!session) {
       const modelPath = await getModelPath();
-      console.log('🧠 Trying to load ONNX model from path:', modelPath);
+      console.log('🧠 Loading YOLOv8n model:', modelPath);
       session = await InferenceSession.create(modelPath);
-      console.log('✅ ONNX model loaded successfully');
+      console.log('✅ Model loaded');
     }
 
     const tensor = await convertImageToTensor(imageUri);
@@ -73,36 +73,41 @@ export const detectHandsOrNails = async imageUri => {
     const [batch, channels, numDetections] = outputTensor.dims;
 
     const NUM_CLASSES = channels - 5;
-    const NAIL_CLASS_ID = 0;
     const threshold = 0.5;
+    const HAND_CLASS_ID = 0; // usually first class
 
-    let detected = false;
-    let topConfidence = 0;
+    console.log('🧪 Post-processing output...');
 
     for (let i = 0; i < numDetections; i++) {
-      const objConf = data[4 * numDetections + i];
-      const classConf = data[(5 + NAIL_CLASS_ID) * numDetections + i];
-      const finalConf = objConf * classConf;
+      const objConf = data[4 * numDetections + i]; // objectness confidence
 
-      if (finalConf > topConfidence) {
-        topConfidence = finalConf;
+      let bestClassScore = -Infinity;
+      let bestClassId = -1;
+
+      for (let classId = 0; classId < NUM_CLASSES; classId++) {
+        const classScore = data[(5 + classId) * numDetections + i];
+        if (classScore > bestClassScore) {
+          bestClassScore = classScore;
+          bestClassId = classId;
+        }
       }
 
-      if (finalConf > threshold) {
+      const finalConf = objConf * bestClassScore;
+
+      if (finalConf > threshold && bestClassId === HAND_CLASS_ID) {
         console.log(
-          `💅 Nail detected! Confidence: ${finalConf.toFixed(2)} at index ${i}`,
+          `🖐️ Hand detected with confidence ${finalConf.toFixed(
+            2,
+          )} at index ${i}`,
         );
-        detected = true;
-        break;
+        return true;
       }
     }
 
-    console.log(`🔍 Highest confidence seen: ${topConfidence.toFixed(3)}`);
-    if (!detected) console.warn('❌ No nails detected.');
-
-    return detected;
+    console.warn('❌ No hands detected.');
+    return false;
   } catch (err) {
-    console.error('💥 Hand detection failed:', err);
+    console.error('Detection failed:', err);
     return false;
   }
 };

@@ -22,6 +22,7 @@ import FollowersListScreen from '../screens/FollowerListScreen';
 import UploadPreviewScreen from '../screens/UploadPreviewScreen';
 import InstructionsScreen from '../screens/InstructionsScreen';
 import CameraScreen from '../screens/CameraScreen';
+import MyMoodboardsScreen from '../screens/MyMoodboardsScreen';
 
 // Components
 import UploadModal from '../components/UploadModal';
@@ -85,6 +86,7 @@ const HomeStackNavigator = () => (
     <HomeStack.Screen name="Instructions" component={InstructionsScreen} />
     <HomeStack.Screen name="ARScreen" component={CameraScreen} />
     <HomeStack.Screen name="Calendar" component={CalendarScreen} />
+    <HomeStack.Screen name="MyMoodboards" component={MyMoodboardsScreen} />
   </HomeStack.Navigator>
 );
 

@@ -117,11 +117,38 @@ export const deleteMessage = async (chatId, messageId) => {
       .doc(chatId)
       .collection('messages')
       .doc(messageId);
-
     await messageRef.delete();
     console.log('✅ Message deleted');
+
+    // After deleting, fetch the latest message (new last message)
+    const messagesSnap = await chatsRef
+      .doc(chatId)
+      .collection('messages')
+      .orderBy('timestamp', 'desc')
+      .limit(1)
+      .get();
+
+    if (!messagesSnap.empty) {
+      const lastMsg = messagesSnap.docs[0].data();
+      await chatsRef.doc(chatId).update({
+        lastMessage: {
+          text: lastMsg.text || lastMsg.emoji || '📷 Image',
+          timestamp: lastMsg.timestamp,
+        },
+        updatedAt: firestore.FieldValue.serverTimestamp(),
+      });
+    } else {
+      // No messages left, clear the lastMessage field
+      await chatsRef.doc(chatId).update({
+        lastMessage: {},
+        updatedAt: firestore.FieldValue.serverTimestamp(),
+      });
+    }
   } catch (error) {
-    console.error('❌ Error deleting message:', error);
+    console.error(
+      '❌ Error deleting message and updating last message:',
+      error,
+    );
   }
 };
 
