@@ -10,6 +10,7 @@
     "test": "jest"
   },
   "dependencies": {
+    "@mediapipe/camera_utils": "^0.3.1675466862",
     "@mediapipe/drawing_utils": "^0.3.1675466124",
     "@mediapipe/hands": "^0.4.1675469240",
     "@react-native-async-storage/async-storage": "^1.24.0",
@@ -53,6 +54,7 @@
     "react-native-view-shot": "^4.0.3",
     "react-native-vision-camera": "^4.6.4",
     "react-native-webview": "^13.13.4",
+    "react-native-worklets-core": "^1.5.0",
     "react-navigation": "^5.0.0",
     "rn-fetch-blob": "^0.12.0"
   },

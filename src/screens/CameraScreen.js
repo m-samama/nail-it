@@ -15,6 +15,8 @@ import {useFrameProcessor} from 'react-native-vision-camera';
 import {runOnJS} from 'react-native-reanimated';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {getFiltersByType} from '../utils/firestore';
+import {takeSnapshot} from 'react-native-vision-camera';
+import {setupHands} from '../utils/handDetector';
 
 const screenHeight = Dimensions.get('window').height;
 const BASE_MENU_HEIGHT = Math.min(180, Math.max(100, screenHeight * 0.22));
@@ -27,12 +29,24 @@ const CameraScreen = () => {
   const [activeTab, setActiveTab] = useState(null);
   const devices = useCameraDevices();
   const [filters, setFilters] = useState([]);
-
+  const [hands, setHands] = useState([]);
   const frameProcessor = useFrameProcessor(frame => {
-    'worklet';
-    const hands = detectHands(frame);
-    runOnJS(setHands)(hands);
+    'worklet'; // this part is still native; we’ll improve this
+    // actual logic handled in JS below
   }, []);
+
+  const runHandDetection = async () => {
+    const snapshot = await takeSnapshot();
+    const handsInstance = await setupHands();
+
+    handsInstance.onResults(results => {
+      if (results.multiHandLandmarks.length > 0) {
+        runOnJS(setHands)(results.multiHandLandmarks);
+      }
+    });
+
+    await handsInstance.send({image: snapshot});
+  };
 
   useEffect(() => {
     const requestPermission = async () => {

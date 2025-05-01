@@ -62,7 +62,7 @@ const CreateGroupScreen = ({navigation}) => {
   }, []);
 
   const handleCreateGroup = useCallback(async () => {
-    if (!groupName.trim() || selectedUsers.length === 0) return;
+    if (!groupName.trim()) return;
     const randomImage =
       groupImages[Math.floor(Math.random() * groupImages.length)];
     const chatId = await createGroupChat(
