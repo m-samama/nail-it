@@ -145,7 +145,9 @@ const ProfileScreen = ({navigation}) => {
                 <TouchableOpacity
                   onPress={() => {
                     navigation.navigate('Home', {
-                      screen: 'CalendarRedirect',
+                      screen: isProfessional
+                        ? 'ProfessionalSchedulerHub'
+                        : 'CalendarRedirect',
                       params: {previousScreen: 'MyProfile'},
                     });
                   }}>

@@ -3,13 +3,16 @@ import {View, Text, StyleSheet, TouchableOpacity, Alert} from 'react-native';
 import {Calendar} from 'react-native-calendars';
 import {UserContext} from '../context/UserContext';
 import {updateUserProfile} from '../utils/firestore';
-const CalendarScreen = () => {
-  const {user} = useContext(UserContext); // ✅ Use context here
-  const [selectedDate, setSelectedDate] = useState(null);
-  const [reminderSet, setReminderSet] = useState(false);
+import {useSmartBack} from '../navigation/navigationHelpers';
+import Header from '../components/Header';
 
-  const isPersonal = user?.type === 'personal';
-  const isProfessional = user?.type === 'professional';
+const CalendarScreen = ({route}) => {
+  useSmartBack();
+  const {user} = useContext(UserContext);
+  const previousScreen = route?.params?.previousScreen;
+  const initialDate = user?.lastNailAppointment || null;
+  const [selectedDate, setSelectedDate] = useState(initialDate);
+  const [reminderSet, setReminderSet] = useState(false);
 
   const handleDayPress = day => {
     setSelectedDate(day.dateString);
@@ -25,23 +28,18 @@ const CalendarScreen = () => {
     }
 
     try {
-      // ✅ Save the selected date to the user's Firestore document
       const result = await updateUserProfile(user.uid, {
         lastNailAppointment: selectedDate,
       });
 
-      if (!result.success) {
-        throw new Error(result.message);
-      }
+      if (!result.success) throw new Error(result.message);
 
       Alert.alert('Saved', `You selected: ${selectedDate}`);
+      setReminderSet(true);
 
-      if (isPersonal) {
-        setReminderSet(true);
-        setTimeout(() => {
-          Alert.alert('Reminder', 'Time for your next nail appointment? 💅');
-        }, 10000); // Simulated delay
-      }
+      setTimeout(() => {
+        Alert.alert('Reminder', 'Time for your next nail appointment? 💅');
+      }, 10000);
     } catch (err) {
       console.error('Error saving appointment date:', err);
       Alert.alert('Error', 'Failed to save appointment date.');
@@ -49,50 +47,45 @@ const CalendarScreen = () => {
   };
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>
-        {isPersonal
-          ? 'When did you last get your nails done?'
-          : 'Set your availability below'}
-      </Text>
+    <>
+      <Header previousScreen={previousScreen} />
+      <View style={styles.container}>
+        {selectedDate && (
+          <Text style={styles.lastDateText}>
+            Last appointment: {selectedDate}
+          </Text>
+        )}
 
-      <Calendar
-        onDayPress={handleDayPress}
-        markedDates={{
-          [selectedDate]: {
-            selected: true,
-            marked: true,
-            selectedColor: '#f48fb1',
-          },
-        }}
-        theme={{
-          todayTextColor: '#f06292',
-          selectedDayBackgroundColor: '#f06292',
-          arrowColor: '#f06292',
-        }}
-      />
+        <Calendar
+          onDayPress={handleDayPress}
+          markedDates={{
+            [selectedDate]: {
+              selected: true,
+              marked: true,
+              selectedColor: '#f48fb1',
+            },
+          }}
+          theme={{
+            todayTextColor: '#f06292',
+            selectedDayBackgroundColor: '#f06292',
+            arrowColor: '#f06292',
+          }}
+        />
 
-      {isPersonal && (
         <TouchableOpacity style={styles.saveButton} onPress={handleSave}>
           <Text style={styles.saveButtonText}>
             {reminderSet ? 'Reminder Set!' : 'Save Appointment'}
           </Text>
         </TouchableOpacity>
-      )}
-
-      {/* Placeholder for future professional UI */}
-      {isProfessional && (
-        <View style={styles.proNotice}>
-          <Text style={styles.proText}>Time slot editing coming soon 💼</Text>
-        </View>
-      )}
-    </View>
+      </View>
+    </>
   );
 };
 
 const styles = StyleSheet.create({
   container: {flex: 1, padding: 20, backgroundColor: '#fff'},
-  title: {fontSize: 20, fontWeight: '600', marginBottom: 20},
+  title: {fontSize: 20, fontWeight: '600', marginBottom: 10},
+  lastDateText: {marginBottom: 15, color: '#444'},
   saveButton: {
     backgroundColor: '#f06292',
     padding: 15,
@@ -101,17 +94,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   saveButtonText: {color: '#fff', fontSize: 16, fontWeight: '600'},
-  proNotice: {
-    marginTop: 30,
-    padding: 20,
-    backgroundColor: '#e1f5fe',
-    borderRadius: 10,
-  },
-  proText: {
-    color: '#0277bd',
-    fontWeight: '500',
-    textAlign: 'center',
-  },
 });
 
 export default CalendarScreen;

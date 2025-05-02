@@ -44,6 +44,10 @@ import SingleDesignRedirect from './SingleDesignRedirect';
 import FollowersListRedirect from './FollowersListRedirect';
 import CalendarScreen from '../screens/CalendarScreen';
 import CalendarRedirect from './CalendarRedirect';
+import ProfessionalSchedulerHubScreen from '../screens/ProfessionalSchedulerHubScreen';
+import ProfessionalScheduleSetupScreen from '../screens/ProfessionalScheduleSetupScreen';
+import DailyScheduleEditorScreen from '../screens/DailyScheduleEditorScreen';
+import AppointmentsScreen from '../screens/AppointmentsScreen';
 
 const Tab = createBottomTabNavigator();
 const HomeStack = createStackNavigator();
@@ -55,15 +59,12 @@ const ANDROID_HEADER_HEIGHT = Math.min(
 
 const HomeStackNavigator = () => (
   <HomeStack.Navigator
-    screenOptions={{headerShown: false}}
+    screenOptions={({route}) => ({
+      headerShown: false,
+      gestureEnabled: route.name !== 'HomeMain', // ✅ only block gesture on HomeMain
+    })}
     initialRouteName="HomeMain">
-    <HomeStack.Screen
-      name="HomeMain"
-      component={HomeScreen}
-      options={{
-        gestureEnabled: false,
-      }}
-    />
+    <HomeStack.Screen name="HomeMain" component={HomeScreen} />
     <HomeStack.Screen
       name="SingleDesignRedirect"
       component={SingleDesignRedirect}
@@ -85,6 +86,19 @@ const HomeStackNavigator = () => (
     <HomeStack.Screen name="Instructions" component={InstructionsScreen} />
     <HomeStack.Screen name="ARScreen" component={CameraScreen} />
     <HomeStack.Screen name="Calendar" component={CalendarScreen} />
+    <HomeStack.Screen
+      name="ProfessionalSchedulerHub"
+      component={ProfessionalSchedulerHubScreen}
+    />
+    <HomeStack.Screen
+      name="ProfessionalScheduleSetup"
+      component={ProfessionalScheduleSetupScreen}
+    />
+    <HomeStack.Screen
+      name="DailyScheduleEditor"
+      component={DailyScheduleEditorScreen}
+    />
+    <HomeStack.Screen name="Appointments" component={AppointmentsScreen} />
   </HomeStack.Navigator>
 );
 
