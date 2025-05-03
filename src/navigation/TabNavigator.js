@@ -48,6 +48,7 @@ import ProfessionalSchedulerHubScreen from '../screens/ProfessionalSchedulerHubS
 import ProfessionalScheduleSetupScreen from '../screens/ProfessionalScheduleSetupScreen';
 import DailyScheduleEditorScreen from '../screens/DailyScheduleEditorScreen';
 import AppointmentsScreen from '../screens/AppointmentsScreen';
+import ProfessionalSchedulerRedirect from './ProfessionalSchedulerRedirect';
 
 const Tab = createBottomTabNavigator();
 const HomeStack = createStackNavigator();
@@ -78,6 +79,10 @@ const HomeStackNavigator = () => (
       name="CalendarRedirect"
       component={CalendarRedirect}
       options={{headerShown: false}}
+    />
+    <HomeStack.Screen
+      name="ProfessionalSchedulerRedirect"
+      component={ProfessionalSchedulerRedirect}
     />
     <HomeStack.Screen name="SingleDesign" component={SingleDesignScreen} />
     <HomeStack.Screen name="UserProfile" component={UserProfileScreen} />

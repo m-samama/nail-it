@@ -1,4 +1,4 @@
-import React, {useState, useContext} from 'react';
+import React, {useState, useContext, useEffect} from 'react';
 import {
   View,
   Text,
@@ -12,7 +12,7 @@ import {
 import DropDownPicker from 'react-native-dropdown-picker';
 import {updateUserProfile} from '../utils/firestore';
 import {UserContext} from '../context/UserContext';
-
+import {getUserDocument} from '../utils/firestore';
 const {height: screenHeight} = Dimensions.get('window');
 
 const generateTimeSlots = (interval = 30) => {
@@ -67,8 +67,19 @@ const ProfessionalScheduleSetupScreen = () => {
   const isOffDay = offDays[selectedDay];
 
   const applyTimeRange = async () => {
-    if (!startTime || !endTime) {
-      alert('Select both start and end time');
+    if (selectedSlotsByDay[selectedDay]?.length === 0 && !applyToAll) {
+      // We're marking this day as "off" — save it without needing times
+      try {
+        const result = await updateUserProfile(user.uid, {
+          defaultSchedule: selectedSlotsByDay,
+        });
+
+        if (!result.success) throw new Error(result.message);
+        alert('Schedule saved!');
+      } catch (err) {
+        console.error('Error saving schedule:', err);
+        alert('Failed to save schedule. Try again.');
+      }
       return;
     }
 
@@ -105,7 +116,20 @@ const ProfessionalScheduleSetupScreen = () => {
       alert('Failed to save schedule. Try again.');
     }
   };
+  useEffect(() => {
+    const loadSchedule = async () => {
+      try {
+        const userDoc = await getUserDocument(user.uid);
+        if (userDoc?.defaultSchedule) {
+          setSelectedSlotsByDay(userDoc.defaultSchedule);
+        }
+      } catch (err) {
+        console.error('Failed to load schedule:', err);
+      }
+    };
 
+    loadSchedule();
+  }, []);
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView

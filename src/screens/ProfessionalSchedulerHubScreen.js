@@ -1,7 +1,9 @@
 import React from 'react';
 import {View, Text, StyleSheet, TouchableOpacity} from 'react-native';
+import {useSmartBack} from '../navigation/navigationHelpers';
 
 const ProfessionalSchedulerHubScreen = ({navigation}) => {
+  useSmartBack();
   return (
     <View style={styles.container}>
       <Text style={styles.title}>My Schedule</Text>
@@ -9,13 +11,13 @@ const ProfessionalSchedulerHubScreen = ({navigation}) => {
       <TouchableOpacity
         style={styles.button}
         onPress={() => navigation.navigate('ProfessionalScheduleSetup')}>
-        <Text style={styles.buttonText}>Set Default Working Hours</Text>
+        <Text style={styles.buttonText}>Set Your Schedule </Text>
       </TouchableOpacity>
 
       <TouchableOpacity
         style={styles.button}
         onPress={() => navigation.navigate('DailyScheduleEditor')}>
-        <Text style={styles.buttonText}>Edit Specific Day</Text>
+        <Text style={styles.buttonText}>Edit specific dates</Text>
       </TouchableOpacity>
 
       <TouchableOpacity
