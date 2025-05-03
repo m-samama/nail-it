@@ -133,7 +133,13 @@ const UserProfileScreen = ({route, navigation}) => {
           <View>
             <View style={styles.profileHeader}>
               <View style={styles.iconColumn}>
-                <TouchableOpacity onPress={() => {}}>
+                <TouchableOpacity
+                  onPress={() => {
+                    navigation.navigate('Home', {
+                      screen: 'AppointmentRequest',
+                      params: {previousScreen: 'UserProfile'},
+                    });
+                  }}>
                   <AppIcon
                     iconSource={schedularIcon}
                     color={'black'}

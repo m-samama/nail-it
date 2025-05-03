@@ -49,6 +49,7 @@ import ProfessionalScheduleSetupScreen from '../screens/ProfessionalScheduleSetu
 import DailyScheduleEditorScreen from '../screens/DailyScheduleEditorScreen';
 import AppointmentsScreen from '../screens/AppointmentsScreen';
 import ProfessionalSchedulerRedirect from './ProfessionalSchedulerRedirect';
+import AppointmentRequestScreen from '../screens/AppointmentRequestScreen';
 
 const Tab = createBottomTabNavigator();
 const HomeStack = createStackNavigator();
@@ -104,6 +105,10 @@ const HomeStackNavigator = () => (
       component={DailyScheduleEditorScreen}
     />
     <HomeStack.Screen name="Appointments" component={AppointmentsScreen} />
+    <HomeStack.Screen
+      name="AppointmentRequest"
+      component={AppointmentRequestScreen}
+    />
   </HomeStack.Navigator>
 );
 

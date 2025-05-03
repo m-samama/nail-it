@@ -15,7 +15,7 @@ import {UserContext} from '../context/UserContext';
 import {getUserDocument} from '../utils/firestore';
 const {height: screenHeight} = Dimensions.get('window');
 
-const generateTimeSlots = (interval = 30) => {
+const generateTimeSlots = (interval = 60) => {
   const slots = [];
   for (let h = 0; h < 24; h++) {
     for (let m = 0; m < 60; m += interval) {
