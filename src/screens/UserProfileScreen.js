@@ -31,7 +31,6 @@ import Header from '../components/Header';
 import AppIcon from '../components/AppIcon';
 import schedularIcon from '../assets/icons/schedular.png';
 import starIcon from '../assets/icons/star.png';
-import {navigateWithContext} from '../navigation/navigationHelpers';
 
 const screenWidth = Dimensions.get('window').width;
 const horizontalPadding = 20;
@@ -137,7 +136,10 @@ const UserProfileScreen = ({route, navigation}) => {
                   onPress={() => {
                     navigation.navigate('Home', {
                       screen: 'AppointmentRequest',
-                      params: {previousScreen: 'UserProfile'},
+                      params: {
+                        previousScreen: 'UserProfile',
+                        proId: userId,
+                      },
                     });
                   }}>
                   <AppIcon

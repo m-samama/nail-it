@@ -25,6 +25,7 @@
     "@react-navigation/native": "^7.0.15",
     "@react-navigation/native-stack": "^7.2.1",
     "@react-navigation/stack": "^7.1.2",
+    "@shopify/flash-list": "^1.8.0",
     "@tensorflow/tfjs-core": "^4.22.0",
     "base64-js": "^1.5.1",
     "cd": "^0.3.3",

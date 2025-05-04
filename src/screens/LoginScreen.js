@@ -36,29 +36,29 @@ const LoginScreen = ({navigation}) => {
       return;
     }
 
-    if (!validateEmail(email)) {
-      Alert.alert('Invalid Email', 'Please enter a valid email address.');
-      return;
-    }
+    // if (!validateEmail(email)) {
+    //   Alert.alert('Invalid Email', 'Please enter a valid email address.');
+    //   return;
+    // }
 
-    if (password.length < 6) {
-      Alert.alert(
-        'Weak Password',
-        'Password must be at least 6 characters long.',
-      );
-      return;
-    }
+    // if (password.length < 6) {
+    //   Alert.alert(
+    //     'Weak Password',
+    //     'Password must be at least 6 characters long.',
+    //   );
+    //   return;
+    // }
 
-    const hasLetter = /[A-Za-z]/.test(password);
-    const hasNumber = /[0-9]/.test(password);
+    // const hasLetter = /[A-Za-z]/.test(password);
+    // const hasNumber = /[0-9]/.test(password);
 
-    if (!hasLetter || !hasNumber) {
-      Alert.alert(
-        'Invalid Password',
-        'Password must include both letters and numbers.',
-      );
-      return;
-    }
+    // if (!hasLetter || !hasNumber) {
+    //   Alert.alert(
+    //     'Invalid Password',
+    //     'Password must include both letters and numbers.',
+    //   );
+    //   return;
+    // }
 
     try {
       // const userCredential = await loginWithEmail(email, password);
