@@ -8,7 +8,6 @@ import {
   StyleSheet,
   Platform,
   Dimensions,
-  StatusBar,
 } from 'react-native';
 
 // Screens
@@ -20,7 +19,6 @@ import NotificationScreen from '../screens/NotificationScreen';
 import UserProfileScreen from '../screens/UserProfileScreen';
 import FollowersListScreen from '../screens/FollowerListScreen';
 import UploadPreviewScreen from '../screens/UploadPreviewScreen';
-import InstructionsScreen from '../screens/InstructionsScreen';
 import CameraScreen from '../screens/CameraScreen';
 
 // Components
@@ -35,6 +33,8 @@ import profileIcon from '../assets/icons/profile.png';
 import savedIcon from '../assets/icons/heart.png';
 import plusIcon from '../assets/icons/plusIcon.png';
 import notificationIcon from '../assets/icons/notification.png';
+import cameraIcon from '../assets/icons/camera.png';
+import searchIcon from '../assets/icons/search.png';
 
 import logo from '../assets/icons/logo.png';
 import logoTxt from '../assets/icons/logotxtblk.png';
@@ -50,6 +50,7 @@ import DailyScheduleEditorScreen from '../screens/DailyScheduleEditorScreen';
 import AppointmentsScreen from '../screens/AppointmentsScreen';
 import ProfessionalSchedulerRedirect from './ProfessionalSchedulerRedirect';
 import AppointmentRequestScreen from '../screens/AppointmentRequestScreen';
+import SingleMoodboardScreen from '../screens/SingleMoodboardScreen';
 
 const Tab = createBottomTabNavigator();
 const HomeStack = createStackNavigator();
@@ -89,9 +90,12 @@ const HomeStackNavigator = () => (
     <HomeStack.Screen name="UserProfile" component={UserProfileScreen} />
     <HomeStack.Screen name="FollowersList" component={FollowersListScreen} />
     <HomeStack.Screen name="UploadPreview" component={UploadPreviewScreen} />
-    <HomeStack.Screen name="Instructions" component={InstructionsScreen} />
     <HomeStack.Screen name="ARScreen" component={CameraScreen} />
     <HomeStack.Screen name="Calendar" component={CalendarScreen} />
+    <HomeStack.Screen
+      name="SingleMoodboard"
+      component={SingleMoodboardScreen}
+    />
     <HomeStack.Screen
       name="ProfessionalSchedulerHub"
       component={ProfessionalSchedulerHubScreen}
@@ -199,7 +203,13 @@ const TabNavigator = () => {
                 <Image source={logoTxt} style={styles.logoText} />
               </View>
             ),
-            headerRight: () => <HeaderMessageIcon />,
+            headerRight: () => {
+              <>
+                <HeaderMessageIcon />
+                <AppIcon size={24} iconSource={cameraIcon} />
+                <AppIcon size={24} iconSource={searchIcon} />
+              </>;
+            },
           })}>
           <Tab.Screen name="Home" component={HomeStackNavigator} />
           <Tab.Screen name="Notifications" component={NotificationScreen} />

@@ -110,12 +110,18 @@ const Header = ({isFollowing, onFollowToggle, previousScreen}) => {
         setHeaderStyle([generalStyles.title, generalStyles.titleHeader]);
         setHeaderIcon(backIcon);
         break;
+      case 'SingleMoodboard':
+        setHeaderText('Moodboards');
+        setHeaderStyle([generalStyles.title, generalStyles.titleHeader]);
+        setHeaderIcon(backIcon);
+        break;
     }
   }, [currentScreen]);
   const handleBack = () => {
     if (
       currentScreen === 'SingleDesign' ||
       currentScreen === 'FollowersList' ||
+      currentScreen === 'SingleMoodboard' ||
       currentScreen === 'Calendar' // 👈 Add this line
     ) {
       switch (previousScreen) {

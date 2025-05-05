@@ -21,6 +21,7 @@ import MoodboardScreen from './src/screens/MoodboardScreen';
 import SingleDesignScreen from './src/screens/SingleDesignScreen';
 import {GestureHandlerRootView} from 'react-native-gesture-handler';
 import {SafeAreaProvider} from 'react-native-safe-area-context';
+import InstructionsScreen from './src/screens/InstructionsScreen';
 const Stack = createNativeStackNavigator();
 
 const App = () => {
@@ -54,6 +55,7 @@ const App = () => {
         ) : (
           <>
             <Stack.Screen name="Main" component={TabNavigator} />
+            <Stack.Screen name="Instructions" component={InstructionsScreen} />
             <Stack.Screen name="SingleDesign" component={SingleDesignScreen} />
             <Stack.Screen name="EditProfile" component={EditProfileScreen} />
             <Stack.Screen name="ChatRoom" component={ChatRoom} />

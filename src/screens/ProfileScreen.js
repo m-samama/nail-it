@@ -143,18 +143,24 @@ const ProfileScreen = ({navigation}) => {
                   <AppIcon iconSource={paletteIcon} color={'black'} size={20} />
                 </TouchableOpacity>
                 <TouchableOpacity
+                  // onPress={() => {
+                  //   if (isProfessional) {
+                  //     navigation.navigate('Home', {
+                  //       screen: 'ProfessionalSchedulerRedirect',
+                  //       params: {previousScreen: 'MyProfile'},
+                  //     });
+                  //   } else {
+                  //     navigation.navigate('Home', {
+                  //       screen: 'CalendarRedirect',
+                  //       params: {previousScreen: 'MyProfile'},
+                  //     });
+                  //   }
+                  // }}
                   onPress={() => {
-                    if (isProfessional) {
-                      navigation.navigate('Home', {
-                        screen: 'ProfessionalSchedulerRedirect',
-                        params: {previousScreen: 'MyProfile'},
-                      });
-                    } else {
-                      navigation.navigate('Home', {
-                        screen: 'CalendarRedirect',
-                        params: {previousScreen: 'MyProfile'},
-                      });
-                    }
+                    navigation.navigate('Home', {
+                      screen: 'CalendarRedirect',
+                      params: {previousScreen: 'MyProfile'},
+                    });
                   }}>
                   <AppIcon
                     iconSource={schedularIcon}
@@ -292,10 +298,16 @@ const ProfileScreen = ({navigation}) => {
         }
         renderItem={({item, index}) =>
           activeTab === 'My Styles' ? (
-            <View
-              style={[styles.designCard, index % 3 === 2 && {marginRight: 0}]}>
+            <TouchableOpacity
+              style={[styles.designCard, index % 3 === 2 && {marginRight: 0}]}
+              onPress={() =>
+                navigation.navigate('Home', {
+                  screen: 'SingleMoodboard',
+                  params: {moodboard: item, previousScreen: 'MyProfile'},
+                })
+              }>
               <Image source={{uri: item.imageUrl}} style={styles.image} />
-            </View>
+            </TouchableOpacity>
           ) : (
             <TouchableOpacity
               style={[styles.designCard, index % 3 === 2 && {marginRight: 0}]}

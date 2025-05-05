@@ -11,7 +11,7 @@ import {launchCamera, launchImageLibrary} from 'react-native-image-picker';
 import {useNavigation} from '@react-navigation/native';
 import generalStyles from '../assets/styles/generalStyles';
 import {PermissionsAndroid, Platform} from 'react-native';
-import {detectHandsOrNails} from '../utils/ml/detectHandsOrNails';
+// import {detectHandsOrNails} from '../utils/ml/detectHandsOrNails';
 
 const requestAndroidCameraPermission = async () => {
   if (Platform.OS === 'android') {
@@ -77,14 +77,14 @@ const UploadModal = ({visible, onClose}) => {
       if (result.assets && result.assets.length > 0 && result.assets[0].uri) {
         const imageUri = result.assets[0].uri;
         console.log('Image selected:', imageUri);
-        const valid = await detectHandsOrNails(imageUri);
-        if (!valid) {
-          Alert.alert(
-            'Invalid Image',
-            'Please upload a photo clearly showing fingers or nails.',
-          );
-          return;
-        }
+        // const valid = await detectHandsOrNails(imageUri);
+        // if (!valid) {
+        //   Alert.alert(
+        //     'Invalid Image',
+        //     'Please upload a photo clearly showing fingers or nails.',
+        //   );
+        //   return;
+        // }
         onClose(); // ✅ Close the modal before navigation
 
         navigation.navigate('Main', {
