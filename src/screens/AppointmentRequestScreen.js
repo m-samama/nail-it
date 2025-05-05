@@ -154,37 +154,29 @@ const AppointmentRequestScreen = ({route}) => {
 
         <View style={styles.dropdownWrapper}>
           <Text style={styles.label}>Select Time:</Text>
-          <TouchableOpacity
-            activeOpacity={1}
-            onPress={() => {
-              if (isReadyToPick) setOpenTime(true);
-              else
-                Alert.alert(
-                  'Pick a date first',
-                  'Please select a date before choosing a time.',
-                );
-            }}>
-            <DropDownPicker
-              open={openTime}
-              setOpen={setOpenTime}
-              value={selectedTime}
-              setValue={setSelectedTime}
-              items={timeDropdownItems}
-              setItems={setTimeDropdownItems}
-              style={styles.dropdown}
-              dropDownContainerStyle={styles.dropdownBox}
-              textStyle={styles.dropdownText}
-              placeholder="Select Time"
-              zIndex={2000}
-              maxHeight={300}
-              listMode="MODAL"
-              modalProps={{animationType: 'slide'}}
-              modalContentContainerStyle={{
-                backgroundColor: '#fff',
-                padding: 20,
-              }}
-            />
-          </TouchableOpacity>
+          <DropDownPicker
+            open={openTime}
+            setOpen={setOpenTime}
+            value={selectedTime}
+            setValue={setSelectedTime}
+            items={timeDropdownItems}
+            setItems={setTimeDropdownItems}
+            style={styles.dropdown}
+            dropDownContainerStyle={styles.dropdownBox}
+            textStyle={styles.dropdownText}
+            placeholder="Select Time"
+            zIndex={2000}
+            maxHeight={300}
+            listMode="MODAL"
+            modalProps={{animationType: 'slide'}}
+            modalContentContainerStyle={{backgroundColor: '#fff', padding: 20}}
+            onOpen={() => {
+              if (!selectedDate) {
+                setOpenTime(false);
+                Alert.alert('Pick a date first', 'Please select a date first.');
+              }
+            }}
+          />
         </View>
 
         <TouchableOpacity style={styles.button} onPress={handleSendRequest}>

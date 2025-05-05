@@ -41,8 +41,8 @@ const ProfileScreen = ({navigation}) => {
   const tabs = useMemo(
     () =>
       isProfessional
-        ? ['My Art', 'My Views', 'Moodboards', 'My Designs']
-        : ['My Views', 'Moodboards', 'My Designs'],
+        ? ['My Art', 'My Views', 'My Styles', 'My Designs']
+        : ['My Views', 'My Styles', 'My Designs'],
     [isProfessional],
   );
 
@@ -112,7 +112,7 @@ const ProfileScreen = ({navigation}) => {
   }, [activeTab, tabs, tabWidth]);
 
   const tabData = useMemo(() => {
-    if (activeTab === 'Moodboards') return moodboards;
+    if (activeTab === 'My Styles') return moodboards;
     if (activeTab === 'My Designs') return galleryDesigns;
     if (activeTab === 'My Views') return viewedDesigns;
     return [];
@@ -291,7 +291,7 @@ const ProfileScreen = ({navigation}) => {
           </View>
         }
         renderItem={({item, index}) =>
-          activeTab === 'Moodboards' ? (
+          activeTab === 'My Styles' ? (
             <View
               style={[styles.designCard, index % 3 === 2 && {marginRight: 0}]}>
               <Image source={{uri: item.imageUrl}} style={styles.image} />

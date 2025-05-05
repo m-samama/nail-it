@@ -231,20 +231,27 @@ const SingleDesignScreen = ({route, navigation}) => {
                 <View style={styles.textContainer}>
                   <Text style={styles.secondaryText}>{likesCount} likes</Text>
                   <Text style={styles.title}>{currentDesign.title}</Text>
-                  <TouchableOpacity
-                    onPress={() =>
-                      navigation.navigate(
-                        currentDesign.creatorId === user.uid
-                          ? 'MyProfile'
-                          : 'UserProfile',
-                        {userId: currentDesign.creatorId},
-                      )
-                    }>
+                  {currentDesign.creatorId !== 'admin' ? (
+                    <TouchableOpacity
+                      onPress={() =>
+                        navigation.navigate(
+                          currentDesign.creatorId === user.uid
+                            ? 'MyProfile'
+                            : 'UserProfile',
+                          {userId: currentDesign.creatorId},
+                        )
+                      }>
+                      <Text style={styles.creatorText}>
+                        {currentDesign.creatorName},{' '}
+                        {currentDesign.creatorCountry}
+                      </Text>
+                    </TouchableOpacity>
+                  ) : (
                     <Text style={styles.creatorText}>
                       {currentDesign.creatorName},{' '}
                       {currentDesign.creatorCountry}
                     </Text>
-                  </TouchableOpacity>
+                  )}
                   <Text style={styles.secondaryText}>
                     {timeAgo(currentDesign.createdAt)}
                   </Text>

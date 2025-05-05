@@ -19,7 +19,8 @@ import CreateGroupScreen from './src/screens/CreateGroupScreen';
 import EditGroupScreen from './src/screens/EditGroupScreen';
 import MoodboardScreen from './src/screens/MoodboardScreen';
 import SingleDesignScreen from './src/screens/SingleDesignScreen';
-
+import {GestureHandlerRootView} from 'react-native-gesture-handler';
+import {SafeAreaProvider} from 'react-native-safe-area-context';
 const Stack = createNativeStackNavigator();
 
 const App = () => {
@@ -70,9 +71,13 @@ const App = () => {
 
 // Wrap `App` inside `UserProvider` to provide global user state
 const RootApp = () => (
-  <UserProvider>
-    <App />
-  </UserProvider>
+  <GestureHandlerRootView style={{flex: 1}}>
+    <SafeAreaProvider>
+      <UserProvider>
+        <App />
+      </UserProvider>
+    </SafeAreaProvider>
+  </GestureHandlerRootView>
 );
 
 export default RootApp;
