@@ -19,9 +19,6 @@ const HeaderMessageIcon = () => {
 };
 
 const styles = StyleSheet.create({
-  iconContainer: {
-    paddingRight: 12,
-  },
   icon: {
     width: 24,
     height: 24,

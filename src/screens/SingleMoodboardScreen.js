@@ -15,17 +15,21 @@ const screenWidth = Dimensions.get('window').width;
 const SingleMoodboardScreen = ({route, navigation}) => {
   const {moodboard, previousScreen} = route.params || {};
   const {user} = useContext(UserContext);
-
   return (
     <View style={styles.container}>
       <Header previousScreen={previousScreen} />
-      <ImageBackground
-        source={{uri: moodboard.imageUrl}}
-        style={styles.image}
-        resizeMode="cover"></ImageBackground>
+      <View style={styles.imageContainer}>
+        <ImageBackground
+          source={{uri: moodboard.imageUrl}}
+          style={styles.image}
+          resizeMode="contain"
+        />
+      </View>
 
       <View style={styles.infoContainer}>
-        <Text style={styles.templateTitle}>{moodboard.templateName}</Text>
+        <Text style={styles.templateTitle}>
+          Template: {moodboard.templateName}
+        </Text>
         {moodboard.creatorId !== 'admin' ? (
           <TouchableOpacity
             onPress={() =>
@@ -55,10 +59,18 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#fff',
   },
-  image: {
+  imageContainer: {
     width: screenWidth,
-    height: screenWidth,
-    justifyContent: 'flex-end',
+    aspectRatio: 1,
+    alignSelf: 'center',
+    backgroundColor: '#fff',
+    marginTop: 10,
+  },
+
+  image: {
+    flex: 1,
+    width: '100%',
+    height: undefined, // <- important!
   },
   mainIconContainer: {
     position: 'absolute',

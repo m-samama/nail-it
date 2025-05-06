@@ -1,5 +1,5 @@
 // Optimized MoodboardScreen.jsx
-import React, {useState, useRef, useMemo, useCallback} from 'react';
+import React, {useState, useRef, useMemo, useCallback, useContext} from 'react';
 import {
   View,
   Text,
@@ -24,6 +24,7 @@ import {
   DesignerFocus,
 } from '../components/moodboards/templates';
 import Header from '../components/Header';
+import {UserContext} from '../context/UserContext';
 
 const templates = [
   {
@@ -71,6 +72,7 @@ const MoodboardScreen = () => {
   const [selectedTemplate, setSelectedTemplate] = useState(templates[0]);
   const [uploading, setUploading] = useState(false);
   const viewShotRef = useRef();
+  const {user} = useContext(UserContext);
 
   const pickImages = useCallback(() => {
     launchImageLibrary({selectionLimit: 5, mediaType: 'photo'}, response => {
@@ -82,7 +84,7 @@ const MoodboardScreen = () => {
   }, []);
 
   const saveMoodboard = useCallback(async () => {
-    if (!auth().currentUser) return Alert.alert('Please log in');
+    if (!auth().currentUser || !user) return Alert.alert('Please log in');
     setUploading(true);
     try {
       const uri = await viewShotRef.current.capture();
@@ -93,8 +95,11 @@ const MoodboardScreen = () => {
 
       await firestore().collection('moodboards').add({
         userId: auth().currentUser.uid,
+        creatorName: user.name,
+        creatorCountry: user.country,
+        creatorId: user.uid,
         imageUrl: downloadURL,
-        template: selectedTemplate.name,
+        templateName: selectedTemplate.name,
         createdAt: firestore.FieldValue.serverTimestamp(),
       });
 
@@ -106,7 +111,7 @@ const MoodboardScreen = () => {
     } finally {
       setUploading(false);
     }
-  }, [selectedTemplate, viewShotRef]);
+  }, [selectedTemplate, viewShotRef, user]);
 
   const renderTemplate = useMemo(() => {
     const TemplateComponent = selectedTemplate.component;

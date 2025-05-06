@@ -1,0 +1,75 @@
+🔥 OVERHAUL PLAN — STEP BY STEP
+🧱 1. Registration Flow (Email & Social)
+Email sign-up
+
+[✅] User fills out name, email, password → goes to UserDetailsScreen
+
+[🔜] Add username input (must be unique)
+
+[🔜] On submit: check if username is taken → if not, create user doc
+
+[🔜] After createUserDocument → redirect to InstructionsScreen
+
+Google/Facebook login
+
+[✅] If getUserDocument(uid) exists → setUser and go to HomeMain
+
+[🔜] If user doc is missing → redirect to UserDetailsScreen with:
+
+name, email, photoURL from provider
+
+skip password field
+
+also ask for username, type, country, language
+
+[🔜] On completion, save doc → go to InstructionsScreen
+
+🧠 2. Add username and generate keywords in Firestore
+Update createUserDocument:
+
+[🔜] Add username field
+
+[🔜] Add keywords: an array of strings (lowercased name/username combinations)
+
+js
+Copy
+Edit
+const keywords = generateKeywords(name, username);
+Helper:
+
+js
+Copy
+Edit
+const generateKeywords = (name, username) => {
+  const base = [name, username].map(x => x.toLowerCase().trim());
+  const allCombos = new Set();
+
+  base.forEach(word => {
+    for (let i = 1; i <= word.length; i++) {
+      allCombos.add(word.slice(0, i));
+    }
+  });
+
+  return Array.from(allCombos);
+};
+🛡️ 3. Username Uniqueness Check
+Util function in firestore.js:
+
+js
+Copy
+Edit
+export const isUsernameAvailable = async username => {
+  const snapshot = await firestore()
+    .collection('users')
+    .where('username', '==', username.toLowerCase())
+    .get();
+
+  return snapshot.empty;
+};
+Validate on submit in both email and social flows before creating the doc.
+
+🧠 4. Modify Navigation & State Flow
+[🔜] After successful signup (email or social), store full user doc in setUser
+
+[🔜] Ensure that Google login redirects to UserDetailsScreen only if Firestore doc is missing
+

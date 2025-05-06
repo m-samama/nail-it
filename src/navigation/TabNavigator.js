@@ -34,12 +34,11 @@ import savedIcon from '../assets/icons/heart.png';
 import plusIcon from '../assets/icons/plusIcon.png';
 import notificationIcon from '../assets/icons/notification.png';
 import cameraIcon from '../assets/icons/camera.png';
-import searchIcon from '../assets/icons/search.png';
 
 import logo from '../assets/icons/logo.png';
 import logoTxt from '../assets/icons/logotxtblk.png';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
-import {resetTabStack} from './navigationHelpers';
+
 import SingleDesignRedirect from './SingleDesignRedirect';
 import FollowersListRedirect from './FollowersListRedirect';
 import CalendarScreen from '../screens/CalendarScreen';
@@ -51,6 +50,7 @@ import AppointmentsScreen from '../screens/AppointmentsScreen';
 import ProfessionalSchedulerRedirect from './ProfessionalSchedulerRedirect';
 import AppointmentRequestScreen from '../screens/AppointmentRequestScreen';
 import SingleMoodboardScreen from '../screens/SingleMoodboardScreen';
+import SearchIcon from '../components/SearchIcon';
 
 const Tab = createBottomTabNavigator();
 const HomeStack = createStackNavigator();
@@ -204,11 +204,30 @@ const TabNavigator = () => {
               </View>
             ),
             headerRight: () => {
-              <>
-                <HeaderMessageIcon />
-                <AppIcon size={24} iconSource={cameraIcon} />
-                <AppIcon size={24} iconSource={searchIcon} />
-              </>;
+              return (
+                <View
+                  style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    gap: 10,
+                    marginRight: 10,
+                  }}>
+                  <HeaderMessageIcon />
+                  <TouchableOpacity
+                    onPress={() =>
+                      navigation.navigate('Home', {
+                        screen: 'ARScreen',
+                      })
+                    }>
+                    <AppIcon
+                      size={24}
+                      iconSource={cameraIcon}
+                      color={'black'}
+                    />
+                  </TouchableOpacity>
+                  <SearchIcon />
+                </View>
+              );
             },
           })}>
           <Tab.Screen name="Home" component={HomeStackNavigator} />
