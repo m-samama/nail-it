@@ -106,12 +106,13 @@ const Header = ({isFollowing, onFollowToggle, previousScreen}) => {
         setHeaderIcon(backIcon);
         break;
       case 'MyMoodboards':
-        setHeaderText('My Moodboards');
+        setHeaderText('Creative Time ');
         setHeaderStyle([generalStyles.title, generalStyles.titleHeader]);
         setHeaderIcon(backIcon);
         break;
+      // #C85D7C
       case 'SingleMoodboard':
-        setHeaderText('Moodboards');
+        setHeaderText('My Moodboards');
         setHeaderStyle([generalStyles.title, generalStyles.titleHeader]);
         setHeaderIcon(backIcon);
         break;

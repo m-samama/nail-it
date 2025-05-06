@@ -212,20 +212,25 @@ const TabNavigator = () => {
                     gap: 10,
                     marginRight: 10,
                   }}>
-                  <HeaderMessageIcon />
                   <TouchableOpacity
                     onPress={() =>
                       navigation.navigate('Home', {
                         screen: 'ARScreen',
                       })
-                    }>
+                    }></TouchableOpacity>
+                  <View style={styles.roundedIconWrapper}>
+                    <HeaderMessageIcon />
+                  </View>
+                  <View style={styles.roundedIconWrapper}>
+                    <SearchIcon />
+                  </View>
+                  <View style={styles.roundedIconWrapper}>
                     <AppIcon
                       size={24}
                       iconSource={cameraIcon}
-                      color={'black'}
+                      color={'white'}
                     />
-                  </TouchableOpacity>
-                  <SearchIcon />
+                  </View>
                 </View>
               );
             },
@@ -303,5 +308,16 @@ const styles = StyleSheet.create({
     height: Platform.OS === 'ios' ? 80 : 60,
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
+  },
+  roundedIconWrapper: {
+    backgroundColor: '#FF6B9F',
+    borderRadius: 32,
+    padding: 10,
+    shadowColor: '#FF6B9F',
+    shadowOffset: {width: 0, height: 2},
+    shadowOpacity: 0.3,
+    shadowRadius: 4,
+    elevation: 4, // Android
+    marginRight: 4,
   },
 });
