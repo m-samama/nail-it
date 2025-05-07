@@ -28,6 +28,12 @@ const CameraScreen = () => {
   const devices = useCameraDevices();
   const [filters, setFilters] = useState([]);
 
+  const frameProcessor = useFrameProcessor(frame => {
+    'worklet';
+    const hands = detectHands(frame);
+    runOnJS(setHands)(hands);
+  }, []);
+
   useEffect(() => {
     const requestPermission = async () => {
       const status = await Camera.requestCameraPermission();
@@ -84,11 +90,7 @@ const CameraScreen = () => {
 
     return (
       <View style={styles.horizontalWrapper}>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.scrollContent}
-          keyboardShouldPersistTaps="handled">
+        <ScrollView horizontal showsHorizontalScrollIndicator={false}>
           {filters.map(filter => (
             <TouchableOpacity key={filter.id} style={styles.filterItem}>
               <Image
@@ -116,7 +118,6 @@ const CameraScreen = () => {
   return (
     <View style={{flex: 1}}>
       <Pressable
-        pointerEvents={activeTab ? 'box-none' : 'auto'}
         style={StyleSheet.absoluteFill}
         onPress={() => {
           if (activeTab) setActiveTab(null);
@@ -263,9 +264,6 @@ const styles = StyleSheet.create({
     width: '100%',
     alignItems: 'center',
     marginTop: 20,
-    flexDirection: 'row',
-    zIndex: 10, // 👈 crucial for Android
-    elevation: 10,
   },
   filterItem: {
     alignItems: 'center',
@@ -280,9 +278,5 @@ const styles = StyleSheet.create({
     color: 'white',
     fontSize: 12,
     marginTop: 4,
-  },
-  scrollContent: {
-    paddingHorizontal: 20,
-    flexDirection: 'row',
   },
 });
