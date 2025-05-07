@@ -212,12 +212,6 @@ const TabNavigator = () => {
                     gap: 10,
                     marginRight: 10,
                   }}>
-                  <TouchableOpacity
-                    onPress={() =>
-                      navigation.navigate('Home', {
-                        screen: 'ARScreen',
-                      })
-                    }></TouchableOpacity>
                   <View style={styles.roundedIconWrapper}>
                     <HeaderMessageIcon />
                   </View>
@@ -225,11 +219,18 @@ const TabNavigator = () => {
                     <SearchIcon />
                   </View>
                   <View style={styles.roundedIconWrapper}>
-                    <AppIcon
-                      size={24}
-                      iconSource={cameraIcon}
-                      color={'white'}
-                    />
+                    <TouchableOpacity
+                      onPress={() =>
+                        navigation.navigate('Home', {
+                          screen: 'ARScreen',
+                        })
+                      }>
+                      <AppIcon
+                        size={24}
+                        iconSource={cameraIcon}
+                        color={'white'}
+                      />
+                    </TouchableOpacity>
                   </View>
                 </View>
               );

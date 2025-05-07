@@ -19,6 +19,7 @@ import {UserContext} from '../context/UserContext';
 import {getUserById} from '../utils/firestore';
 import {createGroupChat} from '../utils/chatService';
 import Header from '../components/Header';
+import SearchBar from '../components/SearchBar'; // ✅ your new reusable search bar
 
 const groupImages = [
   'https://firebasestorage.googleapis.com/v0/b/nail-it-76e64.firebasestorage.app/o/groupDefaults%2Fgroup1.png?alt=media&token=b14fda93-e953-46f1-9e75-e29953c586d4',
@@ -48,10 +49,34 @@ const CreateGroupScreen = ({navigation}) => {
       const usersData = await Promise.all(
         Array.from(allIds).map(uid => getUserById(uid)),
       );
-      setUsers(usersData.filter(Boolean));
+      const validUsers = usersData.filter(Boolean).map(u => ({
+        id: u.id,
+        ...u,
+      }));
+      setUsers(validUsers);
     };
     loadConnections();
   }, [user]);
+
+  const addUserFromSearch = useCallback(
+    async userId => {
+      const alreadyInList = users.find(u => u.id === userId);
+      if (!alreadyInList) {
+        const newUser = await getUserById(userId);
+        if (newUser) {
+          const fullUser = {id: newUser.id, ...newUser};
+          setUsers(prev => [...prev, fullUser]);
+          setSelectedUsers(prev => [...prev, fullUser.id]);
+        }
+      } else {
+        // ✅ if already in list, just select them
+        setSelectedUsers(prev =>
+          prev.includes(userId) ? prev : [...prev, userId],
+        );
+      }
+    },
+    [users],
+  );
 
   const toggleSelectUser = useCallback(userId => {
     setSelectedUsers(prev =>
@@ -83,6 +108,7 @@ const CreateGroupScreen = ({navigation}) => {
       const isSelected = selectedUsers.includes(item.id);
       return (
         <TouchableOpacity
+          key={item.id}
           onPress={() => toggleSelectUser(item.id)}
           style={[styles.chatItem, isSelected && styles.selectedItem]}>
           <Image
@@ -113,11 +139,12 @@ const CreateGroupScreen = ({navigation}) => {
         style={styles.input}
         placeholderTextColor="#999"
       />
+      <SearchBar onUserSelect={addUserFromSearch} />
       <FlatList
         data={users}
         keyExtractor={item => item.id}
-        contentContainerStyle={styles.listContainer}
         renderItem={renderItem}
+        contentContainerStyle={styles.listContainer}
       />
       <TouchableOpacity style={styles.createButton} onPress={handleCreateGroup}>
         <Text style={styles.createButtonText}>Create Community</Text>
@@ -132,14 +159,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#fff',
-    paddingHorizontal: 16,
-  },
-  title: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    paddingTop: 20,
-    marginBottom: 12,
-    textAlign: 'center',
   },
   input: {
     borderColor: '#ccc',
@@ -148,8 +167,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 10,
     fontSize: 16,
-    marginBottom: 16,
+    marginBottom: 8,
     marginHorizontal: 20,
+    marginTop: 16,
   },
   listContainer: {
     paddingBottom: 20,

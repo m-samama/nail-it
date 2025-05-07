@@ -1,4 +1,3 @@
-// components/SearchIcon.js
 import React, {useState} from 'react';
 import {
   TouchableOpacity,
@@ -14,37 +13,50 @@ import {
 import {useNavigation} from '@react-navigation/native';
 import firestore from '@react-native-firebase/firestore';
 
-const SearchIcon = () => {
+const SearchIcon = ({onUserSelect = null}) => {
   const [modalVisible, setModalVisible] = useState(false);
   const [query, setQuery] = useState('');
   const [results, setResults] = useState([]);
   const navigation = useNavigation();
-  const [clickable, setClickable] = useState(false);
 
-  const handleSearch = async () => {
-    if (!query.trim()) return;
+  const handleSearch = async input => {
+    const searchText = input?.trim();
+    if (!searchText) {
+      setResults([]);
+      return;
+    }
 
-    const snapshot = await firestore()
-      .collection('users')
-      .where('name', '>=', query)
-      .where('name', '<=', query + '\uf8ff')
-      .get();
-    console.log(snapshot);
-    const matches = snapshot.docs.map(doc => ({
-      id: doc.id,
-      ...doc.data(),
-    }));
-    console.log(matches);
-    setResults(matches);
+    try {
+      const snapshot = await firestore()
+        .collection('users')
+        .where('name', '>=', searchText)
+        .where('name', '<=', searchText + '\uf8ff')
+        .get();
+
+      const matches = snapshot.docs.map(doc => ({
+        id: doc.id,
+        ...doc.data(),
+      }));
+
+      setResults(matches);
+    } catch (err) {
+      console.error('Search error:', err);
+      setResults([]);
+    }
   };
 
   const goToUserProfile = userId => {
     setModalVisible(false);
     setQuery('');
-    navigation.navigate('Home', {
-      screen: 'UserProfile',
-      params: {userId},
-    });
+    setResults([]);
+    if (onUserSelect) {
+      onUserSelect(userId);
+    } else {
+      navigation.navigate('Home', {
+        screen: 'UserProfile',
+        params: {userId},
+      });
+    }
   };
 
   const closeModal = () => {
@@ -81,8 +93,10 @@ const SearchIcon = () => {
             <TextInput
               placeholder="Enter full name"
               value={query}
-              onChangeText={setQuery}
-              onSubmitEditing={handleSearch}
+              onChangeText={text => {
+                setQuery(text);
+                handleSearch(text);
+              }}
               style={styles.input}
               autoFocus
             />
@@ -92,9 +106,23 @@ const SearchIcon = () => {
               keyExtractor={item => item.id}
               renderItem={({item}) => (
                 <TouchableOpacity
-                  style={styles.resultItem}
+                  style={styles.userItem}
                   onPress={() => goToUserProfile(item.id)}>
-                  <Text style={styles.nameText}>{item.name}</Text>
+                  <Image
+                    source={{
+                      uri:
+                        item.profileImage || 'https://via.placeholder.com/50',
+                    }}
+                    style={styles.userImage}
+                  />
+                  <View style={styles.userInfo}>
+                    <Text style={styles.userName}>{item.name}</Text>
+                    <Text style={styles.userType}>
+                      {item.type === 'professional'
+                        ? 'Pro Account'
+                        : 'Personal'}
+                    </Text>
+                  </View>
                 </TouchableOpacity>
               )}
               ListEmptyComponent={
@@ -102,6 +130,7 @@ const SearchIcon = () => {
                   <Text style={styles.noResults}>No users found.</Text>
                 ) : null
               }
+              contentContainerStyle={{paddingBottom: 20}}
             />
           </View>
         </View>
@@ -115,7 +144,7 @@ const styles = StyleSheet.create({
     width: 24,
     height: 24,
     resizeMode: 'contain',
-    tintColor: '#616681', // 💅 matches your theme
+    tintColor: '#616681',
   },
   modalOverlay: {
     flex: 1,
@@ -124,7 +153,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   modalContent: {
-    backgroundColor: '#FDF3F3', // 💖 soft rose white
+    backgroundColor: '#FDF3F3',
     width: '90%',
     maxHeight: '80%',
     borderRadius: 20,
@@ -164,14 +193,36 @@ const styles = StyleSheet.create({
     fontSize: 16,
     marginBottom: 16,
   },
-  resultItem: {
-    paddingVertical: 12,
-    borderBottomColor: '#FADBDD',
-    borderBottomWidth: 1,
+  userItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 12,
+    marginBottom: 10,
+    borderRadius: 20,
+    backgroundColor: '#F4EAEA',
+    shadowColor: '#000',
+    shadowOpacity: 0.05,
+    shadowOffset: {width: 0, height: 2},
+    shadowRadius: 4,
   },
-  nameText: {
-    fontSize: 16,
-    color: '#222',
+  userImage: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    marginRight: 12,
+    backgroundColor: '#ccc',
+  },
+  userInfo: {
+    flex: 1,
+  },
+  userName: {
+    fontSize: 15,
+    fontWeight: '600',
+    color: '#111',
+  },
+  userType: {
+    fontSize: 13,
+    color: 'gray',
   },
   noResults: {
     textAlign: 'center',

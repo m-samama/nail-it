@@ -36,6 +36,7 @@ const ChatRoom = ({route}) => {
   const [otherUser, setOtherUser] = useState(null);
   const [memberDetails, setMemberDetails] = useState([]);
   const [selectedImage, setSelectedImage] = useState(null);
+
   const isOwnMessage = useCallback(
     senderId => senderId === user.uid,
     [user.uid],
@@ -47,29 +48,31 @@ const ChatRoom = ({route}) => {
   }, [chatId]);
 
   useEffect(() => {
-    const fetchChatData = async () => {
-      if (!user || !user.uid) return;
+    if (!chatId || !user?.uid) return;
 
-      const doc = await firestore().collection('chats').doc(chatId).get();
-      const data = doc.data();
-      setChat(data);
+    const unsubscribe = firestore()
+      .collection('chats')
+      .doc(chatId)
+      .onSnapshot(async doc => {
+        const data = doc.data();
+        setChat(data);
 
-      if (data?.isGroup) {
-        const fullMembers = await Promise.all(
-          data.members.map(uid => getUserById(uid)),
-        );
-        setMemberDetails(fullMembers.filter(Boolean));
-      } else if (data?.members?.length) {
-        const otherId = data.members.find(id => id !== user.uid);
-        if (otherId) {
-          const other = await getUserById(otherId);
-          setOtherUser(other);
+        if (data?.isGroup) {
+          const fullMembers = await Promise.all(
+            data.members.map(uid => getUserById(uid)),
+          );
+          setMemberDetails(fullMembers.filter(Boolean));
+        } else if (data?.members?.length) {
+          const otherId = data.members.find(id => id !== user.uid);
+          if (otherId) {
+            const other = await getUserById(otherId);
+            setOtherUser(other);
+          }
         }
-      }
-    };
+      });
 
-    fetchChatData();
-  }, [chatId, user]);
+    return () => unsubscribe();
+  }, [chatId, user?.uid]);
 
   const goToInfo = () => setShowModal(true);
 
@@ -198,7 +201,6 @@ const ChatRoom = ({route}) => {
                     }}
                   />
 
-                  {/* 🔧 Show Edit Button if current user is admin */}
                   {chat.admin === user.uid && (
                     <TouchableOpacity
                       style={styles.editGroupButton}
@@ -310,14 +312,6 @@ const styles = StyleSheet.create({
     paddingBottom: Platform.OS === 'ios' ? 16 : 8,
     backgroundColor: '#fff',
   },
-  headerTouchable: {
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: '#eee',
-    backgroundColor: '#F9F9F9',
-  },
-
   header: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -325,7 +319,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: '#eee',
     backgroundColor: '#F9F9F9',
-    justifyContent: 'center', // ✅ center everything
+    justifyContent: 'center',
   },
   headerInfo: {
     flexDirection: 'row',
@@ -426,7 +420,6 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: '500',
   },
-
   adminBadge: {
     color: '#C85D7C',
     fontSize: 13,
@@ -461,7 +454,6 @@ const styles = StyleSheet.create({
     zIndex: 10,
     padding: 4,
   },
-
   backIcon: {
     width: 22,
     height: 22,

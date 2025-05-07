@@ -24,6 +24,8 @@ import {launchImageLibrary} from 'react-native-image-picker';
 import {updateGroupImage} from '../utils/chatService';
 import Spinner from '../components/Spinner';
 import Header from '../components/Header';
+import SearchBar from '../components/SearchBar'; // ✅ Reuse existing
+
 const EditGroupScreen = () => {
   const {user} = useContext(UserContext);
   const navigation = useNavigation();
@@ -43,7 +45,6 @@ const EditGroupScreen = () => {
         navigation.goBack();
         return;
       }
-
       setGroupName(data.groupName);
       const memberData = await Promise.all(
         data.members.map(uid => getUserById(uid)),
@@ -66,6 +67,37 @@ const EditGroupScreen = () => {
     fetchConnections();
   }, [chatId, navigation, user]);
 
+  const toggleMember = useCallback(
+    selectedUser => {
+      setMembers(prev => {
+        const exists = prev.find(m => m.id === selectedUser.id);
+        if (exists) {
+          return selectedUser.id === user.uid
+            ? prev
+            : prev.filter(m => m.id !== selectedUser.id);
+        } else {
+          return [...prev, selectedUser];
+        }
+      });
+    },
+    [user.uid],
+  );
+
+  const addMemberFromSearch = useCallback(
+    async userId => {
+      const alreadyMember = members.find(m => m.id === userId);
+      if (!alreadyMember) {
+        const newUser = await getUserById(userId);
+        if (newUser) {
+          setMembers(prev => [...prev, {id: userId, ...newUser}]);
+        }
+      } else {
+        setMembers(prev => prev.filter(m => m.id !== userId));
+      }
+    },
+    [members],
+  );
+
   const updateGroup = useCallback(async () => {
     await firestore()
       .collection('chats')
@@ -81,7 +113,6 @@ const EditGroupScreen = () => {
     const result = await launchImageLibrary({mediaType: 'photo'});
     if (result?.assets?.length) {
       const uri = result.assets[0].uri;
-
       try {
         setUploading(true);
         const imageUrl = await uploadFile(
@@ -98,22 +129,6 @@ const EditGroupScreen = () => {
       }
     }
   }, [chatId]);
-
-  const toggleMember = useCallback(
-    selectedUser => {
-      setMembers(prev => {
-        const exists = prev.find(m => m.id === selectedUser.id);
-        if (exists) {
-          return selectedUser.id === user.uid
-            ? prev
-            : prev.filter(m => m.id !== selectedUser.id);
-        } else {
-          return [...prev, selectedUser];
-        }
-      });
-    },
-    [user.uid],
-  );
 
   const clearMessages = useCallback(() => {
     Alert.alert('Confirm', 'Erase all messages in this community?', [
@@ -137,7 +152,16 @@ const EditGroupScreen = () => {
     ]);
   }, [chatId]);
 
-  const memoizedConnections = useMemo(() => allConnections, [allConnections]);
+  const memoizedConnections = useMemo(() => {
+    const combined = [...allConnections];
+    const existingIds = new Set(combined.map(u => u.id));
+    members.forEach(m => {
+      if (!existingIds.has(m.id)) {
+        combined.push(m);
+      }
+    });
+    return combined.filter(u => u.id !== user.uid);
+  }, [allConnections, members, user.uid]);
 
   if (uploading) {
     return (
@@ -157,6 +181,7 @@ const EditGroupScreen = () => {
         placeholder="Community name"
         style={styles.input}
       />
+      <SearchBar onUserSelect={addMemberFromSearch} />
       <Text style={styles.section}>Add/Remove Members</Text>
       <FlatList
         data={memoizedConnections}
