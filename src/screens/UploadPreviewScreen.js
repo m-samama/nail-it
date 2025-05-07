@@ -39,6 +39,7 @@ const UploadPreviewScreen = ({navigation}) => {
   const [designTitle, setDesignTitle] = useState('');
   const [uploadType, setUploadType] = useState(null);
   const [uploading, setUploading] = useState(false);
+  const [tagsInput, setTagsInput] = useState('');
   const insets = useSafeAreaInsets();
 
   const triggerUpload = type => {
@@ -67,6 +68,10 @@ const UploadPreviewScreen = ({navigation}) => {
         creatorName: user.name,
         creatorCountry: user.country || 'Unknown',
         private: isPrivate,
+        tags: tagsInput
+          .split(' ')
+          .map(tag => tag.replace('#', '').trim().toLowerCase())
+          .filter(tag => tag.length > 0),
       };
 
       const newDesign = await createDesign(designData);
@@ -170,6 +175,13 @@ const UploadPreviewScreen = ({navigation}) => {
               placeholderTextColor="#aaa"
               value={designTitle}
               onChangeText={setDesignTitle}
+            />
+            <TextInput
+              style={styles.input}
+              placeholder="Hashtags"
+              placeholderTextColor="#aaa"
+              value={tagsInput}
+              onChangeText={setTagsInput}
             />
             <TouchableOpacity style={styles.modalButton} onPress={handleUpload}>
               <Text style={styles.modalButtonText}>Submit</Text>
