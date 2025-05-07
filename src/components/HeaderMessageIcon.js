@@ -25,7 +25,7 @@ const styles = StyleSheet.create({
     width: 24,
     height: 24,
     resizeMode: 'contain',
-    color: '#616681',
+    tintColor: '#616681',
   },
 
   iconContainer: {color: '#616681'},

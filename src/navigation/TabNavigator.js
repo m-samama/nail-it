@@ -212,12 +212,8 @@ const TabNavigator = () => {
                     gap: 10,
                     marginRight: 10,
                   }}>
-                  <View style={styles.roundedIconWrapper}>
-                    <HeaderMessageIcon />
-                  </View>
-                  <View style={styles.roundedIconWrapper}>
-                    <SearchIcon />
-                  </View>
+                  <SearchIcon />
+                  <HeaderMessageIcon />
                   <View style={styles.roundedIconWrapper}>
                     <TouchableOpacity
                       onPress={() =>
@@ -286,6 +282,7 @@ const styles = StyleSheet.create({
     width: 85,
     height: 26,
     paddingTop: 5,
+    tintColor: '#616681',
   },
   uploadButton: {
     position: 'absolute',

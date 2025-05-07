@@ -418,3 +418,20 @@ export const getUserMoodboardsList = async userId => {
     return [];
   }
 };
+
+const getUserMaker = async userId => {
+  try {
+    const userRef = db.collection('users').doc(userId);
+    const userSnap = await userRef.get();
+
+    if (userSnap.exists) {
+      return {id: userSnap.id, ...userSnap.data()};
+    } else {
+      console.error('❌ User not found:', userId);
+      return null;
+    }
+  } catch (error) {
+    console.error('🔥 Error fetching user profile:', error, 'for ID:', userId);
+    return null;
+  }
+};

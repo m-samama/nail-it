@@ -11,7 +11,6 @@ import UserProvider, {UserContext} from './src/context/UserContext';
 import UserDetailsScreen from './src/screens/userDetailsScreen';
 import EditProfileScreen from './src/screens/EditProfileScreen';
 import {checkUserAuth} from './src/utils/auth';
-import {GoogleSignin} from '@react-native-google-signin/google-signin';
 import ChatRoom from './src/screens/ChatRoom';
 import ChatList from './src/screens/ChatList';
 import NewChat from './src/screens/NewChat';
@@ -19,8 +18,6 @@ import CreateGroupScreen from './src/screens/CreateGroupScreen';
 import EditGroupScreen from './src/screens/EditGroupScreen';
 import MoodboardScreen from './src/screens/MoodboardScreen';
 import SingleDesignScreen from './src/screens/SingleDesignScreen';
-import {GestureHandlerRootView} from 'react-native-gesture-handler';
-import {SafeAreaProvider} from 'react-native-safe-area-context';
 import InstructionsScreen from './src/screens/InstructionsScreen';
 const Stack = createNativeStackNavigator();
 
@@ -71,15 +68,10 @@ const App = () => {
   );
 };
 
-// Wrap `App` inside `UserProvider` to provide global user state
 const RootApp = () => (
-  <GestureHandlerRootView style={{flex: 1}}>
-    <SafeAreaProvider>
-      <UserProvider>
-        <App />
-      </UserProvider>
-    </SafeAreaProvider>
-  </GestureHandlerRootView>
+  <UserProvider>
+    <App />
+  </UserProvider>
 );
 
 export default RootApp;

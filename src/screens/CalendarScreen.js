@@ -2,17 +2,20 @@ import React, {useContext, useState} from 'react';
 import {View, Text, StyleSheet, TouchableOpacity, Alert} from 'react-native';
 import {Calendar} from 'react-native-calendars';
 import {UserContext} from '../context/UserContext';
-import {updateUserProfile} from '../utils/firestore';
+import {getUserById, updateUserProfile} from '../utils/firestore';
 import {useSmartBack} from '../navigation/navigationHelpers';
 import Header from '../components/Header';
+import SearchBar from '../components/SearchBar';
 
-const CalendarScreen = ({route}) => {
+const CalendarScreen = ({route, navigation}) => {
   useSmartBack();
   const {user} = useContext(UserContext);
   const previousScreen = route?.params?.previousScreen;
   const initialDate = user?.lastNailAppointment || null;
   const [selectedDate, setSelectedDate] = useState(initialDate);
   const [reminderSet, setReminderSet] = useState(false);
+  const [maker, setMaker] = useState({});
+  const [searchActive, setSearchActive] = false;
 
   const handleDayPress = day => {
     setSelectedDate(day.dateString);
@@ -26,10 +29,10 @@ const CalendarScreen = ({route}) => {
       );
       return;
     }
-
     try {
       const result = await updateUserProfile(user.uid, {
         lastNailAppointment: selectedDate,
+        lastNailMaker: maker,
       });
 
       if (!result.success) throw new Error(result.message);
@@ -50,9 +53,44 @@ const CalendarScreen = ({route}) => {
     <>
       <Header previousScreen={previousScreen} />
       <View style={styles.container}>
+        {searchActive && (
+          <SearchBar
+            onUserSelect={async userId => {
+              const selectedUser = await getUserById(userId);
+              if (!selectedUser) return;
+              const chatId = await createOrGetSingleChat(
+                user.uid,
+                selectedUser.id,
+              );
+              if (chatId) {
+                navigation.navigate('ChatRoom', {
+                  chatId,
+                  chatName: selectedUser.name,
+                });
+              }
+            }}
+          />
+        )}
         {selectedDate && (
           <Text style={styles.lastDateText}>
-            Last appointment: {selectedDate}
+            Last appointment: {selectedDate}{' '}
+            {maker && (
+              <Text style={styles.lastDateText}>
+                Made By:{' '}
+                <Text style={styles.maker}>
+                  <TouchableOpacity
+                    onPress={() => {
+                      navigation.navigate('Home', {
+                        screen: 'UserProfile',
+                        params: {maker},
+                      });
+                    }}>
+                    {maker}
+                  </TouchableOpacity>
+                </Text>
+              </Text>
+            )}
+            ;
           </Text>
         )}
 
@@ -72,7 +110,9 @@ const CalendarScreen = ({route}) => {
           }}
         />
 
-        <TouchableOpacity style={styles.saveButton} onPress={handleSave}>
+        <TouchableOpacity
+          style={styles.saveButton}
+          onPress={setSearchActive(true)}>
           <Text style={styles.saveButtonText}>
             {reminderSet ? 'Reminder Set!' : 'Save Appointment'}
           </Text>
@@ -94,6 +134,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   saveButtonText: {color: '#fff', fontSize: 16, fontWeight: '600'},
+  maker: {
+    color: '#f06292',
+  },
 });
 
 export default CalendarScreen;
