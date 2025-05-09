@@ -1,8 +1,15 @@
-import React, {useContext, useState} from 'react';
-import {View, Text, StyleSheet, TouchableOpacity, Alert} from 'react-native';
+import React, {useContext, useEffect, useState} from 'react';
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  Alert,
+  Modal,
+} from 'react-native';
 import {Calendar} from 'react-native-calendars';
 import {UserContext} from '../context/UserContext';
-import {getUserById, updateUserProfile} from '../utils/firestore';
+import {getUserById, getUserMaker, updateUserProfile} from '../utils/firestore';
 import {useSmartBack} from '../navigation/navigationHelpers';
 import Header from '../components/Header';
 import SearchBar from '../components/SearchBar';
@@ -11,41 +18,52 @@ const CalendarScreen = ({route, navigation}) => {
   useSmartBack();
   const {user} = useContext(UserContext);
   const previousScreen = route?.params?.previousScreen;
-  const initialDate = user?.lastNailAppointment || null;
-  const [selectedDate, setSelectedDate] = useState(initialDate);
+
+  const [selectedDate, setSelectedDate] = useState(
+    user?.lastNailAppointment || null,
+  );
   const [reminderSet, setReminderSet] = useState(false);
-  const [maker, setMaker] = useState({});
-  const [searchActive, setSearchActive] = false;
+  const [maker, setMaker] = useState(null);
+  const [makerModalVisible, setMakerModalVisible] = useState(false);
+  const [noUsersFound, setNoUsersFound] = useState(false);
+
+  useEffect(() => {
+    const fetchMaker = async () => {
+      const existingMaker = await getUserMaker(user.uid);
+      if (existingMaker) {
+        setMaker(existingMaker);
+      }
+    };
+    fetchMaker();
+  }, []);
 
   const handleDayPress = day => {
     setSelectedDate(day.dateString);
+    setMakerModalVisible(true);
+    setNoUsersFound(false);
   };
 
-  const handleSave = async () => {
-    if (!selectedDate) {
-      Alert.alert(
-        'No Date Selected',
-        'Please choose the date of your last nail appointment.',
-      );
-      return;
-    }
+  const handleUserSelect = async userId => {
     try {
-      const result = await updateUserProfile(user.uid, {
+      const selectedUser = await getUserById(userId);
+      if (!selectedUser) return;
+
+      await updateUserProfile(user.uid, {
         lastNailAppointment: selectedDate,
-        lastNailMaker: maker,
+        lastNailMaker: selectedUser,
       });
 
-      if (!result.success) throw new Error(result.message);
-
-      Alert.alert('Saved', `You selected: ${selectedDate}`);
+      setMaker(selectedUser);
+      setMakerModalVisible(false);
       setReminderSet(true);
+      Alert.alert('Saved', `Appointment set with ${selectedUser.name}`);
 
       setTimeout(() => {
         Alert.alert('Reminder', 'Time for your next nail appointment? 💅');
       }, 10000);
     } catch (err) {
-      console.error('Error saving appointment date:', err);
-      Alert.alert('Error', 'Failed to save appointment date.');
+      console.error('🔥 Error saving maker:', err);
+      Alert.alert('Error', 'Could not save nail artist.');
     }
   };
 
@@ -53,44 +71,24 @@ const CalendarScreen = ({route, navigation}) => {
     <>
       <Header previousScreen={previousScreen} />
       <View style={styles.container}>
-        {searchActive && (
-          <SearchBar
-            onUserSelect={async userId => {
-              const selectedUser = await getUserById(userId);
-              if (!selectedUser) return;
-              const chatId = await createOrGetSingleChat(
-                user.uid,
-                selectedUser.id,
-              );
-              if (chatId) {
-                navigation.navigate('ChatRoom', {
-                  chatId,
-                  chatName: selectedUser.name,
-                });
-              }
-            }}
-          />
-        )}
         {selectedDate && (
           <Text style={styles.lastDateText}>
-            Last appointment: {selectedDate}{' '}
-            {maker && (
-              <Text style={styles.lastDateText}>
-                Made By:{' '}
-                <Text style={styles.maker}>
-                  <TouchableOpacity
-                    onPress={() => {
-                      navigation.navigate('Home', {
-                        screen: 'UserProfile',
-                        params: {maker},
-                      });
-                    }}>
-                    {maker}
-                  </TouchableOpacity>
-                </Text>
-              </Text>
-            )}
-            ;
+            Last appointment: {selectedDate}
+          </Text>
+        )}
+        {maker?.name && (
+          <Text style={styles.lastDateText}>
+            Made By:{' '}
+            <Text
+              style={styles.maker}
+              onPress={() =>
+                navigation.navigate('Home', {
+                  screen: 'UserProfile',
+                  params: {userId: maker.uid},
+                })
+              }>
+              {maker.name}
+            </Text>
           </Text>
         )}
 
@@ -112,19 +110,108 @@ const CalendarScreen = ({route, navigation}) => {
 
         <TouchableOpacity
           style={styles.saveButton}
-          onPress={setSearchActive(true)}>
+          onPress={() => {
+            if (!selectedDate) {
+              Alert.alert('Select a date first.');
+            } else {
+              setMakerModalVisible(true);
+              setNoUsersFound(false);
+            }
+          }}>
           <Text style={styles.saveButtonText}>
-            {reminderSet ? 'Reminder Set!' : 'Save Appointment'}
+            {reminderSet ? 'Reminder Set!' : 'Pick Nail Artist'}
           </Text>
         </TouchableOpacity>
       </View>
+
+      {/* MODAL */}
+      <Modal visible={makerModalVisible} animationType="fade" transparent>
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContent}>
+            <View style={styles.modalHeader}>
+              <Text style={styles.title}>Who did your nails?</Text>
+              <TouchableOpacity
+                onPress={() => {
+                  setMakerModalVisible(false);
+                  setNoUsersFound(false);
+                }}>
+                <Text style={styles.closeIcon}>✕</Text>
+              </TouchableOpacity>
+            </View>
+
+            <SearchBar
+              onUserSelect={handleUserSelect}
+              onNoResults={setNoUsersFound}
+            />
+
+            {noUsersFound && (
+              <TouchableOpacity
+                style={styles.saveAnywayButton}
+                onPress={async () => {
+                  try {
+                    await updateUserProfile(user.uid, {
+                      lastNailAppointment: selectedDate,
+                      lastNailMaker: null,
+                    });
+                    setMaker(null);
+                    setMakerModalVisible(false);
+                    setReminderSet(true);
+                    Alert.alert(
+                      'Saved',
+                      'Appointment saved without assigning a nail artist.',
+                    );
+                    setTimeout(() => {
+                      Alert.alert(
+                        'Reminder',
+                        'Time for your next nail appointment? 💅',
+                      );
+                    }, 10000);
+                  } catch (err) {
+                    console.error(
+                      '🔥 Error saving appointment without maker:',
+                      err,
+                    );
+                    Alert.alert('Error', 'Could not save appointment.');
+                  }
+                }}>
+                <Text style={styles.saveAnywayText}>Save Without Artist</Text>
+              </TouchableOpacity>
+            )}
+
+            <TouchableOpacity
+              onPress={() => {
+                setMakerModalVisible(false);
+                setNoUsersFound(false);
+              }}
+              style={styles.cancelButton}>
+              <Text style={styles.cancelText}>Cancel</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
     </>
   );
 };
 
 const styles = StyleSheet.create({
   container: {flex: 1, padding: 20, backgroundColor: '#fff'},
-  title: {fontSize: 20, fontWeight: '600', marginBottom: 10},
+  title: {
+    fontSize: 20,
+    fontWeight: '600',
+    textAlign: 'center',
+  },
+  modalHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 10,
+  },
+  closeIcon: {
+    fontSize: 22,
+    color: '#999',
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+  },
   lastDateText: {marginBottom: 15, color: '#444'},
   saveButton: {
     backgroundColor: '#f06292',
@@ -136,6 +223,48 @@ const styles = StyleSheet.create({
   saveButtonText: {color: '#fff', fontSize: 16, fontWeight: '600'},
   maker: {
     color: '#f06292',
+    fontWeight: 'bold',
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.35)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  modalContent: {
+    backgroundColor: '#FDF3F3',
+    width: '90%',
+    maxHeight: '80%',
+    borderRadius: 20,
+    padding: 20,
+    elevation: 8,
+    shadowColor: '#C85D7C',
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    shadowOffset: {width: 0, height: 4},
+  },
+  cancelButton: {
+    marginTop: 30,
+    padding: 12,
+    backgroundColor: '#ddd',
+    borderRadius: 8,
+    alignItems: 'center',
+  },
+  cancelText: {
+    color: '#333',
+    fontSize: 16,
+  },
+  saveAnywayButton: {
+    marginTop: 20,
+    padding: 12,
+    backgroundColor: '#f06292',
+    borderRadius: 8,
+    alignItems: 'center',
+  },
+  saveAnywayText: {
+    color: '#fff',
+    fontWeight: '600',
+    fontSize: 16,
   },
 });
 

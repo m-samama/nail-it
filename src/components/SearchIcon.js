@@ -9,6 +9,7 @@ import {
   FlatList,
   Text,
   Pressable,
+  Linking,
 } from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import firestore from '@react-native-firebase/firestore';
@@ -17,12 +18,16 @@ const SearchIcon = ({onUserSelect = null}) => {
   const [modalVisible, setModalVisible] = useState(false);
   const [query, setQuery] = useState('');
   const [results, setResults] = useState([]);
+  const [noResults, setNoResults] = useState(false);
   const navigation = useNavigation();
 
   const handleSearch = async input => {
     const searchText = input?.trim();
+    setQuery(input);
+
     if (!searchText) {
       setResults([]);
+      setNoResults(false);
       return;
     }
 
@@ -39,9 +44,11 @@ const SearchIcon = ({onUserSelect = null}) => {
       }));
 
       setResults(matches);
+      setNoResults(matches.length === 0);
     } catch (err) {
       console.error('Search error:', err);
       setResults([]);
+      setNoResults(true);
     }
   };
 
@@ -63,6 +70,7 @@ const SearchIcon = ({onUserSelect = null}) => {
     setModalVisible(false);
     setQuery('');
     setResults([]);
+    setNoResults(false);
   };
 
   return (
@@ -93,10 +101,7 @@ const SearchIcon = ({onUserSelect = null}) => {
             <TextInput
               placeholder="Enter full name"
               value={query}
-              onChangeText={text => {
-                setQuery(text);
-                handleSearch(text);
-              }}
+              onChangeText={handleSearch}
               style={styles.input}
               autoFocus
             />
@@ -126,8 +131,18 @@ const SearchIcon = ({onUserSelect = null}) => {
                 </TouchableOpacity>
               )}
               ListEmptyComponent={
-                query.trim().length > 0 ? (
-                  <Text style={styles.noResults}>No users found.</Text>
+                noResults && query.trim().length > 0 ? (
+                  <Text style={styles.inviteText}>
+                    Can't find this user?{' '}
+                    <Text
+                      style={styles.inviteLink}
+                      onPress={() => {
+                        Linking.openURL('https://yourapp.com/invite'); // Replace this
+                        closeModal(); // optional
+                      }}>
+                      Invite them to the app!
+                    </Text>
+                  </Text>
                 ) : null
               }
               contentContainerStyle={{paddingBottom: 20}}
@@ -224,10 +239,14 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: 'gray',
   },
-  noResults: {
+  inviteText: {
     textAlign: 'center',
-    color: '#999',
+    color: '#666',
     marginTop: 20,
+  },
+  inviteLink: {
+    color: '#f06292',
+    fontWeight: 'bold',
   },
 });
 

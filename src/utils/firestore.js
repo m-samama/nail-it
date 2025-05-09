@@ -419,13 +419,21 @@ export const getUserMoodboardsList = async userId => {
   }
 };
 
-const getUserMaker = async userId => {
+export const getUserMaker = async userId => {
   try {
     const userRef = db.collection('users').doc(userId);
     const userSnap = await userRef.get();
 
     if (userSnap.exists) {
-      return {id: userSnap.id, ...userSnap.data()};
+      const userData = userSnap.data();
+      const maker = userData?.lastNailMaker || null;
+
+      if (maker) {
+        return maker; // This should already be an object: { uid, name, etc. }
+      } else {
+        console.warn('⚠️ No lastNailMaker set for user:', userId);
+        return null;
+      }
     } else {
       console.error('❌ User not found:', userId);
       return null;

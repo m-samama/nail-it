@@ -7,12 +7,14 @@ import {
   TouchableOpacity,
   StyleSheet,
   Image,
+  Linking,
 } from 'react-native';
 import firestore from '@react-native-firebase/firestore';
 
-const SearchBar = ({onUserSelect}) => {
+const SearchBar = ({onUserSelect, onNoResults}) => {
   const [query, setQuery] = useState('');
   const [results, setResults] = useState([]);
+  const [noResults, setNoResults] = useState(false);
 
   const handleSearch = async text => {
     const searchText = text.trim();
@@ -20,6 +22,8 @@ const SearchBar = ({onUserSelect}) => {
 
     if (!searchText) {
       setResults([]);
+      setNoResults(false);
+      if (onNoResults) onNoResults(false);
       return;
     }
 
@@ -36,9 +40,14 @@ const SearchBar = ({onUserSelect}) => {
       }));
 
       setResults(matches);
+      const isEmpty = matches.length === 0;
+      setNoResults(isEmpty);
+      if (onNoResults) onNoResults(isEmpty);
     } catch (err) {
       console.error('Search error:', err);
       setResults([]);
+      setNoResults(true);
+      if (onNoResults) onNoResults(true);
     }
   };
 
@@ -61,6 +70,7 @@ const SearchBar = ({onUserSelect}) => {
             onPress={() => {
               setQuery('');
               setResults([]);
+              if (onNoResults) onNoResults(false);
               onUserSelect(item.id);
             }}>
             <Image
@@ -77,9 +87,18 @@ const SearchBar = ({onUserSelect}) => {
             </View>
           </TouchableOpacity>
         )}
-        ListEmptyComponent={
-          query.trim().length > 0 ? (
-            <Text style={styles.noResults}>No users found.</Text>
+        ListFooterComponent={
+          noResults && query.trim().length > 0 ? (
+            <Text style={styles.inviteText}>
+              Can't find this user?{' '}
+              <Text
+                style={styles.inviteLink}
+                onPress={
+                  () => Linking.openURL('https://yourapp.com/invite') // Replace this URL
+                }>
+                Invite them to the app!
+              </Text>
+            </Text>
           ) : null
         }
       />
@@ -127,10 +146,14 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: 'gray',
   },
-  noResults: {
+  inviteText: {
+    marginTop: 20,
     textAlign: 'center',
-    color: '#999',
-    paddingTop: 12,
+    color: '#666',
+  },
+  inviteLink: {
+    color: '#f06292',
+    fontWeight: 'bold',
   },
 });
 

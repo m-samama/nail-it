@@ -24,7 +24,6 @@ import {
   getUserById,
   getLikedDesigns,
   getViewedDesigns,
-  getUserMoodboardsList,
 } from '../utils/firestore';
 import AppIcon from '../components/AppIcon';
 import schedularIcon from '../assets/icons/schedular.png';
@@ -41,8 +40,8 @@ const ProfileScreen = ({navigation}) => {
   const tabs = useMemo(
     () =>
       isProfessional
-        ? ['My Art', 'My Views', 'My Styles', 'My Designs']
-        : ['My Views', 'My Styles', 'My Designs'],
+        ? ['My Art', 'My Views', 'My Designs']
+        : ['My Views', 'My Designs'],
     [isProfessional],
   );
 
@@ -52,7 +51,6 @@ const ProfileScreen = ({navigation}) => {
   const [viewedDesigns, setViewedDesigns] = useState([]);
   const [groupChats, setGroupChats] = useState([]);
   const [followersData, setFollowersData] = useState([]);
-  const [moodboards, setMoodboards] = useState([]);
 
   const underlinePosition = useRef(new Animated.Value(0)).current;
   const tabWidth = (screenWidth - horizontalPadding * 2) / tabs.length;
@@ -71,20 +69,17 @@ const ProfileScreen = ({navigation}) => {
     const userId = user.uid;
 
     try {
-      const [uploaded, liked, viewed, updatedUser, moodboardsList] =
-        await Promise.all([
-          getUserUploadedDesigns(userId),
-          getLikedDesigns(userId),
-          getViewedDesigns(userId),
-          getUserById(userId),
-          getUserMoodboardsList(userId), // ✅ fetch moodboards
-        ]);
+      const [uploaded, liked, viewed, updatedUser] = await Promise.all([
+        getUserUploadedDesigns(userId),
+        getLikedDesigns(userId),
+        getViewedDesigns(userId),
+        getUserById(userId),
+      ]);
 
       setGalleryDesigns(uploaded);
       setLikedDesigns(liked);
       setViewedDesigns(viewed);
       setUser(prev => ({...prev, ...updatedUser}));
-      setMoodboards(moodboardsList); // ✅ new
 
       if (user.nailCrewFollowing?.length) {
         const followersDetails = await Promise.all(
@@ -112,11 +107,10 @@ const ProfileScreen = ({navigation}) => {
   }, [activeTab, tabs, tabWidth]);
 
   const tabData = useMemo(() => {
-    if (activeTab === 'My Styles') return moodboards;
     if (activeTab === 'My Designs') return galleryDesigns;
     if (activeTab === 'My Views') return viewedDesigns;
     return [];
-  }, [activeTab, moodboards, galleryDesigns, viewedDesigns]);
+  }, [activeTab, galleryDesigns, viewedDesigns]);
 
   return (
     <View style={styles.container}>
@@ -296,8 +290,8 @@ const ProfileScreen = ({navigation}) => {
             <Text style={styles.emptyText}>No content yet.</Text>
           </View>
         }
-        renderItem={({item, index}) =>
-          activeTab === 'My Styles' ? (
+        renderItem={({item, index}) => (
+          <>
             <TouchableOpacity
               style={[styles.designCard, index % 3 === 2 && {marginRight: 0}]}
               onPress={() =>
@@ -308,7 +302,7 @@ const ProfileScreen = ({navigation}) => {
               }>
               <Image source={{uri: item.imageUrl}} style={styles.image} />
             </TouchableOpacity>
-          ) : (
+
             <TouchableOpacity
               style={[styles.designCard, index % 3 === 2 && {marginRight: 0}]}
               onPress={() =>
@@ -319,8 +313,8 @@ const ProfileScreen = ({navigation}) => {
               }>
               <Image source={{uri: item.imageUrl}} style={styles.image} />
             </TouchableOpacity>
-          )
-        }
+          </>
+        )}
       />
     </View>
   );
