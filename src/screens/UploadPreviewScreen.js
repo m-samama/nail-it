@@ -68,10 +68,20 @@ const UploadPreviewScreen = ({navigation}) => {
         creatorName: user.name,
         creatorCountry: user.country || 'Unknown',
         private: isPrivate,
-        tags: tagsInput
-          .split(' ')
-          .map(tag => tag.replace('#', '').trim().toLowerCase())
-          .filter(tag => tag.length > 0),
+        tags: Array.from(
+          new Set(
+            tagsInput
+              .split(',')
+              .map(tag =>
+                tag
+                  .replace(/^#/, '') // remove leading #
+                  .replace(/[^\w\s-]/g, '') // keep letters, numbers, spaces, hyphens
+                  .trim()
+                  .toLowerCase(),
+              )
+              .filter(tag => tag.length > 0),
+          ),
+        ),
       };
 
       const newDesign = await createDesign(designData);
@@ -178,7 +188,7 @@ const UploadPreviewScreen = ({navigation}) => {
             />
             <TextInput
               style={styles.input}
-              placeholder="Hashtags"
+              placeholder="Enter tags separated by commas, e.g. red nails, glossy finish"
               placeholderTextColor="#aaa"
               value={tagsInput}
               onChangeText={setTagsInput}
