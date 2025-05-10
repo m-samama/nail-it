@@ -1,3 +1,6 @@
+import './src/i18n/i18n'; // ✅ import your i18n config early
+import {I18nextProvider} from 'react-i18next';
+import i18n from './src/i18n/i18n';
 import React, {useContext, useEffect, useState} from 'react';
 import {NavigationContainer} from '@react-navigation/native';
 import {createNativeStackNavigator} from '@react-navigation/native-stack';
@@ -69,9 +72,11 @@ const App = () => {
 };
 
 const RootApp = () => (
-  <UserProvider>
-    <App />
-  </UserProvider>
+  <I18nextProvider i18n={i18n}>
+    <UserProvider>
+      <App />
+    </UserProvider>
+  </I18nextProvider>
 );
 
 export default RootApp;

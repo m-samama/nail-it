@@ -28,7 +28,7 @@ import AppIcon from '../components/AppIcon';
 import {UserContext} from '../context/UserContext';
 import {BackHandler} from 'react-native';
 import {useFocusEffect} from '@react-navigation/native';
-
+import {useTranslation} from 'react-i18next';
 const screenWidth = Dimensions.get('window').width;
 const padding = 20;
 const tabWidth = (screenWidth - padding) / 2;
@@ -70,6 +70,7 @@ const HomeScreen = ({navigation}) => {
   const underlinePosition = useRef(new Animated.Value(0)).current;
   const [refreshing, setRefreshing] = useState(false);
   const hasCheckedInstructions = useRef(false);
+  const {t} = useTranslation();
   useFocusEffect(
     useCallback(() => {
       const onBackPress = () => {
@@ -185,7 +186,7 @@ const HomeScreen = ({navigation}) => {
                   filterDesigns === 'all' && styles.activeNav,
                 ]}
                 onPress={() => setFilterDesigns('all')}>
-                <Text style={styles.navText}>For You</Text>
+                <Text style={styles.navText}>{t('HomeScreen.for_you')}</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 style={[
@@ -193,7 +194,7 @@ const HomeScreen = ({navigation}) => {
                   filterDesigns === 'following' && styles.activeNav,
                 ]}
                 onPress={() => setFilterDesigns('following')}>
-                <Text style={styles.navText}>Following</Text>
+                <Text style={styles.navText}>{t('HomeScreen.following')}</Text>
               </TouchableOpacity>
               <Animated.View
                 style={[

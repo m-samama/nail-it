@@ -1,0 +1,158 @@
+{
+  "Header": {
+    "let_s_explore_your_profile": "Let’s explore your profile",
+    "edit_profile": "Edit profile",
+    "my_nail_art_crew": "My nail art crew",
+    "your_chats": "Your chats",
+    "new_community": "New community",
+    "edit_community": "Edit community",
+    "nail_appointment": "Nail appointment?",
+    "creative_time": "Creative time",
+    "my_moodboards": "My moodboards"
+  },
+  "messageBubble": {
+    "delete_message": "Delete message",
+    "are_you_sure": "Are you sure?"
+  },
+  "messageInput": {
+    "type_a_message": "Type a message…"
+  },
+  "SearchBar": {
+    "search_for_user": "Search for user",
+    "cants_find_this_user": "Cants find this user?",
+    "invite_them_to_the_app": "Invite them to the app!"
+  },
+  "SearchIcon": {
+    "search_users": "Search Users",
+    "enter_full_name": "Enter full name",
+    "can_t_find_this_user": "Can’t find this user?",
+    "invite_them_to_the_app": "Invite them to the app"
+  },
+  "Upload Modal": {
+    "choose_from_gallery": "Choose from Gallery",
+    "take_a_photo": "Take a Photo"
+  },
+  "Calendar Screen": {
+    "who_did_your_nails": "Who did your nails?",
+    "save_without_artist": "Save Without Artist",
+    "cancel": "Cancel"
+  },
+  "- [ ] Mady by": {
+    "select_a_date_first": "Select a date first",
+    "reminder_set": "Reminder set",
+    "pick_nail_artist": "Pick nail artist",
+    "appointment_saved": "Appointment saved",
+    "save_without_artist": "Save without artist"
+  },
+  "CameraScreen": {
+    "loading_camera": "Loading Camera…",
+    "color": "Color",
+    "shape": "Shape",
+    "print": "Print"
+  },
+  "ChatList": {
+    "welcome_back_user_name": "Welcome Back, {user name}",
+    "start_a_new": "Start a new…",
+    "chat_with_someone": "Chat with someone",
+    "create_a_community": "Create a Community",
+    "cancel": "Cancel",
+    "no_chats_yet": "No chats yet",
+    "unnamed_community": "Unnamed community",
+    "no_messages_yet": "No messages yet",
+    "delete_chat": "Delete chat",
+    "are_you_sure": "Are you sure?"
+  },
+  "ChatRoom": {
+    "me": "Me",
+    "admin": "Admin",
+    "edit_community": "Edit Community",
+    "go_to_profile": "Go to Profile"
+  },
+  "CreateGroupScreen": {
+    "create_community": "Create Community",
+    "enter_community_name": "Enter community name"
+  },
+  "EditGroupScreen": {
+    "uploading_image": "Uploading image...",
+    "add_remove_members": "Add/Remove Members",
+    "change_community_image": "Change Community image",
+    "save_changes": "Save Changes",
+    "clear_messages": "Clear Messages",
+    "access_denied": "Access denied",
+    "you_are_not_the_admin_of_this_group": "You are not the admin of this group",
+    "community_image_updated": "Community image updated!",
+    "erase_all_messages_in_this_community": "Erase all messages in this community?",
+    "all_messages_erased": "All messages erased",
+    "community_name": "Community name"
+  },
+  "EditprofileScreen": {
+    "profile_updated": "Profile updated",
+    "your_changes_have_been_saved": "Your changes have been saved",
+    "enter_your_name": "Enter your name",
+    "select_your_country": "Select your country",
+    "choose_your_language": "Choose your language",
+    "write_something_about_yourself": "Write something about yourself…",
+    "saving": "Saving….",
+    "save_changes": "Save changes"
+  },
+  "Followerslist": {
+    "no_followers_following_communities_found": "No Followers/Following/Communities found."
+  },
+  "HomeScreen": {
+    "for_you": "For You",
+    "following": "Following"
+  },
+  "Instructions": {
+    "get_inspired_and_create_your_own_unique_nail_look": "Get inspired and create your own unique nail look",
+    "see_a_look_you_love_try_it_out_on_your_nails": "See a look you love? try it out on your nails!",
+    "come_back_to_your_saved_designs_anytime_you_need_inspiration": "Come back to your saved designs anytime you need inspiration",
+    "let_s_begin": "Let's Begin →",
+    "next": "Next →"
+  },
+  "Moodboards": {
+    "moodboards_saved_to_your_profile": "Moodboards saved to your profile",
+    "choose_your_moldboard_style": "Choose your moldboard style",
+    "change_selected_images": "Change selected images",
+    "pick_5_images": "Pick 5 images",
+    "saving": "Saving...",
+    "save_moldboard_to_profile": "Save moldboard to profile"
+  },
+  "NewChat": {
+    "no_followers_or_following_users_yet": "No followers or following users yet."
+  },
+  "ProfileScreen": {
+    "my_art": "My art",
+    "my_views": "My views",
+    "my_designs": "My designs",
+    "no_bio_yet": "No bio yet",
+    "my_nail_art_crew": "My nail art crew",
+    "show_all": "Show all",
+    "no_content_yet": "No content yet"
+  },
+  "SavedScreen": {
+    "you_haven_t_liked_any_designs_yet": "You haven’t liked any designs yet."
+  },
+  "singleDesign": {
+    "try_it_on": "Try it on",
+    "you_might_also_like": "You might also like"
+  },
+  "UploadPreview": {
+    "please_enter_a_title_for_your_design": "Please enter a title for your design",
+    "saved_to_profile": "Saved to profile",
+    "shared_to_inspirations": "Shared to inspirations",
+    "uploading_design": "Uploading design…",
+    "share_to_inspirations": "Share to inspirations",
+    "save_to_my_profile_only": "Save to my profile only",
+    "enter_design_title": "Enter design title",
+    "design_title": "Design title",
+    "enter_tags_separated_by_commas_e_g_green_nails_glossy_finish_red": "Enter tags separated by commas, e.g green nails, glossy finish, red ,"
+  },
+  "UserProfile": {
+    "my_designs": "My designs",
+    "my_art": "My art",
+    "my_views": "My views",
+    "loading_profile": "Loading profile…",
+    "no_bio_yet": "No bio yet",
+    "no_content_yet": "No content yet"
+  }
+}
