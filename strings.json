@@ -1,0 +1,753 @@
+{
+  "src/components/Header.js": [
+    {
+      "value": "Let's explore your profile!",
+      "line": 48
+    },
+    {
+      "value": "Edit Profile",
+      "line": 57
+    },
+    {
+      "value": "My nail art crew",
+      "line": 70
+    },
+    {
+      "value": "Your Chats",
+      "line": 84
+    },
+    {
+      "value": "New Community",
+      "line": 89
+    },
+    {
+      "value": "Edit Community",
+      "line": 94
+    },
+    {
+      "value": "Nail Appointment?",
+      "line": 104
+    },
+    {
+      "value": "Creative Time",
+      "line": 109
+    },
+    {
+      "value": "My Moodboards",
+      "line": 115
+    },
+    "Inspirations",
+    "moodBoards",
+    "Let's Chat!"
+  ],
+
+  "src/components/MessageBubble.js": [
+    {
+      "value": "Delete Message",
+      "line": 29
+    },
+    {
+      "value": "Are you sure?",
+      "line": 29
+    }
+  ],
+  "src/components/MessageInput.js": [
+    {
+      "value": "❌ Failed to send message:",
+      "line": 33
+    },
+    {
+      "value": "❌ Failed to send image:",
+      "line": 55
+    },
+    {
+      "value": "Type a message...",
+      "line": 71
+    }
+  ],
+  "src/components/SearchBar.js": [
+    {
+      "value": "Search error:",
+      "line": 47
+    },
+    {
+      "value": "Search For User",
+      "line": 57
+    },
+    {
+      "value": "Pro Account",
+      "line": 85
+    },
+    {
+      "value": "Can't find this user?",
+      "line": 92
+    },
+    {
+      "value": "Invite them to the app!",
+      "line": 98
+    }
+  ],
+  "src/components/SearchIcon.js": [
+    {
+      "value": "Search error:",
+      "line": 49
+    },
+    {
+      "value": "Search Users",
+      "line": 95
+    },
+    {
+      "value": "Enter full name",
+      "line": 102
+    },
+    {
+      "value": "Pro Account",
+      "line": 127
+    },
+    {
+      "value": "Can't find this user?",
+      "line": 135
+    },
+    {
+      "value": "Invite them to the app!",
+      "line": 142
+    }
+  ],
+  "src/components/UploadModal.js": [
+    {
+      "value": "Camera Permission",
+      "line": 23
+    },
+    {
+      "value": "We need access to your camera to take photos.",
+      "line": 24
+    },
+    {
+      "value": "Ask Me Later",
+      "line": 25
+    },
+    {
+      "value": "Permission error:",
+      "line": 32
+    },
+    {
+      "value": "Opening Image Picker...",
+      "line": 45
+    },
+    {
+      "value": "Permission Denied",
+      "line": 50
+    },
+    {
+      "value": "Camera access is required.",
+      "line": 50
+    },
+    {
+      "value": "User cancelled image picker",
+      "line": 68
+    },
+    {
+      "value": "Error:",
+      "line": 73
+    },
+    {
+      "value": "Image selected:",
+      "line": 80
+    },
+    {
+      "value": "Image pick error:",
+      "line": 100
+    },
+    {
+      "value": "Unexpected Error",
+      "line": 101
+    },
+    {
+      "value": "Choose from Gallery",
+      "line": 120
+    },
+    {
+      "value": "Take a Photo",
+      "line": 126
+    }
+  ],
+
+  "src/screens/CalendarScreen.js": [
+    {
+      "value": "🔥 Error saving maker:",
+      "line": 65
+    },
+    {
+      "value": "Could not save nail artist.",
+      "line": 66
+    },
+    {
+      "value": "Last appointment:",
+      "line": 75
+    },
+    {
+      "value": "Made By:",
+      "line": 80
+    },
+    {
+      "value": "Select a date first.",
+      "line": 115
+    },
+    {
+      "value": "Reminder Set!",
+      "line": 122
+    },
+    {
+      "value": "Pick Nail Artist",
+      "line": 122
+    },
+    {
+      "value": "Who did your nails?",
+      "line": 132
+    },
+    {
+      "value": "Appointment saved without assigning a nail artist.",
+      "line": 161
+    },
+
+    {
+      "value": "🔥 Error saving appointment without maker:",
+      "line": 171
+    },
+    {
+      "value": "Could not save appointment.",
+      "line": 174
+    },
+    {
+      "value": "Save Without Artist",
+      "line": 177
+    }
+  ],
+  "src/screens/CameraScreen.js": [
+    {
+      "value": "Loading camera...",
+      "line": 113
+    }
+  ],
+  "src/screens/ChatList.js": [
+    {
+      "value": "Unnamed Community",
+      "line": 54
+    },
+    {
+      "value": "No messages yet",
+      "line": 63
+    },
+    {
+      "value": "Delete Chat",
+      "line": 87
+    },
+    {
+      "value": "Are you sure?",
+      "line": 87
+    },
+    {
+      "value": "Welcome back,",
+      "line": 133
+    },
+    {
+      "value": "Start a new...",
+      "line": 149
+    },
+    {
+      "value": "Chat with someone",
+      "line": 153
+    },
+    {
+      "value": "Create a Community",
+      "line": 158
+    },
+    {
+      "value": "No chats yet",
+      "line": 172
+    }
+  ],
+  "src/screens/ChatRoom.js": [
+    {
+      "value": "• Me",
+      "line": 193
+    },
+    {
+      "value": "• Admin",
+      "line": 196
+    },
+    {
+      "value": "Edit Community",
+      "line": 211
+    },
+    {
+      "value": "Go to Profile",
+      "line": 255
+    }
+  ],
+  "src/screens/CreateGroupScreen.js": [
+    {
+      "value": "Pro Account",
+      "line": 123
+    },
+    {
+      "value": "Enter Community name",
+      "line": 136
+    },
+    {
+      "value": "Create Community",
+      "line": 150
+    }
+  ],
+
+  "src/screens/EditGroupScreen.js": [
+    {
+      "value": "Access Denied",
+      "line": 44
+    },
+    {
+      "value": "You are not the admin of this group.",
+      "line": 44
+    },
+    {
+      "value": "Community image updated!",
+      "line": 123
+    },
+    {
+      "value": "❌ Failed to upload group image:",
+      "line": 125
+    },
+    {
+      "value": "Failed to upload Community image.",
+      "line": 126
+    },
+    {
+      "value": "Erase all messages in this community?",
+      "line": 134
+    },
+    {
+      "value": "All messages erased.",
+      "line": 149
+    },
+    {
+      "value": "Uploading image...",
+      "line": 170
+    },
+    {
+      "value": "Community name",
+      "line": 181
+    },
+    {
+      "value": "Add/Remove Members",
+      "line": 185
+    },
+    {
+      "value": "Change Community Image",
+      "line": 201
+    },
+    {
+      "value": "Save Changes",
+      "line": 204
+    },
+    {
+      "value": "Clear Messages",
+      "line": 209
+    }
+  ],
+  "src/screens/EditProfileScreen.js": [
+    {
+      "value": "Image selection failed",
+      "line": 50
+    },
+    {
+      "value": "Upload Failed",
+      "line": 66
+    },
+    {
+      "value": "Profile image update failed",
+      "line": 66
+    },
+    {
+      "value": "Image upload error:",
+      "line": 70
+    },
+    {
+      "value": "Upload Failed",
+      "line": 71
+    },
+    {
+      "value": "Something went wrong uploading image",
+      "line": 71
+    },
+    {
+      "value": "Profile Updated",
+      "line": 82
+    },
+    {
+      "value": "Your changes have been saved.",
+      "line": 82
+    },
+    {
+      "value": "Failed to update profile.",
+      "line": 85
+    },
+    {
+      "value": "Enter your name",
+      "line": 116
+    },
+    {
+      "value": "Select your country",
+      "line": 129
+    },
+    {
+      "value": "Write something about yourself...",
+      "line": 145
+    },
+    {
+      "value": "Saving...",
+      "line": 163
+    },
+    {
+      "value": "Save Changes",
+      "line": 163
+    }
+  ],
+  "src/screens/FollowerListScreen.js": [
+    {
+      "value": "Error fetching list data:",
+      "line": 71
+    },
+    {
+      "value": "Error following/unfollowing user:",
+      "line": 107
+    },
+    {
+      "value": "found.",
+      "line": 178
+    }
+  ],
+
+  "src/screens/HomeScreen.js": [
+    {
+      "value": "Error refreshing designs:",
+      "line": 103
+    },
+    {
+      "value": "Error fetching designs:",
+      "line": 133
+    },
+    {
+      "value": "For You",
+      "line": 188
+    },
+    {
+      "value": "You're not following anyone yet.",
+      "line": 216
+    }
+  ],
+  "src/screens/InstructionsScreen.js": [
+    {
+      "value": "Get inspired and create your own unique nail look",
+      "line": 16
+    },
+    {
+      "value": "See a look you love? try it out on your nails!",
+      "line": 20
+    },
+    {
+      "value": "Come back to your saved designs anytime you need inspiration",
+      "line": 24
+    },
+    {
+      "value": "Let's Begin →",
+      "line": 65
+    },
+    {
+      "value": "Next →",
+      "line": 65
+    }
+  ],
+
+  "src/screens/MoodboardScreen.js": [
+    {
+      "value": "Please log in",
+      "line": 87
+    },
+    {
+      "value": "Moodboard saved to your profile!",
+      "line": 106
+    },
+    {
+      "value": "Error uploading moodboard:",
+      "line": 109
+    },
+    {
+      "value": "Failed to save moodboard.",
+      "line": 110
+    },
+    {
+      "value": "Choose Your Moodboard Style",
+      "line": 128
+    },
+    {
+      "value": "Change Selected Images",
+      "line": 154
+    },
+    {
+      "value": "Pick 5 Images",
+      "line": 155
+    },
+    {
+      "value": "Saving...",
+      "line": 171
+    },
+    {
+      "value": "Save Moodboard to Profile",
+      "line": 171
+    }
+  ],
+  "src/screens/NewChat.js": [
+    {
+      "value": "Pro Account",
+      "line": 71
+    },
+    {
+      "value": "No followers or following users yet.",
+      "line": 104
+    }
+  ],
+  "src/utils/chatService.js": [
+    {
+      "value": "❌ Failed to create or get chat:",
+      "line": 29
+    },
+    {
+      "value": "🔧 Creating group chat with:",
+      "line": 45
+    },
+    {
+      "value": "✅ Firestore group created:",
+      "line": 58
+    },
+    {
+      "value": "❌ Error creating group chat:",
+      "line": 61
+    },
+    {
+      "value": "📷 Image",
+      "line": 93
+    },
+    {
+      "value": "✅ Message deleted",
+      "line": 121
+    },
+    {
+      "value": "📷 Image",
+      "line": 135
+    },
+    {
+      "value": "❌ Error deleting message and updating last message:",
+      "line": 149
+    },
+    {
+      "value": "✅ Chat and all messages deleted",
+      "line": 171
+    },
+    {
+      "value": "❌ Failed to delete chat:",
+      "line": 173
+    }
+  ],
+  "src/screens/ProfileScreen.js": [
+    {
+      "value": "My Art",
+      "line": 43
+    },
+    {
+      "value": "My Views",
+      "line": 43
+    },
+    {
+      "value": "My Designs",
+      "line": 43
+    },
+    {
+      "value": "My Views",
+      "line": 44
+    },
+    {
+      "value": "My Designs",
+      "line": 44
+    },
+    {
+      "value": "Error fetching profile data:",
+      "line": 91
+    },
+    {
+      "value": "My Designs",
+      "line": 110
+    },
+    {
+      "value": "My Views",
+      "line": 111
+    },
+    {
+      "value": "Professional Account",
+      "line": 120
+    },
+    {
+      "value": "Personal Account",
+      "line": 120
+    },
+    {
+      "value": "No bio yet",
+      "line": 186
+    },
+    {
+      "value": "My Nail Art Crew",
+      "line": 217
+    },
+    {
+      "value": "Show All",
+      "line": 225
+    },
+    {
+      "value": "No content yet.",
+      "line": 290
+    }
+  ],
+  "src/screens/SavedScreen.js": [
+    {
+      "value": "You haven't liked any designs yet.",
+      "line": 76
+    }
+  ],
+
+  "src/screens/SingleDesignScreen.js": [
+    {
+      "value": "Error saving viewed design:",
+      "line": 103
+    },
+    {
+      "value": "Error fetching updated design:",
+      "line": 116
+    },
+    {
+      "value": "Error sharing:",
+      "line": 144
+    },
+    {
+      "value": "Could not share the design.",
+      "line": 145
+    },
+    {
+      "value": "Error toggling like:",
+      "line": 155
+    },
+    {
+      "value": "Downloading Image...",
+      "line": 186
+    },
+    {
+      "value": "Try It On",
+      "line": 298
+    },
+    {
+      "value": "You Might Also Like",
+      "line": 300
+    }
+  ],
+
+  "src/screens/UploadPreviewScreen.js": [
+    {
+      "value": "Please enter a title for your design.",
+      "line": 52
+    },
+    {
+      "value": "saved to profile",
+      "line": 92
+    },
+    {
+      "value": "shared to inspirations",
+      "line": 92
+    },
+    {
+      "value": "Failed to upload design.",
+      "line": 106
+    },
+    {
+      "value": "🔥 Upload failed:",
+      "line": 109
+    },
+    {
+      "value": "Error uploading image.",
+      "line": 110
+    },
+    {
+      "value": "Uploading Design...",
+      "line": 140
+    },
+    {
+      "value": "Downloading Image...",
+      "line": 140
+    },
+    {
+      "value": "Share to Inspirations",
+      "line": 170
+    },
+    {
+      "value": "Save to My Profile only",
+      "line": 171
+    },
+    {
+      "value": "Enter Design Title",
+      "line": 181
+    },
+    {
+      "value": "Design Title",
+      "line": 184
+    },
+    {
+      "value": "Enter tags separated by commas, e.g. red nails, glossy finish",
+      "line": 191
+    }
+  ],
+  "src/screens/UserProfileScreen.js": [
+    {
+      "value": "My Designs",
+      "line": 48
+    },
+    {
+      "value": "My Art",
+      "line": 53
+    },
+    {
+      "value": "My Views",
+      "line": 53
+    },
+    {
+      "value": "My Designs",
+      "line": 53
+    },
+    {
+      "value": "My Designs",
+      "line": 105
+    },
+    {
+      "value": "My Views",
+      "line": 107
+    },
+    {
+      "value": "Loading profile...",
+      "line": 117
+    },
+    {
+      "value": "No bio yet",
+      "line": 173
+    },
+    {
+      "value": "No content yet.",
+      "line": 237
+    }
+  ]
+}

@@ -208,7 +208,7 @@ const ChatRoom = ({route}) => {
                         setShowModal(false);
                         navigation.navigate('EditGroup', {chatId});
                       }}>
-                      <Text style={styles.editGroupText}>Edit Group</Text>
+                      <Text style={styles.editGroupText}>Edit Community</Text>
                     </TouchableOpacity>
                   )}
                 </>
