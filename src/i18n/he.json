@@ -1,14 +1,16 @@
 {
   "Header": {
-    "let_s_explore_your_profile": "כלנית",
-    "edit_profile": "שניצל תירס",
-    "my_nail_art_crew": "שניצל עוף",
-    "your_chats": "אחי אחלה שניצל",
-    "new_community": "טוב נמאס השניצל",
-    "edit_community": "אולי ננסה בננה",
-    "nail_appointment": "בננה יש למטה",
-    "creative_time": "אחי וואלה ",
-    "my_moodboards": "וואלה אחי "
+    "lets_explore_your_profile": "",
+    "edit_profile": "",
+    "my_nail_art_crew": "",
+    "your_chats": "",
+    "new_community": "",
+    "edit_community": "",
+    "nail_appointment": "",
+    "creative_time": "",
+    "my_moodboards": "",
+    "inspirations": "",
+    "lets_chat": ""
   },
   "messageBubble": {
     "delete_message": "",
@@ -19,30 +21,31 @@
   },
   "SearchBar": {
     "search_for_user": "",
-    "cants_find_this_user": "",
+    "cant_find_this_user": "",
     "invite_them_to_the_app": ""
   },
   "SearchIcon": {
     "search_users": "",
     "enter_full_name": "",
-    "can_t_find_this_user": "",
+    "cant_find_this_user": "",
     "invite_them_to_the_app": ""
   },
-  "Upload Modal": {
+  "UploadModal": {
     "choose_from_gallery": "",
     "take_a_photo": ""
   },
-  "Calendar Screen": {
+  "CalendarScreen": {
     "who_did_your_nails": "",
     "save_without_artist": "",
-    "cancel": ""
-  },
-  "- [ ] Mady by": {
+    "cancel": "",
     "select_a_date_first": "",
     "reminder_set": "",
     "pick_nail_artist": "",
     "appointment_saved": "",
-    "save_without_artist": ""
+    "saved_without_artist": "",
+    "saved": "",
+    "last_appointment": "",
+    "made_by": ""
   },
   "CameraScreen": {
     "loading_camera": "",
@@ -51,7 +54,7 @@
     "print": ""
   },
   "ChatList": {
-    "welcome_back_user_name": "",
+    "welcome_back": "",
     "start_a_new": "",
     "chat_with_someone": "",
     "create_a_community": "",
@@ -83,42 +86,46 @@
     "community_image_updated": "",
     "erase_all_messages_in_this_community": "",
     "all_messages_erased": "",
-    "community_name": ""
+    "community_name": "",
+    "success": "",
+    "confirm": "",
+    "cleared": ""
   },
   "EditprofileScreen": {
     "profile_updated": "",
     "your_changes_have_been_saved": "",
     "enter_your_name": "",
     "select_your_country": "",
-    "choose_your_language": "",
     "write_something_about_yourself": "",
     "saving": "",
-    "save_changes": ""
+    "save_changes": "",
+    "select_your_language": ""
   },
   "Followerslist": {
     "no_followers_following_communities_found": ""
   },
   "HomeScreen": {
-    "for_you": "בננות",
-    "following": "תפוחים"
+    "for_you": "",
+    "following": ""
   },
   "Instructions": {
-    "get_inspired_and_create_your_own_unique_nail_look": "",
-    "see_a_look_you_love_try_it_out_on_your_nails": "",
-    "come_back_to_your_saved_designs_anytime_you_need_inspiration": "",
-    "let_s_begin": "",
+    "get_inspired": "",
+    "see_a_look": "",
+    "come_back": "",
+    "lets_begin": "",
     "next": ""
   },
   "Moodboards": {
-    "moodboards_saved_to_your_profile": "",
-    "choose_your_moldboard_style": "",
+    "saved_to_your_profile": "",
+    "choose_your_style": "",
     "change_selected_images": "",
     "pick_5_images": "",
     "saving": "",
-    "save_moldboard_to_profile": ""
+    "save_to_profile": "",
+    "success": ""
   },
   "NewChat": {
-    "no_followers_or_following_users_yet": ""
+    "no_followers_yet": ""
   },
   "ProfileScreen": {
     "my_art": "",
@@ -130,14 +137,14 @@
     "no_content_yet": ""
   },
   "SavedScreen": {
-    "you_haven_t_liked_any_designs_yet": ""
+    "no_liked_designs": ""
   },
   "singleDesign": {
     "try_it_on": "",
     "you_might_also_like": ""
   },
   "UploadPreview": {
-    "please_enter_a_title_for_your_design": "",
+    "please_enter_title": "",
     "saved_to_profile": "",
     "shared_to_inspirations": "",
     "uploading_design": "",
@@ -145,7 +152,12 @@
     "save_to_my_profile_only": "",
     "enter_design_title": "",
     "design_title": "",
-    "enter_tags_separated_by_commas_e_g_green_nails_glossy_finish_red": ""
+    "enter_tags": "",
+    "succesfully": "",
+    "design": "",
+    "downloading_image": "",
+    "submit": "",
+    "cancel": ""
   },
   "UserProfile": {
     "my_designs": "",

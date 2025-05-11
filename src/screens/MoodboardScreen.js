@@ -25,6 +25,7 @@ import {
 } from '../components/moodboards/templates';
 import Header from '../components/Header';
 import {UserContext} from '../context/UserContext';
+import {useTranslation} from 'react-i18next';
 
 const templates = [
   {
@@ -70,6 +71,7 @@ const placeholderImages = [
 const MoodboardScreen = () => {
   const [selectedImages, setSelectedImages] = useState([]);
   const [selectedTemplate, setSelectedTemplate] = useState(templates[0]);
+  const {t} = useTranslation();
   const [uploading, setUploading] = useState(false);
   const viewShotRef = useRef();
   const {user} = useContext(UserContext);
@@ -103,7 +105,10 @@ const MoodboardScreen = () => {
         createdAt: firestore.FieldValue.serverTimestamp(),
       });
 
-      Alert.alert('Success', 'Moodboard saved to your profile!');
+      Alert.alert(
+        t('Moodboards.success'),
+        t('Moodboards.saved_to_your_profile'),
+      );
       setSelectedImages([]);
     } catch (error) {
       console.error('Error uploading moodboard:', error);
@@ -125,7 +130,7 @@ const MoodboardScreen = () => {
       <Header />
       <ScrollView contentContainerStyle={styles.container}>
         <StatusBar barStyle="dark-content" backgroundColor="#fff" />
-        <Text style={styles.title}>Choose Your Moodboard Style</Text>
+        <Text style={styles.title}>{t('Moodboards.choose_your_style')}</Text>
 
         <View style={styles.templateScrollContainer}>
           <FlatList
@@ -151,8 +156,8 @@ const MoodboardScreen = () => {
         <TouchableOpacity style={styles.pickButton} onPress={pickImages}>
           <Text style={styles.pickText}>
             {selectedImages.length > 0
-              ? 'Change Selected Images'
-              : 'Pick 5 Images'}
+              ? t('Moodboards.changed_selected_images')
+              : t('Moodboards.pick_5_images')}
           </Text>
         </TouchableOpacity>
 
@@ -168,7 +173,9 @@ const MoodboardScreen = () => {
             onPress={saveMoodboard}
             disabled={uploading}>
             <Text style={styles.saveText}>
-              {uploading ? 'Saving...' : 'Save Moodboard to Profile'}
+              {uploading
+                ? t('Moodboards.saving')
+                : t('Moodboards.save_to_profile')}
             </Text>
           </TouchableOpacity>
         )}

@@ -11,12 +11,12 @@ import {UserContext} from '../context/UserContext';
 import {sendMessage} from '../utils/chatService';
 import {launchImageLibrary} from 'react-native-image-picker';
 import {uploadFile} from '../utils/storage';
-
+import {useTranslation} from 'react-i18next';
 const MessageInput = ({chatId}) => {
   const {user} = useContext(UserContext);
   const [text, setText] = useState('');
   const [uploading, setUploading] = useState(false);
-
+  const {t} = useTranslation();
   const handleSend = useCallback(async () => {
     if (!text.trim() || uploading) return;
 
@@ -68,7 +68,7 @@ const MessageInput = ({chatId}) => {
         style={styles.input}
         value={text}
         onChangeText={setText}
-        placeholder="Type a message..."
+        placeholder={t('messageInput.type_a_message')}
         editable={!uploading}
         placeholderTextColor="#999"
       />

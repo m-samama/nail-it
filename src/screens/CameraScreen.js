@@ -15,7 +15,7 @@ import {useFrameProcessor} from 'react-native-vision-camera';
 import {runOnJS} from 'react-native-reanimated';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {getFiltersByType} from '../utils/firestore';
-
+import {useTranslation} from 'react-i18next';
 const screenHeight = Dimensions.get('window').height;
 const BASE_MENU_HEIGHT = Math.min(180, Math.max(100, screenHeight * 0.22));
 const EXPANDED_MENU_HEIGHT = BASE_MENU_HEIGHT + 120;
@@ -27,7 +27,7 @@ const CameraScreen = () => {
   const [activeTab, setActiveTab] = useState(null);
   const devices = useCameraDevices();
   const [filters, setFilters] = useState([]);
-
+  const {t} = useTranslation();
   const frameProcessor = useFrameProcessor(frame => {
     'worklet';
     const hands = detectHands(frame);
@@ -110,7 +110,9 @@ const CameraScreen = () => {
   if (!hasPermission || !selectedDevice) {
     return (
       <View style={styles.loadingContainer}>
-        <Text style={styles.loadingText}>Loading camera...</Text>
+        <Text style={styles.loadingText}>
+          {t('CameraScreen.loading_camera')}
+        </Text>
       </View>
     );
   }
@@ -151,21 +153,21 @@ const CameraScreen = () => {
         <TouchableOpacity
           style={styles.menuButtonLeft}
           onPress={e => toggleTab('shape', e)}>
-          <Text style={styles.menuText}>Shape</Text>
+          <Text style={styles.menuText}>{t('CameraScreen.shape')}</Text>
           {activeTab === 'shape' && <View style={styles.underline} />}
         </TouchableOpacity>
 
         <TouchableOpacity
           style={styles.menuButtonCenter}
           onPress={e => toggleTab('color', e)}>
-          <Text style={styles.menuText}>Color</Text>
+          <Text style={styles.menuText}>{t('CameraScreen.color')}</Text>
           {activeTab === 'color' && <View style={styles.underline} />}
         </TouchableOpacity>
 
         <TouchableOpacity
           style={styles.menuButtonRight}
           onPress={e => toggleTab('print', e)}>
-          <Text style={styles.menuText}>Print</Text>
+          <Text style={styles.menuText}>{t('CameraScreen.print')}</Text>
           {activeTab === 'print' && <View style={styles.underline} />}
         </TouchableOpacity>
 

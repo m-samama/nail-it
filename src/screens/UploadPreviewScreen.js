@@ -22,7 +22,7 @@ import {uploadImageToStorage} from '../utils/storage';
 import {UserContext} from '../context/UserContext';
 import {createDesign} from '../utils/firestore';
 import Spinner from '../components/Spinner';
-
+import {useTranslation} from 'react-i18next';
 const screenHeight = Dimensions.get('window').height;
 const IMAGE_CONTAINER_HEIGHT = Math.min(
   600,
@@ -41,6 +41,7 @@ const UploadPreviewScreen = ({navigation}) => {
   const [uploading, setUploading] = useState(false);
   const [tagsInput, setTagsInput] = useState('');
   const insets = useSafeAreaInsets();
+  const {t} = useTranslation();
 
   const triggerUpload = type => {
     setUploadType(type);
@@ -49,7 +50,7 @@ const UploadPreviewScreen = ({navigation}) => {
 
   const handleUpload = async () => {
     if (!designTitle.trim()) {
-      alert('Please enter a title for your design.');
+      alert(t('UploadPreview.please_enter_title'));
       return;
     }
 
@@ -88,9 +89,11 @@ const UploadPreviewScreen = ({navigation}) => {
 
       if (newDesign) {
         alert(
-          `Design ${
-            isPrivate ? 'saved to profile' : 'shared to inspirations'
-          } successfully!`,
+          `${t('UploadPreview.design')} ${
+            isPrivate
+              ? t('UploadPreview.saved_to_profile')
+              : t('UploadPreview.shared_to_inspirations')
+          } ${t('UploadPreview.succesfully')}`,
         );
         setDesignTitle('');
         navigation.reset({
@@ -137,7 +140,9 @@ const UploadPreviewScreen = ({navigation}) => {
             <View style={styles.modalContent}>
               <Spinner />
               <Text style={styles.loadingText}>
-                {uploading ? 'Uploading Design...' : 'Downloading Image...'}
+                {uploading
+                  ? t('UploadPreview.uploading_design')
+                  : t('UploadPreview.downloading_image')}
               </Text>
             </View>
           </View>
@@ -167,8 +172,14 @@ const UploadPreviewScreen = ({navigation}) => {
 
       <View
         style={[styles.buttonContainer, {paddingBottom: insets.bottom + 16}]}>
-        <ActionButton label="Share to Inspirations" type="public" />
-        <ActionButton label="Save to My Profile only" type="private" />
+        <ActionButton
+          label={t('UploadPreview.share_to_inspirations')}
+          type="public"
+        />
+        <ActionButton
+          label={t('UploadPreview.save_to_my_profile_only')}
+          type="private"
+        />
       </View>
 
       <Modal
@@ -178,28 +189,32 @@ const UploadPreviewScreen = ({navigation}) => {
         onRequestClose={() => setModalVisible(false)}>
         <View style={styles.modalContainer}>
           <View style={styles.modalContent}>
-            <Text style={styles.modalTitle}>Enter Design Title</Text>
+            <Text style={styles.modalTitle}>
+              {t('UploadPreview.please_enter_title')}
+            </Text>
             <TextInput
               style={styles.input}
-              placeholder="Design Title"
+              placeholder={t('UploadPreview.design_title')}
               placeholderTextColor="#aaa"
               value={designTitle}
               onChangeText={setDesignTitle}
             />
             <TextInput
               style={styles.input}
-              placeholder="Enter tags separated by commas, e.g. red nails, glossy finish"
+              placeholder={t('UploadPreview.enter_tags')}
               placeholderTextColor="#aaa"
               value={tagsInput}
               onChangeText={setTagsInput}
             />
             <TouchableOpacity style={styles.modalButton} onPress={handleUpload}>
-              <Text style={styles.modalButtonText}>Submit</Text>
+              <Text style={styles.modalButtonText}>
+                {t('UploadPreview.submit')}
+              </Text>
             </TouchableOpacity>
             <TouchableOpacity
               style={styles.cancelButton}
               onPress={() => setModalVisible(false)}>
-              <Text style={styles.cancelText}>Cancel</Text>
+              <Text style={styles.cancelText}>{t('UploadPreview.cancel')}</Text>
             </TouchableOpacity>
           </View>
         </View>

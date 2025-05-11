@@ -19,11 +19,11 @@ import {getUserById} from '../utils/firestore';
 import {createOrGetSingleChat} from '../utils/chatService';
 import Header from '../components/Header';
 import SearchBar from '../components/SearchBar';
-
+import {useTranslation} from 'react-i18next';
 const NewChat = ({navigation}) => {
   const {user} = useContext(UserContext);
   const [users, setUsers] = useState([]);
-
+  const {t} = useTranslation();
   useEffect(() => {
     const loadConnections = async () => {
       const allIds = new Set([
@@ -101,7 +101,7 @@ const NewChat = ({navigation}) => {
         renderItem={renderItem}
         ListEmptyComponent={
           <View style={styles.empty}>
-            <Text>No followers or following users yet.</Text>
+            <Text>{t('NewChat.no_followers_yet')}</Text>
           </View>
         }
       />

@@ -30,12 +30,13 @@ import schedularIcon from '../assets/icons/schedular.png';
 import editIcon from '../assets/icons/editIcon.png';
 import paletteIcon from '../assets/icons/palette.png';
 import starIcon from '../assets/icons/star.png';
-
+import {useTranslation} from 'react-i18next';
 const screenWidth = Dimensions.get('window').width;
 const horizontalPadding = 20;
 
 const ProfileScreen = ({navigation}) => {
   const {user, setUser} = useContext(UserContext);
+  const {t} = useTranslation();
   const isProfessional = user?.type === 'professional';
   const tabs = useMemo(
     () =>
@@ -183,7 +184,9 @@ const ProfileScreen = ({navigation}) => {
 
               <View style={styles.nameBioContainer}>
                 <Text style={styles.name}>{user.name}</Text>
-                <Text style={styles.bio}>{user.bio || 'No bio yet'}</Text>
+                <Text style={styles.bio}>
+                  {user.bio || t('ProfileScreen.no_bio_yet')}
+                </Text>
               </View>
             </View>
 
@@ -214,7 +217,9 @@ const ProfileScreen = ({navigation}) => {
 
             <View style={styles.sectionContainer}>
               <View style={styles.sectionHeader}>
-                <Text style={styles.sectionTitle}>My Nail Art Crew</Text>
+                <Text style={styles.sectionTitle}>
+                  {t('ProfileScreen.my_nail_art_crew')}
+                </Text>
                 <TouchableOpacity
                   onPress={() =>
                     navigation.navigate('Home', {
@@ -222,7 +227,9 @@ const ProfileScreen = ({navigation}) => {
                       params: {mode: 'groups', previousScreen: 'MyProfile'},
                     })
                   }>
-                  <Text style={styles.showAll}>Show All</Text>
+                  <Text style={styles.showAll}>
+                    {t('ProfileScreen.show_all')}
+                  </Text>
                 </TouchableOpacity>
               </View>
 
@@ -287,7 +294,9 @@ const ProfileScreen = ({navigation}) => {
         showsVerticalScrollIndicator={false}
         ListEmptyComponent={
           <View style={styles.emptyContainer}>
-            <Text style={styles.emptyText}>No content yet.</Text>
+            <Text style={styles.emptyText}>
+              {t('ProfileScreen.con_content_yet')}
+            </Text>
           </View>
         }
         renderItem={({item, index}) => (

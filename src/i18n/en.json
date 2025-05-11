@@ -1,6 +1,6 @@
 {
   "Header": {
-    "let_s_explore_your_profile": "Let’s explore your profile",
+    "lets_explore_your_profile": "Let’s explore your profile",
     "edit_profile": "Edit profile",
     "my_nail_art_crew": "My nail art crew",
     "your_chats": "Your chats",
@@ -8,7 +8,9 @@
     "edit_community": "Edit community",
     "nail_appointment": "Nail appointment?",
     "creative_time": "Creative time",
-    "my_moodboards": "My moodboards"
+    "my_moodboards": "My moodboards",
+    "inspirations": "Inspirations",
+    "lets_chat": "Let's Chat!"
   },
   "messageBubble": {
     "delete_message": "Delete message",
@@ -19,30 +21,31 @@
   },
   "SearchBar": {
     "search_for_user": "Search for user",
-    "cants_find_this_user": "Cants find this user?",
+    "cant_find_this_user": "Cants find this user?",
     "invite_them_to_the_app": "Invite them to the app!"
   },
   "SearchIcon": {
     "search_users": "Search Users",
     "enter_full_name": "Enter full name",
-    "can_t_find_this_user": "Can’t find this user?",
+    "cant_find_this_user": "Can’t find this user?",
     "invite_them_to_the_app": "Invite them to the app"
   },
-  "Upload Modal": {
+  "UploadModal": {
     "choose_from_gallery": "Choose from Gallery",
     "take_a_photo": "Take a Photo"
   },
-  "Calendar Screen": {
+  "CalendarScreen": {
     "who_did_your_nails": "Who did your nails?",
     "save_without_artist": "Save Without Artist",
-    "cancel": "Cancel"
-  },
-  "- [ ] Mady by": {
+    "cancel": "Cancel",
     "select_a_date_first": "Select a date first",
-    "reminder_set": "Reminder set",
+    "reminder_set": "Reminder set!",
     "pick_nail_artist": "Pick nail artist",
     "appointment_saved": "Appointment saved",
-    "save_without_artist": "Save without artist"
+    "saved_without_artist": "Appointment saved without assigning a nail artist.",
+    "saved": "Saved",
+    "last_appointment": "Last Appointment:",
+    "made_by": "Made By:"
   },
   "CameraScreen": {
     "loading_camera": "Loading Camera…",
@@ -51,7 +54,7 @@
     "print": "Print"
   },
   "ChatList": {
-    "welcome_back_user_name": "Welcome Back, {user name}",
+    "welcome_back": "Welcome Back,",
     "start_a_new": "Start a new…",
     "chat_with_someone": "Chat with someone",
     "create_a_community": "Create a Community",
@@ -83,17 +86,20 @@
     "community_image_updated": "Community image updated!",
     "erase_all_messages_in_this_community": "Erase all messages in this community?",
     "all_messages_erased": "All messages erased",
-    "community_name": "Community name"
+    "community_name": "Community name",
+    "success": "Success",
+    "confirm": "Confirm",
+    "cleared": "Cleared"
   },
   "EditprofileScreen": {
     "profile_updated": "Profile updated",
     "your_changes_have_been_saved": "Your changes have been saved",
     "enter_your_name": "Enter your name",
     "select_your_country": "Select your country",
-    "choose_your_language": "Choose your language",
     "write_something_about_yourself": "Write something about yourself…",
     "saving": "Saving….",
-    "save_changes": "Save changes"
+    "save_changes": "Save changes",
+    "select_your_language": "Choose your language"
   },
   "Followerslist": {
     "no_followers_following_communities_found": "No Followers/Following/Communities found."
@@ -103,22 +109,23 @@
     "following": "Following"
   },
   "Instructions": {
-    "get_inspired_and_create_your_own_unique_nail_look": "Get inspired and create your own unique nail look",
-    "see_a_look_you_love_try_it_out_on_your_nails": "See a look you love? try it out on your nails!",
-    "come_back_to_your_saved_designs_anytime_you_need_inspiration": "Come back to your saved designs anytime you need inspiration",
-    "let_s_begin": "Let's Begin →",
+    "get_inspired": "Get inspired and create your own unique nail look",
+    "see_a_look": "See a look you love? try it out on your nails!",
+    "come_back": "Come back to your saved designs anytime you need inspiration",
+    "lets_begin": "Let's Begin →",
     "next": "Next →"
   },
   "Moodboards": {
-    "moodboards_saved_to_your_profile": "Moodboards saved to your profile",
-    "choose_your_moldboard_style": "Choose your moldboard style",
+    "saved_to_your_profile": "Moodboards saved to your profile",
+    "choose_your_style": "Choose your moldboard style",
     "change_selected_images": "Change selected images",
     "pick_5_images": "Pick 5 images",
     "saving": "Saving...",
-    "save_moldboard_to_profile": "Save moldboard to profile"
+    "save_to_profile": "Save moldboard to profile",
+    "success": "Success"
   },
   "NewChat": {
-    "no_followers_or_following_users_yet": "No followers or following users yet."
+    "no_followers_yet": "No followers or following users yet."
   },
   "ProfileScreen": {
     "my_art": "My art",
@@ -130,14 +137,14 @@
     "no_content_yet": "No content yet"
   },
   "SavedScreen": {
-    "you_haven_t_liked_any_designs_yet": "You haven’t liked any designs yet."
+    "no_liked_designs": "You haven’t liked any designs yet."
   },
   "singleDesign": {
     "try_it_on": "Try it on",
     "you_might_also_like": "You might also like"
   },
   "UploadPreview": {
-    "please_enter_a_title_for_your_design": "Please enter a title for your design",
+    "please_enter_title": "Please enter a title for your design",
     "saved_to_profile": "Saved to profile",
     "shared_to_inspirations": "Shared to inspirations",
     "uploading_design": "Uploading design…",
@@ -145,7 +152,12 @@
     "save_to_my_profile_only": "Save to my profile only",
     "enter_design_title": "Enter design title",
     "design_title": "Design title",
-    "enter_tags_separated_by_commas_e_g_green_nails_glossy_finish_red": "Enter tags separated by commas, e.g green nails, glossy finish, red ,"
+    "enter_tags": "Enter tags separated by commas, e.g green nails, glossy finish, red ,",
+    "succesfully": "Successfully!",
+    "design": "Design",
+    "downloading_image": "Downloading Image...",
+    "submit": "Submit",
+    "cancel": "Cancel"
   },
   "UserProfile": {
     "my_designs": "My designs",

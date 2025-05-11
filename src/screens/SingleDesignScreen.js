@@ -32,7 +32,7 @@ import generalStyles from '../assets/styles/generalStyles';
 import Spinner from '../components/Spinner';
 import firestore from '@react-native-firebase/firestore';
 import {useSmartBack} from '../navigation/navigationHelpers';
-
+import {useTranslation} from 'react-i18next';
 const SingleDesignScreen = ({route, navigation}) => {
   const {design, previousScreen} = route.params || {};
   useSmartBack();
@@ -42,7 +42,7 @@ const SingleDesignScreen = ({route, navigation}) => {
   const [isLiked, setIsLiked] = useState(false);
   const [likesCount, setLikesCount] = useState(design.likes);
   const [currentDesign, setCurrentDesign] = useState(design);
-
+  const {t} = useTranslation();
   const lastTap = useRef(null);
   const heartScale = useRef(new Animated.Value(0)).current;
   const heartOpacity = useRef(new Animated.Value(0)).current;
@@ -295,9 +295,13 @@ const SingleDesignScreen = ({route, navigation}) => {
                   designImage: currentDesign.imageUrl,
                 })
               }>
-              <Text style={generalStyles.buttonText}>Try It On</Text>
+              <Text style={generalStyles.buttonText}>
+                {t('singleDesign.try_it_on')}
+              </Text>
             </TouchableOpacity>
-            <Text style={styles.sectionTitle}>You Might Also Like</Text>
+            <Text style={styles.sectionTitle}>
+              {t('singleDesign.you_might_also_like')}
+            </Text>
           </View>
         }
         renderItem={renderRelatedItem}

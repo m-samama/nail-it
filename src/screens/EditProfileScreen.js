@@ -17,23 +17,27 @@ import cameraIcon from '../assets/icons/camera.png';
 import generalStyles from '../assets/styles/generalStyles';
 import Header from '../components/Header';
 import DropDownPicker from 'react-native-dropdown-picker';
-import {COUNTRIES} from '../utils/constants';
+import {COUNTRIES, LANGUAGES} from '../utils/constants';
 import {uploadProfileImage} from '../utils/storage';
+import {useTranslation} from 'react-i18next';
 const MAX_BIO_LENGTH = 50;
-
 const EditProfileScreen = ({navigation}) => {
   const {user, setUser} = useContext(UserContext);
   const [name, setName] = useState(user.name);
+  const {t} = useTranslation();
   const [country, setCountry] = useState(user.country || '');
   const [bio, setBio] = useState(user.bio || '');
   const [profileImage, setProfileImage] = useState(user.profileImage || '');
   const [uploading, setUploading] = useState(false);
+  const [langOpen, setLangOpen] = useState(false);
   const [countryOpen, setCountryOpen] = useState(false);
+  const [lang, setLang] = useState(user.language || '');
 
   const countries = useMemo(
     () => COUNTRIES.map(c => ({label: c, value: c})),
     [],
   );
+  const langs = useMemo(() => LANGUAGES.map(c => ({label: c, value: c})), []);
 
   const handleImagePick = useCallback(async () => {
     const result = await launchImageLibrary({
@@ -75,11 +79,20 @@ const EditProfileScreen = ({navigation}) => {
       }
     }
 
-    const updates = {name, country, bio, profileImage: updatedProfileImage};
+    const updates = {
+      name,
+      country,
+      lang,
+      bio,
+      profileImage: updatedProfileImage,
+    };
     const result = await updateUserProfile(user.uid, updates);
     if (result.success) {
       setUser(prevUser => ({...prevUser, ...updates}));
-      Alert.alert('Profile Updated', 'Your changes have been saved.');
+      Alert.alert(
+        t('EditProfileScreen.profile_updated'),
+        t('EditProfileScreen.your_changes_have_been_saved'),
+      );
       navigation.goBack();
     } else {
       Alert.alert('Error', result.message || 'Failed to update profile.');
@@ -113,7 +126,7 @@ const EditProfileScreen = ({navigation}) => {
               style={styles.input}
               value={name}
               onChangeText={setName}
-              placeholder="Enter your name"
+              placeholder={t('EditProfileScreen.enter_your_name')}
               placeholderTextColor="black"
             />
 
@@ -126,7 +139,26 @@ const EditProfileScreen = ({navigation}) => {
                 setOpen={setCountryOpen}
                 setValue={setCountry}
                 setItems={() => {}}
-                placeholder="Select your country"
+                placeholder={t('EditProfileScreen.select_your_country')}
+                placeholderTextColor="black"
+                style={styles.dropdown}
+                dropDownContainerStyle={styles.dropdownContainer}
+                textStyle={styles.dropdownText}
+                closeOnBackPressed={true}
+                closeOnBlur={true}
+              />
+            </View>
+
+            <Text style={styles.label}>Language</Text>
+            <View style={styles.dropdownWrapper}>
+              <DropDownPicker
+                open={langOpen}
+                value={lang}
+                items={langs}
+                setOpen={setLangOpen}
+                setValue={setLang}
+                setItems={() => {}}
+                placeholder={t('EditProfileScreen.select_your_lang')}
                 placeholderTextColor="black"
                 style={styles.dropdown}
                 dropDownContainerStyle={styles.dropdownContainer}
@@ -142,7 +174,9 @@ const EditProfileScreen = ({navigation}) => {
                 style={styles.textArea}
                 value={bio}
                 onChangeText={handleBioChange}
-                placeholder="Write something about yourself..."
+                placeholder={t(
+                  'EditProfileScreen.write_something_about_yourself',
+                )}
                 placeholderTextColor="black"
                 multiline
               />
@@ -160,7 +194,9 @@ const EditProfileScreen = ({navigation}) => {
               onPress={handleSave}
               disabled={uploading}>
               <Text style={generalStyles.buttonText}>
-                {uploading ? 'Saving...' : 'Save Changes'}
+                {uploading
+                  ? t('EditProfileScreen.saving')
+                  : t('EditProfileScreen.save_changes')}
               </Text>
             </TouchableOpacity>
           </View>

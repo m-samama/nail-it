@@ -13,7 +13,7 @@ import {useNavigation} from '@react-navigation/native';
 import generalStyles from '../assets/styles/generalStyles';
 import {PermissionsAndroid, Platform} from 'react-native';
 // import {detectHandsOrNails} from '../utils/ml/detectHandsOrNails';
-
+import {useTranslation} from 'react-i18next';
 const requestAndroidCameraPermission = async () => {
   if (Platform.OS === 'android') {
     try {
@@ -38,7 +38,7 @@ const requestAndroidCameraPermission = async () => {
 
 const UploadModal = ({visible, onClose}) => {
   const navigation = useNavigation();
-
+  const {t} = useTranslation();
   // ✅ Handle Image Selection
 
   const handleImagePick = async fromCamera => {
@@ -117,13 +117,17 @@ const UploadModal = ({visible, onClose}) => {
               generalStyles.marginBtmSM,
             ]}
             onPress={() => handleImagePick(false)}>
-            <Text style={styles.optionText}>Choose from Gallery</Text>
+            <Text style={styles.optionText}>
+              {t('UploadModal.choose_from_gallery')}
+            </Text>
           </TouchableOpacity>
 
           <TouchableOpacity
             style={[generalStyles.button, generalStyles.buttonMain]}
             onPress={() => handleImagePick(true)}>
-            <Text style={styles.optionText}>Take a Photo</Text>
+            <Text style={styles.optionText}>
+              {t('UploadModal.take_a_photo')}
+            </Text>
           </TouchableOpacity>
         </View>
       </TouchableOpacity>

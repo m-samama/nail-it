@@ -12,14 +12,14 @@ import {useNavigationState, useNavigation} from '@react-navigation/native';
 import AppIcon from './AppIcon';
 import backIcon from '../assets/icons/goBackIcon.png';
 import editIcon from '../assets/icons/editIcon.png';
-
+import {useTranslation} from 'react-i18next';
 const Header = ({isFollowing, onFollowToggle, previousScreen}) => {
   const {user} = useContext(UserContext);
   const nav = useNavigation();
   const [headerText, setHeaderText] = useState('');
   const [headerStyle, setHeaderStyle] = useState([]); // ✅ Keeping headerStyle as state
   const [headerIcon, setHeaderIcon] = useState(null);
-
+  const {t} = useTranslation();
   const currentScreen = useNavigationState(state => {
     return state?.routes[state?.index]?.name || 'Home';
   });
@@ -27,25 +27,25 @@ const Header = ({isFollowing, onFollowToggle, previousScreen}) => {
   useEffect(() => {
     switch (currentScreen) {
       case 'HomeMain':
-        setHeaderText(`Inspirations`);
+        setHeaderText(t('Header.inspirations'));
         setHeaderStyle([generalStyles.title, generalStyles.titleHeader]);
         setHeaderIcon(null);
         break;
       case 'SingleDesign':
-        setHeaderText('Inspirations');
+        setHeaderText(t('Header.inspirations'));
         setHeaderStyle([generalStyles.title, generalStyles.titleHeader]);
         setHeaderIcon(backIcon);
         break;
       case 'Camera':
-        setHeaderText('Inspirations');
+        setHeaderText(t('Header.inspirations'));
         setHeaderStyle([generalStyles.title, generalStyles.titleHeader]);
         break;
       case 'Saved':
-        setHeaderText('Inspirations');
+        setHeaderText(t('Header.inspirations'));
         setHeaderStyle([generalStyles.title, generalStyles.titleHeader]);
         break;
       case 'MyProfile':
-        setHeaderText("Let's explore your profile!");
+        setHeaderText(t('Header.lets_explore_your_profile'));
         setHeaderStyle([
           generalStyles.title,
           generalStyles.titleHeader,
@@ -54,7 +54,7 @@ const Header = ({isFollowing, onFollowToggle, previousScreen}) => {
         setHeaderIcon(backIcon);
         break;
       case 'EditProfile':
-        setHeaderText('Edit Profile');
+        setHeaderText(t('Header.edit_profile'));
         setHeaderStyle([
           generalStyles.title,
           generalStyles.titleHeader,
@@ -67,7 +67,7 @@ const Header = ({isFollowing, onFollowToggle, previousScreen}) => {
         setHeaderIcon(backIcon);
         break;
       case 'FollowersList':
-        setHeaderText('My nail art crew');
+        setHeaderText(t('Header.my_nail_art_crew'));
         setHeaderStyle([
           generalStyles.title,
           generalStyles.titleHeader,
@@ -76,43 +76,43 @@ const Header = ({isFollowing, onFollowToggle, previousScreen}) => {
         setHeaderIcon(backIcon);
         break;
       case 'MoodboardScreen':
-        setHeaderText('Moodboards');
+        setHeaderText(t('Header.my_moodboards'));
         setHeaderStyle([generalStyles.title, generalStyles.titleHeader]);
         setHeaderIcon(backIcon);
         break;
       case 'ChatList':
-        setHeaderText('Your Chats');
+        setHeaderText(t('Header.your_chats'));
         setHeaderStyle([generalStyles.title, generalStyles.titleHeader]);
         setHeaderIcon(null);
         break;
       case 'CreateGroup':
-        setHeaderText('New Community');
+        setHeaderText(t('Header.new_community'));
         setHeaderStyle([generalStyles.title, generalStyles.titleHeader]);
         setHeaderIcon(backIcon);
         break;
       case 'EditGroup':
-        setHeaderText('Edit Community');
+        setHeaderText(t('Header.edit_community'));
         setHeaderStyle([generalStyles.title, generalStyles.titleHeader]);
         setHeaderIcon(backIcon);
         break;
       case 'NewChat':
-        setHeaderText(`Let's Chat!`);
+        setHeaderText(t('Header.lets_chat'));
         setHeaderStyle([generalStyles.title, generalStyles.titleHeader]);
         setHeaderIcon(backIcon);
         break;
       case 'Calendar':
-        setHeaderText('Nail Appointment?');
+        setHeaderText(t('Header.nail_appointment'));
         setHeaderStyle([generalStyles.title, generalStyles.titleHeader]);
         setHeaderIcon(backIcon);
         break;
       case 'MyMoodboards':
-        setHeaderText('Creative Time ');
+        setHeaderText(t('Header.creative_time'));
         setHeaderStyle([generalStyles.title, generalStyles.titleHeader]);
         setHeaderIcon(backIcon);
         break;
       // #C85D7C
       case 'SingleMoodboard':
-        setHeaderText('My Moodboards');
+        setHeaderText(t('Header.my_moodboards'));
         setHeaderStyle([generalStyles.title, generalStyles.titleHeader]);
         setHeaderIcon(backIcon);
         break;

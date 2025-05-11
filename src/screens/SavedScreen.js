@@ -14,12 +14,12 @@ import cameraIcon from '../assets/icons/camera.png';
 import heartIcon from '../assets/icons/heart.png';
 import {UserContext} from '../context/UserContext';
 import {getLikedDesigns} from '../utils/firestore';
-
+import {useTranslation} from 'react-i18next';
 const SavedScreen = ({navigation}) => {
   const {user} = useContext(UserContext);
   const [likedDesigns, setLikedDesigns] = useState([]);
   const [loading, setLoading] = useState(true);
-
+  const {t} = useTranslation();
   const fetchLikedDesigns = useCallback(async () => {
     setLoading(true);
     const designs = await getLikedDesigns(user.uid);
@@ -74,7 +74,7 @@ const SavedScreen = ({navigation}) => {
           ) : (
             <View style={styles.emptyContainer}>
               <Text style={styles.emptyText}>
-                You haven't liked any designs yet.
+                {t('SavedScreen.no_liked_designs')}
               </Text>
             </View>
           )

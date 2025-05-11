@@ -17,9 +17,11 @@ import {deleteChat} from '../utils/chatService';
 import backIcon from '../assets/icons/goBackIcon.png';
 import plusIcon from '../assets/icons/plusIcon.png';
 import AppIcon from '../components/AppIcon';
+import {useTranslation} from 'react-i18next';
 const ChatList = ({navigation}) => {
   const {user} = useContext(UserContext);
   const [chats, setChats] = useState([]);
+  const {t} = useTranslation();
   const [modalVisible, setModalVisible] = useState(false);
   const openStartModal = () => setModalVisible(true);
   const closeStartModal = () => setModalVisible(false);
@@ -51,7 +53,7 @@ const ChatList = ({navigation}) => {
             title = otherUser?.name || 'User';
             photoURL = otherUser?.profileImage || null;
           } else {
-            title = data.groupName || 'Unnamed Community';
+            title = data.groupName || t('ChatList.unnamed_community');
             photoURL = data.groupImage || null;
           }
 
@@ -60,7 +62,8 @@ const ChatList = ({navigation}) => {
           return {
             id: doc.id,
             title,
-            lastMessage: data.lastMessage?.text || 'No messages yet',
+            lastMessage:
+              data.lastMessage?.text || t('ChatList.no_messages_yet'),
             photoURL,
             unreadCount: data.unreadCount || 0,
           };
@@ -84,7 +87,7 @@ const ChatList = ({navigation}) => {
   );
 
   const handleLongPress = useCallback(chatId => {
-    Alert.alert('Delete Chat', 'Are you sure?', [
+    Alert.alert(t('ChatList.delete_chat'), t('ChatList.are_you_sure'), [
       {text: 'Cancel', style: 'cancel'},
       {
         text: 'Delete',
@@ -130,7 +133,7 @@ const ChatList = ({navigation}) => {
             style={styles.profileImage}
           />
           <View>
-            <Text style={styles.welcomeText}>Welcome back,</Text>
+            <Text style={styles.welcomeText}>{t('ChatList.welcome_back')}</Text>
             <Text style={styles.userName}>{user.name}</Text>
           </View>
         </View>
@@ -146,19 +149,23 @@ const ChatList = ({navigation}) => {
         onRequestClose={closeStartModal}>
         <View style={styles.modalOverlay}>
           <View style={styles.modalContent}>
-            <Text style={styles.modalTitle}>Start a new...</Text>
+            <Text style={styles.modalTitle}>{t('ChatList.start_a_new')}</Text>
             <TouchableOpacity
               style={styles.modalButton}
               onPress={navigateToChat}>
-              <Text style={styles.modalButtonText}>Chat with someone</Text>
+              <Text style={styles.modalButtonText}>
+                {t('ChatList.chat_with_someone')}
+              </Text>
             </TouchableOpacity>
             <TouchableOpacity
               style={styles.modalButton}
               onPress={navigateToGroup}>
-              <Text style={styles.modalButtonText}>Create a Community</Text>
+              <Text style={styles.modalButtonText}>
+                {t('ChatList.create_a_community')}
+              </Text>
             </TouchableOpacity>
             <TouchableOpacity onPress={closeStartModal}>
-              <Text style={styles.modalCancelText}>Cancel</Text>
+              <Text style={styles.modalCancelText}>{t('ChatList.cancel')}</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -169,7 +176,7 @@ const ChatList = ({navigation}) => {
         renderItem={({item}) => <MemoizedChatItem item={item} />}
         ListEmptyComponent={
           <View style={styles.emptyContainer}>
-            <Text>No chats yet</Text>
+            <Text>{t('ChatList.no_chats_yet')}</Text>
           </View>
         }
       />

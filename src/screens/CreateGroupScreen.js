@@ -20,7 +20,7 @@ import {getUserById} from '../utils/firestore';
 import {createGroupChat} from '../utils/chatService';
 import Header from '../components/Header';
 import SearchBar from '../components/SearchBar'; // ✅ your new reusable search bar
-
+import {useTranslation} from 'react-i18next';
 const groupImages = [
   'https://firebasestorage.googleapis.com/v0/b/nail-it-76e64.firebasestorage.app/o/groupDefaults%2Fgroup1.png?alt=media&token=b14fda93-e953-46f1-9e75-e29953c586d4',
   'https://firebasestorage.googleapis.com/v0/b/nail-it-76e64.firebasestorage.app/o/groupDefaults%2Fgroup10.png?alt=media&token=02ffa2db-327c-44c3-a887-09ff487e75de',
@@ -39,7 +39,7 @@ const CreateGroupScreen = ({navigation}) => {
   const [groupName, setGroupName] = useState('');
   const [users, setUsers] = useState([]);
   const [selectedUsers, setSelectedUsers] = useState([]);
-
+  const {t} = useTranslation();
   useEffect(() => {
     const loadConnections = async () => {
       const allIds = new Set([
@@ -133,7 +133,7 @@ const CreateGroupScreen = ({navigation}) => {
     <SafeAreaView style={styles.container}>
       <Header />
       <TextInput
-        placeholder="Enter Community name"
+        placeholder={t('CreateGroupScreen.enter_community_name')}
         value={groupName}
         onChangeText={setGroupName}
         style={styles.input}
@@ -147,7 +147,9 @@ const CreateGroupScreen = ({navigation}) => {
         contentContainerStyle={styles.listContainer}
       />
       <TouchableOpacity style={styles.createButton} onPress={handleCreateGroup}>
-        <Text style={styles.createButtonText}>Create Community</Text>
+        <Text style={styles.createButtonText}>
+          {t('CreateGroupScreen.create_community')}
+        </Text>
       </TouchableOpacity>
     </SafeAreaView>
   );

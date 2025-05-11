@@ -6,22 +6,24 @@ import instructions2 from '../assets/images/instructions2.png';
 import instructions3 from '../assets/images/instructions3.png';
 import {UserContext} from '../context/UserContext';
 import {updateUserHasSeenInstructions} from '../utils/firestore';
+import {useTranslation} from 'react-i18next';
 const InstructionsScreen = ({navigation}) => {
   const [currentStep, setCurrentStep] = useState(0);
   const {user, setUser} = useContext(UserContext);
+  const {t} = useTranslation();
   console.log(user);
   const steps = [
     {
       image: instructions1,
-      title: 'Get inspired and create your own unique nail look',
+      title: t('Instructions.get_inspired'),
     },
     {
       image: instructions2,
-      title: 'See a look you love? try it out on your nails!',
+      title: t('Instructions.see_a_look'),
     },
     {
       image: instructions3,
-      title: 'Come back to your saved designs anytime you need inspiration',
+      title: t('Instructions.come_back'),
     },
   ];
 
@@ -62,7 +64,9 @@ const InstructionsScreen = ({navigation}) => {
           ]}
           onPress={handleNext}>
           <Text style={generalStyles.buttonText}>
-            {currentStep === steps.length - 1 ? "Let's Begin →" : 'Next →'}
+            {currentStep === steps.length - 1
+              ? t('Instructions.lets_begin')
+              : t('Instructions.next')}
           </Text>
         </TouchableOpacity>
       </View>

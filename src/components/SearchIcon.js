@@ -13,14 +13,14 @@ import {
 } from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import firestore from '@react-native-firebase/firestore';
-
+import {useTranslation} from 'react-i18next';
 const SearchIcon = ({onUserSelect = null}) => {
   const [modalVisible, setModalVisible] = useState(false);
   const [query, setQuery] = useState('');
   const [results, setResults] = useState([]);
   const [noResults, setNoResults] = useState(false);
   const navigation = useNavigation();
-
+  const {t} = useTranslation();
   const handleSearch = async input => {
     const searchText = input?.trim();
     setQuery(input);
@@ -92,14 +92,14 @@ const SearchIcon = ({onUserSelect = null}) => {
         <View style={styles.modalOverlay}>
           <View style={styles.modalContent}>
             <View style={styles.header}>
-              <Text style={styles.title}>Search Users</Text>
+              <Text style={styles.title}>{t('SearchIcon.search_users')}</Text>
               <Pressable onPress={closeModal} style={styles.closeButton}>
                 <Text style={styles.closeText}>✕</Text>
               </Pressable>
             </View>
 
             <TextInput
-              placeholder="Enter full name"
+              placeholder={t('SearchIcon.enter_full_name')}
               value={query}
               onChangeText={handleSearch}
               style={styles.input}
@@ -133,14 +133,14 @@ const SearchIcon = ({onUserSelect = null}) => {
               ListEmptyComponent={
                 noResults && query.trim().length > 0 ? (
                   <Text style={styles.inviteText}>
-                    Can't find this user?{' '}
+                    {t('SearchIcon.cant_find_this_user')}{' '}
                     <Text
                       style={styles.inviteLink}
                       onPress={() => {
                         Linking.openURL('https://yourapp.com/invite'); // Replace this
                         closeModal(); // optional
                       }}>
-                      Invite them to the app!
+                      {t('SearchIcon.invite_them_to_the_app')}
                     </Text>
                   </Text>
                 ) : null

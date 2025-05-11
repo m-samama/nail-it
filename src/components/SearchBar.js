@@ -10,12 +10,12 @@ import {
   Linking,
 } from 'react-native';
 import firestore from '@react-native-firebase/firestore';
-
+import {useTranslation} from 'react-i18next';
 const SearchBar = ({onUserSelect, onNoResults}) => {
   const [query, setQuery] = useState('');
   const [results, setResults] = useState([]);
   const [noResults, setNoResults] = useState(false);
-
+  const {t} = useTranslation();
   const handleSearch = async text => {
     const searchText = text.trim();
     setQuery(text);
@@ -54,7 +54,7 @@ const SearchBar = ({onUserSelect, onNoResults}) => {
   return (
     <View style={styles.wrapper}>
       <TextInput
-        placeholder="Search For User"
+        placeholder={t('SearchBar.search_for_user')}
         value={query}
         onChangeText={handleSearch}
         style={styles.input}
@@ -90,13 +90,13 @@ const SearchBar = ({onUserSelect, onNoResults}) => {
         ListFooterComponent={
           noResults && query.trim().length > 0 ? (
             <Text style={styles.inviteText}>
-              Can't find this user?{' '}
+              {t('SearchBar.cant_find_this_user')}{' '}
               <Text
                 style={styles.inviteLink}
                 onPress={
                   () => Linking.openURL('https://yourapp.com/invite') // Replace this URL
                 }>
-                Invite them to the app!
+                {t('SearchBar.invite_them_to_the_app')}
               </Text>
             </Text>
           ) : null

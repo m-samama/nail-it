@@ -15,9 +15,10 @@ import generalStyles from '../assets/styles/generalStyles';
 import AppIcon from '../components/AppIcon';
 import dots from '../assets/icons/3dots.png';
 import {useSmartBack} from '../navigation/navigationHelpers';
-
+import {useTranslation} from 'react-i18next';
 const FollowersListScreen = ({route, navigation}) => {
   const {user: loggedInUser, setUser} = useContext(UserContext);
+  const {t} = useTranslation();
   const {
     mode = 'followers',
     targetUserId = loggedInUser.uid,

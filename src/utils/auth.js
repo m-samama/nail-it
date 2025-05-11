@@ -1,23 +1,33 @@
 import {auth, firestore} from '../firebase';
 import {getUserDocument, createUserDocument} from './firestore';
 import {GoogleSignin} from '../firebase';
+import i18n from '../i18n/i18n';
 
 export const checkUserAuth = (setUser, setIsLoading) => {
   const unsubscribe = auth().onAuthStateChanged(async currentUser => {
     if (currentUser) {
       try {
         const docData = await getUserDocument(currentUser.uid);
+
+        // ✅ Apply user language to i18n
+        const lang = docData?.language || 'en';
+        i18n.changeLanguage(lang);
+
         setUser({
           uid: currentUser.uid,
           email: currentUser.email,
-          ...docData, // Firestore data like name, profileImage, etc.
+          ...docData,
         });
       } catch (error) {
+        // If Firestore fails, fallback to auth user only
+        i18n.changeLanguage('en'); // fallback to English
         setUser(currentUser);
       }
     } else {
+      i18n.changeLanguage('en'); // logged out: default to English
       setUser(null);
     }
+
     setIsLoading(false);
   });
 

@@ -31,7 +31,7 @@ import Header from '../components/Header';
 import AppIcon from '../components/AppIcon';
 import schedularIcon from '../assets/icons/schedular.png';
 import starIcon from '../assets/icons/star.png';
-
+import {useTranslation} from 'react-i18next';
 const screenWidth = Dimensions.get('window').width;
 const horizontalPadding = 20;
 
@@ -39,7 +39,7 @@ const UserProfileScreen = ({route, navigation}) => {
   const {userId} = route.params;
   const {user: loggedInUser} = useContext(UserContext);
   const currentUserId = loggedInUser.uid || loggedInUser.user?.uid;
-
+  const {t} = useTranslation();
   const [profileUser, setProfileUser] = useState(null);
   const [galleryDesigns, setGalleryDesigns] = useState([]);
   const [likedDesigns, setLikedDesigns] = useState([]);
@@ -114,7 +114,7 @@ const UserProfileScreen = ({route, navigation}) => {
   if (!profileUser) {
     return (
       <View style={styles.loadingContainer}>
-        <Text>Loading profile...</Text>
+        <Text>{t('UserProfile.loading_profile')}</Text>
       </View>
     );
   }
@@ -170,7 +170,7 @@ const UserProfileScreen = ({route, navigation}) => {
               <View style={styles.nameBioContainer}>
                 <Text style={styles.name}>{profileUser.name}</Text>
                 <Text style={styles.bio}>
-                  {profileUser.bio || 'No bio yet'}
+                  {profileUser.bio || t('UserProfile.no_bio_yet')}
                 </Text>
               </View>
             </View>
@@ -234,7 +234,9 @@ const UserProfileScreen = ({route, navigation}) => {
         showsVerticalScrollIndicator={false}
         ListEmptyComponent={
           <View style={styles.emptyContainer}>
-            <Text style={styles.emptyText}>No content yet.</Text>
+            <Text style={styles.emptyText}>
+              {t('UserProfile.no_content_yet')}
+            </Text>
           </View>
         }
         renderItem={({item, index}) => (

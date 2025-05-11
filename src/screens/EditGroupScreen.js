@@ -25,7 +25,7 @@ import {updateGroupImage} from '../utils/chatService';
 import Spinner from '../components/Spinner';
 import Header from '../components/Header';
 import SearchBar from '../components/SearchBar'; // ✅ Reuse existing
-
+import {useTranslation} from 'react-i18next';
 const EditGroupScreen = () => {
   const {user} = useContext(UserContext);
   const navigation = useNavigation();
@@ -35,13 +35,16 @@ const EditGroupScreen = () => {
   const [groupName, setGroupName] = useState('');
   const [members, setMembers] = useState([]);
   const [allConnections, setAllConnections] = useState([]);
-
+  const {t} = useTranslation();
   useEffect(() => {
     const fetchGroup = async () => {
       const doc = await firestore().collection('chats').doc(chatId).get();
       const data = doc.data();
       if (!data || data.admin !== user.uid) {
-        Alert.alert('Access Denied', 'You are not the admin of this group.');
+        Alert.alert(
+          t('EditGroupScreen.access_denied'),
+          t('EditGroupScreen.you_are_not_the_admin_of_this_group'),
+        );
         navigation.goBack();
         return;
       }
@@ -120,7 +123,10 @@ const EditGroupScreen = () => {
           uri,
         );
         await updateGroupImage(chatId, imageUrl);
-        Alert.alert('Success', 'Community image updated!');
+        Alert.alert(
+          t('EditGroupScreen.success'),
+          t('EditGroupScreen.community_image_updated'),
+        );
       } catch (err) {
         console.error('❌ Failed to upload group image:', err);
         Alert.alert('Error', 'Failed to upload Community image.');
@@ -131,25 +137,32 @@ const EditGroupScreen = () => {
   }, [chatId]);
 
   const clearMessages = useCallback(() => {
-    Alert.alert('Confirm', 'Erase all messages in this community?', [
-      {text: 'Cancel'},
-      {
-        text: 'Erase',
-        style: 'destructive',
-        onPress: async () => {
-          const messagesRef = firestore()
-            .collection('chats')
-            .doc(chatId)
-            .collection('messages');
-          const snapshot = await messagesRef.get();
-          const batch = firestore().batch();
+    Alert.alert(
+      t('EditGroupScreen.confirm'),
+      t('EditGroupScreen.erase_all_images_in_this_community'),
+      [
+        {text: 'Cancel'},
+        {
+          text: 'Erase',
+          style: 'destructive',
+          onPress: async () => {
+            const messagesRef = firestore()
+              .collection('chats')
+              .doc(chatId)
+              .collection('messages');
+            const snapshot = await messagesRef.get();
+            const batch = firestore().batch();
 
-          snapshot.forEach(doc => batch.delete(doc.ref));
-          await batch.commit();
-          Alert.alert('Cleared', 'All messages erased.');
+            snapshot.forEach(doc => batch.delete(doc.ref));
+            await batch.commit();
+            Alert.alert(
+              t('EditGroupScreen.cleared'),
+              t('EditGroupScreen.all_messages_erased'),
+            );
+          },
         },
-      },
-    ]);
+      ],
+    );
   }, [chatId]);
 
   const memoizedConnections = useMemo(() => {
@@ -167,7 +180,9 @@ const EditGroupScreen = () => {
     return (
       <SafeAreaView style={styles.loadingContainer}>
         <Spinner />
-        <Text style={styles.uploadingText}>Uploading image...</Text>
+        <Text style={styles.uploadingText}>
+          {t('EditGroupScreen.uploading_image')}
+        </Text>
       </SafeAreaView>
     );
   }
@@ -178,11 +193,13 @@ const EditGroupScreen = () => {
       <TextInput
         value={groupName}
         onChangeText={setGroupName}
-        placeholder="Community name"
+        placeholder={t('EditGroupScreen.community_name')}
         style={styles.input}
       />
       <SearchBar onUserSelect={addMemberFromSearch} />
-      <Text style={styles.section}>Add/Remove Members</Text>
+      <Text style={styles.section}>
+        {t('EditGroupScreen.add_remove_members')}
+      </Text>
       <FlatList
         data={memoizedConnections}
         keyExtractor={item => item.id}
@@ -198,15 +215,21 @@ const EditGroupScreen = () => {
         }}
       />
       <TouchableOpacity style={styles.uploadButton} onPress={handleImageChange}>
-        <Text style={styles.uploadText}>Change Community Image</Text>
+        <Text style={styles.uploadText}>
+          {t('EditGroupScreen.change_community_image')}
+        </Text>
       </TouchableOpacity>
       <TouchableOpacity style={styles.button} onPress={updateGroup}>
-        <Text style={styles.buttonText}>Save Changes</Text>
+        <Text style={styles.buttonText}>
+          {t('EditGroupScreen.save_changes')}
+        </Text>
       </TouchableOpacity>
       <TouchableOpacity
         style={[styles.button, {backgroundColor: '#d9534f'}]}
         onPress={clearMessages}>
-        <Text style={styles.buttonText}>Clear Messages</Text>
+        <Text style={styles.buttonText}>
+          {t('EditGroupScreen.clear_messages')}
+        </Text>
       </TouchableOpacity>
     </SafeAreaView>
   );

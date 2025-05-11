@@ -9,7 +9,7 @@ import {
 } from 'react-native';
 import {UserContext} from '../context/UserContext';
 import {deleteMessage} from '../utils/chatService';
-
+import {useTranslation} from 'react-i18next';
 const MessageBubble = ({
   message,
   isOwn,
@@ -26,16 +26,20 @@ const MessageBubble = ({
     (isGroup && adminId === currentUserId);
 
   const confirmDelete = useCallback(() => {
-    Alert.alert('Delete Message', 'Are you sure?', [
-      {text: 'Cancel', style: 'cancel'},
-      {
-        text: 'Delete',
-        style: 'destructive',
-        onPress: () => deleteMessage(chatId, message.id),
-      },
-    ]);
+    Alert.alert(
+      t('messageBubble.delete_message'),
+      t('messageBubble.are_you_sure'),
+      [
+        {text: 'Cancel', style: 'cancel'},
+        {
+          text: 'Delete',
+          style: 'destructive',
+          onPress: () => deleteMessage(chatId, message.id),
+        },
+      ],
+    );
   }, [chatId, message.id]);
-
+  const {t} = useTranslation();
   return (
     <View
       style={[

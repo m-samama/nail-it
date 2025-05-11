@@ -25,7 +25,7 @@ import MessageBubble from '../components/MessageBubble';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {useNavigation} from '@react-navigation/native';
 import backIcon from '../assets/icons/goBackIcon.png';
-
+import {useTranslation} from 'react-i18next';
 const ChatRoom = ({route}) => {
   const {chatId, chatName} = route.params;
   const {user} = useContext(UserContext);
@@ -36,7 +36,7 @@ const ChatRoom = ({route}) => {
   const [otherUser, setOtherUser] = useState(null);
   const [memberDetails, setMemberDetails] = useState([]);
   const [selectedImage, setSelectedImage] = useState(null);
-
+  const {t} = useTranslation();
   const isOwnMessage = useCallback(
     senderId => senderId === user.uid,
     [user.uid],
@@ -190,10 +190,16 @@ const ChatRoom = ({route}) => {
                           <Text style={styles.memberName}>
                             {item.name}
                             {item.id === user.uid && (
-                              <Text style={styles.meBadge}> • Me</Text>
+                              <Text style={styles.meBadge}>
+                                {' '}
+                                • {t('ChatRoom.me')}
+                              </Text>
                             )}
                             {item.id === chat.admin && (
-                              <Text style={styles.adminBadge}> • Admin</Text>
+                              <Text style={styles.adminBadge}>
+                                {' '}
+                                • {t('ChatRoom.admin')}
+                              </Text>
                             )}
                           </Text>
                         </TouchableOpacity>
@@ -208,7 +214,9 @@ const ChatRoom = ({route}) => {
                         setShowModal(false);
                         navigation.navigate('EditGroup', {chatId});
                       }}>
-                      <Text style={styles.editGroupText}>Edit Community</Text>
+                      <Text style={styles.editGroupText}>
+                        {t('ChatRoom.edit_community')}
+                      </Text>
                     </TouchableOpacity>
                   )}
                 </>
@@ -252,7 +260,9 @@ const ChatRoom = ({route}) => {
                         });
                       }
                     }}>
-                    <Text style={styles.goToText}>Go to Profile</Text>
+                    <Text style={styles.goToText}>
+                      {t('ChatRoom.go_to_profile')}
+                    </Text>
                   </TouchableOpacity>
                 </>
               )}

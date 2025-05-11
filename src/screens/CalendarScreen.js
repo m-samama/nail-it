@@ -13,12 +13,12 @@ import {getUserById, getUserMaker, updateUserProfile} from '../utils/firestore';
 import {useSmartBack} from '../navigation/navigationHelpers';
 import Header from '../components/Header';
 import SearchBar from '../components/SearchBar';
-
+import {useTranslation} from 'react-i18next';
 const CalendarScreen = ({route, navigation}) => {
   useSmartBack();
   const {user} = useContext(UserContext);
   const previousScreen = route?.params?.previousScreen;
-
+  const {t} = useTranslation();
   const [selectedDate, setSelectedDate] = useState(
     user?.lastNailAppointment || null,
   );
@@ -73,12 +73,12 @@ const CalendarScreen = ({route, navigation}) => {
       <View style={styles.container}>
         {selectedDate && (
           <Text style={styles.lastDateText}>
-            Last appointment: {selectedDate}
+            {t('CalendarScreen.last_appointment')} {selectedDate}
           </Text>
         )}
         {maker?.name && (
           <Text style={styles.lastDateText}>
-            Made By:{' '}
+            {t('CalendarScreen.made_by')}{' '}
             <Text
               style={styles.maker}
               onPress={() =>
@@ -112,14 +112,16 @@ const CalendarScreen = ({route, navigation}) => {
           style={styles.saveButton}
           onPress={() => {
             if (!selectedDate) {
-              Alert.alert('Select a date first.');
+              Alert.alert(t('CalendarScreen.select_a_date_first'));
             } else {
               setMakerModalVisible(true);
               setNoUsersFound(false);
             }
           }}>
           <Text style={styles.saveButtonText}>
-            {reminderSet ? 'Reminder Set!' : 'Pick Nail Artist'}
+            {reminderSet
+              ? t('CalendarScreen.reminder_set')
+              : t('CalendarScreen.pick_nail_artist')}
           </Text>
         </TouchableOpacity>
       </View>
@@ -129,7 +131,9 @@ const CalendarScreen = ({route, navigation}) => {
         <View style={styles.modalOverlay}>
           <View style={styles.modalContent}>
             <View style={styles.modalHeader}>
-              <Text style={styles.title}>Who did your nails?</Text>
+              <Text style={styles.title}>
+                {t('CalendarScreen.who_did_your_nails')}
+              </Text>
               <TouchableOpacity
                 onPress={() => {
                   setMakerModalVisible(false);
@@ -157,8 +161,8 @@ const CalendarScreen = ({route, navigation}) => {
                     setMakerModalVisible(false);
                     setReminderSet(true);
                     Alert.alert(
-                      'Saved',
-                      'Appointment saved without assigning a nail artist.',
+                      t('CalendarScreen.saved'),
+                      t('CalendarScreen.saved_without_artist'),
                     );
                     setTimeout(() => {
                       Alert.alert(
@@ -174,7 +178,9 @@ const CalendarScreen = ({route, navigation}) => {
                     Alert.alert('Error', 'Could not save appointment.');
                   }
                 }}>
-                <Text style={styles.saveAnywayText}>Save Without Artist</Text>
+                <Text style={styles.saveAnywayText}>
+                  {t('CalendarScreen.save_without_artist')}
+                </Text>
               </TouchableOpacity>
             )}
 
@@ -184,7 +190,9 @@ const CalendarScreen = ({route, navigation}) => {
                 setNoUsersFound(false);
               }}
               style={styles.cancelButton}>
-              <Text style={styles.cancelText}>Cancel</Text>
+              <Text style={styles.cancelText}>
+                {t('CalendarScreen.cancel')}
+              </Text>
             </TouchableOpacity>
           </View>
         </View>
