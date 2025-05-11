@@ -105,8 +105,8 @@
     "no_followers_following_communities_found": ""
   },
   "HomeScreen": {
-    "for_you": "",
-    "following": ""
+    "for_you": "שלום",
+    "following": "כן כן"
   },
   "Instructions": {
     "get_inspired": "",

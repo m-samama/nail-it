@@ -8,7 +8,9 @@ import {
   StyleSheet,
   Alert,
   FlatList,
+  I18nManager,
 } from 'react-native';
+import RNRestart from 'react-native-restart';
 import {UserContext} from '../context/UserContext';
 import {updateUserProfile} from '../utils/firestore';
 import {launchImageLibrary} from 'react-native-image-picker';
@@ -20,6 +22,7 @@ import DropDownPicker from 'react-native-dropdown-picker';
 import {COUNTRIES, LANGUAGES} from '../utils/constants';
 import {uploadProfileImage} from '../utils/storage';
 import {useTranslation} from 'react-i18next';
+import i18n from '../i18n/i18n';
 const MAX_BIO_LENGTH = 50;
 const EditProfileScreen = ({navigation}) => {
   const {user, setUser} = useContext(UserContext);
@@ -37,8 +40,14 @@ const EditProfileScreen = ({navigation}) => {
     () => COUNTRIES.map(c => ({label: c, value: c})),
     [],
   );
-  const langs = useMemo(() => LANGUAGES.map(c => ({label: c, value: c})), []);
-
+  const langs = useMemo(
+    () =>
+      LANGUAGES.map(langObj => {
+        const [value, label] = Object.entries(langObj)[0];
+        return {value, label};
+      }),
+    [],
+  );
   const handleImagePick = useCallback(async () => {
     const result = await launchImageLibrary({
       mediaType: 'photo',
@@ -82,13 +91,32 @@ const EditProfileScreen = ({navigation}) => {
     const updates = {
       name,
       country,
-      lang,
+      language: lang,
       bio,
       profileImage: updatedProfileImage,
     };
+
+    const languageChanged = lang !== user.language;
+
     const result = await updateUserProfile(user.uid, updates);
     if (result.success) {
       setUser(prevUser => ({...prevUser, ...updates}));
+
+      if (languageChanged) {
+        await i18n.changeLanguage(lang); // 🧠 Do this FIRST
+
+        const isRTL = lang === 'he';
+        if (I18nManager.isRTL !== isRTL) {
+          I18nManager.allowRTL(isRTL);
+          I18nManager.forceRTL(isRTL);
+        }
+
+        // 🧨 Full restart of the JS bundle and layout
+        setTimeout(() => {
+          RNRestart.Restart();
+        }, 100);
+      }
+
       Alert.alert(
         t('EditProfileScreen.profile_updated'),
         t('EditProfileScreen.your_changes_have_been_saved'),
@@ -158,7 +186,7 @@ const EditProfileScreen = ({navigation}) => {
                 setOpen={setLangOpen}
                 setValue={setLang}
                 setItems={() => {}}
-                placeholder={t('EditProfileScreen.select_your_lang')}
+                placeholder={t('EditProfileScreen.select_your_language')}
                 placeholderTextColor="black"
                 style={styles.dropdown}
                 dropDownContainerStyle={styles.dropdownContainer}

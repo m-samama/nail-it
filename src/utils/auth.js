@@ -2,16 +2,31 @@ import {auth, firestore} from '../firebase';
 import {getUserDocument, createUserDocument} from './firestore';
 import {GoogleSignin} from '../firebase';
 import i18n from '../i18n/i18n';
+import {I18nManager} from 'react-native';
 
 export const checkUserAuth = (setUser, setIsLoading) => {
   const unsubscribe = auth().onAuthStateChanged(async currentUser => {
     if (currentUser) {
       try {
         const docData = await getUserDocument(currentUser.uid);
-
-        // ✅ Apply user language to i18n
         const lang = docData?.language || 'en';
+
+        // Set language in i18n
         i18n.changeLanguage(lang);
+
+        // Enable or disable RTL based on language
+        const shouldBeRTL = lang === 'he';
+        if (I18nManager.isRTL !== shouldBeRTL) {
+          I18nManager.forceRTL(shouldBeRTL);
+          I18nManager.allowRTL(shouldBeRTL);
+
+          // ✅ Forcing layout direction change requires app reload
+          console.warn(
+            `App needs reload to apply ${
+              shouldBeRTL ? 'RTL' : 'LTR'
+            } layout. Restart manually.`,
+          );
+        }
 
         setUser({
           uid: currentUser.uid,
@@ -19,12 +34,13 @@ export const checkUserAuth = (setUser, setIsLoading) => {
           ...docData,
         });
       } catch (error) {
-        // If Firestore fails, fallback to auth user only
-        i18n.changeLanguage('en'); // fallback to English
+        i18n.changeLanguage('en');
+        I18nManager.forceRTL(false);
         setUser(currentUser);
       }
     } else {
-      i18n.changeLanguage('en'); // logged out: default to English
+      i18n.changeLanguage('en');
+      I18nManager.forceRTL(false);
       setUser(null);
     }
 
