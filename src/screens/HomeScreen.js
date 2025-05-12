@@ -29,6 +29,7 @@ import {UserContext} from '../context/UserContext';
 import {BackHandler} from 'react-native';
 import {useFocusEffect} from '@react-navigation/native';
 import {useTranslation} from 'react-i18next';
+import {getFontFamily} from '../utils/locale';
 const screenWidth = Dimensions.get('window').width;
 const padding = 20;
 const tabWidth = (screenWidth - padding) / 2;
@@ -251,6 +252,7 @@ const styles = StyleSheet.create({
   navText: {
     fontSize: 18,
     fontWeight: '400',
+    fontFamily: getFontFamily(),
   },
   underline: {
     position: 'absolute',

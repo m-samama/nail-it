@@ -1,170 +1,170 @@
 {
   "Header": {
-    "lets_explore_your_profile": "",
-    "edit_profile": "",
-    "my_nail_art_crew": "",
-    "your_chats": "",
-    "new_community": "",
-    "edit_community": "",
-    "nail_appointment": "",
-    "creative_time": "",
-    "my_moodboards": "",
-    "inspirations": "",
-    "lets_chat": ""
+    "lets_explore_your_profile": "הלו הלו",
+    "edit_profile": "שולחן ערוך",
+    "my_nail_art_crew": "צוות לעניין",
+    "your_chats": "שיחות שיחות",
+    "new_community": "קבוצה שאיננה ישנה",
+    "edit_community": "עורך קבוצה שאיננה חדשה",
+    "nail_appointment": "יאללה תור",
+    "creative_time": "זמן ליצירתיות",
+    "my_moodboards": "המילה באנגלית שלי ",
+    "inspirations": "שלום לך גברת",
+    "lets_chat": "בוא נדבר"
   },
   "messageBubble": {
-    "delete_message": "",
-    "are_you_sure": ""
+    "delete_message": "תמחק תמחק",
+    "are_you_sure": "אתה בטוח? כי אני לא"
   },
   "messageInput": {
-    "type_a_message": ""
+    "type_a_message": "תרשום פה משהו אחי "
   },
   "SearchBar": {
-    "search_for_user": "",
-    "cant_find_this_user": "",
-    "invite_them_to_the_app": ""
+    "search_for_user": "חפש חפש ",
+    "cant_find_this_user": "לא מוצאים",
+    "invite_them_to_the_app": "תגיד לו שיצטרף"
   },
   "SearchIcon": {
-    "search_users": "",
-    "enter_full_name": "",
-    "cant_find_this_user": "",
-    "invite_them_to_the_app": ""
+    "search_users": "שוב מחפש ",
+    "enter_full_name": "תכניס פה שם מלא תעודת זהות ו4 ספרות אחרונות של אשראי",
+    "cant_find_this_user": "אין מוצא ",
+    "invite_them_to_the_app": "בוא בוא חבר"
   },
   "UploadModal": {
-    "choose_from_gallery": "",
-    "take_a_photo": ""
+    "choose_from_gallery": "תבחר תמונה",
+    "take_a_photo": "תיקח תמונה "
   },
   "CalendarScreen": {
-    "who_did_your_nails": "",
-    "save_without_artist": "",
-    "cancel": "",
-    "select_a_date_first": "",
-    "reminder_set": "",
-    "pick_nail_artist": "",
-    "appointment_saved": "",
-    "saved_without_artist": "",
-    "saved": "",
-    "last_appointment": "",
-    "made_by": ""
+    "who_did_your_nails": "מי עשה את הדבר הזה ?",
+    "save_without_artist": "תשמור בלי לשתף הכל טוב אין זכויות יוצרים",
+    "cancel": "בטל אותי אחי",
+    "select_a_date_first": "קודם תבחר יום יא מוזר",
+    "reminder_set": "שמתי לך תזכורת",
+    "pick_nail_artist": "תבחר תבחר",
+    "appointment_saved": "נשמר נשמר",
+    "saved_without_artist": "נשמר בלי זכויות יוצרים",
+    "saved": "נשמר שוב",
+    "last_appointment": "פעם אחרונה בכלא",
+    "made_by": "השוטר שתפס אותי "
   },
   "CameraScreen": {
-    "loading_camera": "",
-    "color": "",
-    "shape": "",
-    "print": ""
+    "loading_camera": "טוען",
+    "color": "צבע",
+    "shape": "צורה",
+    "print": "צורה נוספת"
   },
   "ChatList": {
-    "welcome_back": "",
-    "start_a_new": "",
-    "chat_with_someone": "",
-    "create_a_community": "",
-    "cancel": "",
-    "no_chats_yet": "",
-    "unnamed_community": "",
-    "no_messages_yet": "",
-    "delete_chat": "",
-    "are_you_sure": ""
+    "welcome_back": "ברוך",
+    "start_a_new": "התחל",
+    "chat_with_someone": "התחל עם מישהו",
+    "create_a_community": "צור קבוצה שאיננה ישנה",
+    "cancel": "בטל אותי",
+    "no_chats_yet": "אין משהו",
+    "unnamed_community": "חסר שם",
+    "no_messages_yet": "אין כלום כי לא היה כלום",
+    "delete_chat": "מחק",
+    "are_you_sure": "אתה בטוח"
   },
   "ChatRoom": {
-    "me": "",
-    "admin": "",
-    "edit_community": "",
-    "go_to_profile": ""
+    "me": "אני",
+    "admin": "אדמין",
+    "edit_community": "עריכה",
+    "go_to_profile": "לך לפרופיל "
   },
   "CreateGroupScreen": {
-    "create_community": "",
-    "enter_community_name": ""
+    "create_community": "צור קבוצה",
+    "enter_community_name": "הכנס שם"
   },
   "EditGroupScreen": {
-    "uploading_image": "",
-    "add_remove_members": "",
-    "change_community_image": "",
-    "save_changes": "",
-    "clear_messages": "",
-    "access_denied": "",
-    "you_are_not_the_admin_of_this_group": "",
-    "community_image_updated": "",
-    "erase_all_messages_in_this_community": "",
-    "all_messages_erased": "",
-    "community_name": "",
-    "success": "",
-    "confirm": "",
-    "cleared": ""
+    "uploading_image": "לעלות תמונה",
+    "add_remove_members": "הוסף/הורד משתמשים",
+    "change_community_image": "שנה תמונה",
+    "save_changes": "שמור שינויים",
+    "clear_messages": "נקה שיחה ",
+    "access_denied": "אין גישה",
+    "you_are_not_the_admin_of_this_group": "אתה לא אדמין",
+    "community_image_updated": "תמונה מעודכנת",
+    "erase_all_messages_in_this_community": "מחק את כל ההודעוצת",
+    "all_messages_erased": "כל ההודעות נמחקו",
+    "community_name": "שם קהילה",
+    "success": "הצלחה",
+    "confirm": "אשר",
+    "cleared": "נוקה"
   },
   "EditprofileScreen": {
-    "profile_updated": "",
-    "your_changes_have_been_saved": "",
-    "enter_your_name": "",
-    "select_your_country": "",
-    "write_something_about_yourself": "",
-    "saving": "",
-    "save_changes": "",
-    "select_your_language": ""
+    "profile_updated": "פרופיל עודכן",
+    "your_changes_have_been_saved": "השינויים נשמרו",
+    "enter_your_name": "הכנס את השם שלך",
+    "select_your_country": "בחר מדינה",
+    "write_something_about_yourself": "תרשום משהו על עצמך",
+    "saving": "שומר",
+    "save_changes": "שמור שינויים",
+    "select_your_language": "בחר את השפה שלך "
   },
   "Followerslist": {
-    "no_followers_following_communities_found": ""
+    "no_followers_following_communities_found": "אין עוקבים "
   },
   "HomeScreen": {
     "for_you": "שלום",
     "following": "כן כן"
   },
   "Instructions": {
-    "get_inspired": "",
-    "see_a_look": "",
-    "come_back": "",
-    "lets_begin": "",
-    "next": ""
+    "get_inspired": "טקסט לדוגמא",
+    "see_a_look": "טקסט לדוגמא 2",
+    "come_back": "טקסט לדוגמא 3",
+    "lets_begin": "טקסט לדוגמא 4",
+    "next": "טקסט לדוגמא 5"
   },
   "Moodboards": {
-    "saved_to_your_profile": "",
-    "choose_your_style": "",
-    "change_selected_images": "",
-    "pick_5_images": "",
-    "saving": "",
-    "save_to_profile": "",
-    "success": ""
+    "saved_to_your_profile": "טקסט לדוגמא 6",
+    "choose_your_style": "טקסט לדוגמא 7",
+    "change_selected_images": "טקסט לדוגמא 8",
+    "pick_5_images": "טקסט לדוגמא 9",
+    "saving": "טקסט לדוגמא 10",
+    "save_to_profile": "טקסט לדוגמא 11",
+    "success": "טקסט לדוגמא 12"
   },
   "NewChat": {
-    "no_followers_yet": ""
+    "no_followers_yet": "טקסט לדוגמא 111"
   },
   "ProfileScreen": {
-    "my_art": "",
-    "my_views": "",
-    "my_designs": "",
-    "no_bio_yet": "",
-    "my_nail_art_crew": "",
-    "show_all": "",
-    "no_content_yet": ""
+    "my_art": "טקסט לדוגמא 222",
+    "my_views": "טקסט לדוגמא 333",
+    "my_designs": "טקסט לדוגמא 444",
+    "no_bio_yet": "טקסט לדוגמא 555",
+    "my_nail_art_crew": "טקסט לדוגמא 666",
+    "show_all": "טקסט לדוגמא 777",
+    "no_content_yet": "טקסט לדוגמא 888"
   },
   "SavedScreen": {
-    "no_liked_designs": ""
+    "no_liked_designs": "טקסט לדוגמא 999"
   },
   "singleDesign": {
-    "try_it_on": "",
-    "you_might_also_like": ""
+    "try_it_on": "טקסט לדוגמא 1000",
+    "you_might_also_like": "טקסט לדוגמא 1001"
   },
   "UploadPreview": {
-    "please_enter_title": "",
-    "saved_to_profile": "",
-    "shared_to_inspirations": "",
-    "uploading_design": "",
-    "share_to_inspirations": "",
-    "save_to_my_profile_only": "",
-    "enter_design_title": "",
-    "design_title": "",
-    "enter_tags": "",
-    "succesfully": "",
-    "design": "",
-    "downloading_image": "",
-    "submit": "",
-    "cancel": ""
+    "please_enter_title": "טקסט לדוגמא 1002",
+    "saved_to_profile": "טקסט לדוגמא 1003",
+    "shared_to_inspirations": "טקסט לדוגמא 1004",
+    "uploading_design": "טקסט לדוגמא 1005",
+    "share_to_inspirations": "טקסט לדוגמא 1006",
+    "save_to_my_profile_only": "טקסט לדוגמא 1006",
+    "enter_design_title": "טקסט לדוגמא 1007",
+    "design_title": "טקסט לדוגמא 1008",
+    "enter_tags": "טקסט לדוגמא 1009",
+    "succesfully": "טקסט לדוגמא 1010",
+    "design": "טקסט לדוגמא 1101",
+    "downloading_image": "טקסט לדוגמא 12412",
+    "submit": "טקסט לדוגמא1 24",
+    "cancel": "טקסט לדוגמא 125125"
   },
   "UserProfile": {
-    "my_designs": "",
-    "my_art": "",
-    "my_views": "",
-    "loading_profile": "",
-    "no_bio_yet": "",
-    "no_content_yet": ""
+    "my_designs": "טקסט לדוגמא  12541",
+    "my_art": "טקסט לדוגמא 135",
+    "my_views": "טקסט לדוגמא 1515",
+    "loading_profile": "טקסט לדוגמא 31652346",
+    "no_bio_yet": "טקסט לדוגמא 125125",
+    "no_content_yet": "טקסט לדוגמא 125125"
   }
 }

@@ -22,6 +22,7 @@ import EditGroupScreen from './src/screens/EditGroupScreen';
 import MoodboardScreen from './src/screens/MoodboardScreen';
 import SingleDesignScreen from './src/screens/SingleDesignScreen';
 import InstructionsScreen from './src/screens/InstructionsScreen';
+
 const Stack = createNativeStackNavigator();
 
 const App = () => {

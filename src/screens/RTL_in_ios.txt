@@ -1,0 +1,28 @@
+iOS
+Open ios/YourApp.xcworkspace in Xcode.
+
+In the left panel, right-click your app name → Add Files to “YourApp”
+
+Add the .ttf files from src/assets/fonts/
+
+Then go to Info.plist, and add:
+
+xml
+Copy
+Edit
+<key>UIAppFonts</key>
+<array>
+  <string>NotoSans-Regular.ttf</string>
+  <string>NotoSans-Bold.ttf</string>
+</array>
+🧪 Then Rebuild Fully
+bash
+Copy
+Edit
+# Android
+cd android && ./gradlew clean && cd ..
+npx react-native run-android
+
+# iOS
+cd ios && pod install && cd ..
+npx react-native run-ios

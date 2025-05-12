@@ -1,5 +1,10 @@
 import {StyleSheet} from 'react-native';
+import {getFontFamily, isRTL} from '../../utils/locale';
 
+const baseText = {
+  fontFamily: getFontFamily(),
+  textAlign: isRTL ? 'right' : 'left',
+};
 const generalStyles = StyleSheet.create({
   // Container Styles ----------------------------------------
 
@@ -61,25 +66,30 @@ const generalStyles = StyleSheet.create({
   },
   buttonMain: {
     backgroundColor: '#C85D7C',
+    ...baseText,
   },
   buttonWhite: {
     backgroundColor: '#fff',
+    ...baseText,
   },
   buttonBlack: {
     backgroundColor: '#616681',
     height: 48,
     width: '90%',
+    ...baseText,
   },
 
   buttonText: {
     fontSize: 16,
     color: '#fff',
     textAlign: 'center',
+    ...baseText,
   },
   buttonTextSM: {
     fontSize: 14,
     color: '#fff',
     textAlign: 'center',
+    ...baseText,
   },
   buttonContainer: {
     flexDirection: 'row',
@@ -90,8 +100,14 @@ const generalStyles = StyleSheet.create({
     backgroundColor: '#834189',
     width: '30%',
     height: 41,
+    ...baseText,
   },
-  buttonFollow: {backgroundColor: '#616681', width: '30%', height: 41},
+  buttonFollow: {
+    backgroundColor: '#616681',
+    width: '30%',
+    height: 41,
+    ...baseText,
+  },
 
   // Text Styles ---------------------------------------
   // Inputs
@@ -106,6 +122,7 @@ const generalStyles = StyleSheet.create({
     alignSelf: 'center',
     width: '90%',
     color: 'black',
+    ...baseText,
   },
   inputContainer: {
     flexDirection: 'row',
@@ -125,7 +142,7 @@ const generalStyles = StyleSheet.create({
     flex: 1,
     fontSize: 16,
     color: 'black',
-
+    ...baseText,
     padding: 0,
   },
   // Text
@@ -133,6 +150,7 @@ const generalStyles = StyleSheet.create({
     fontSize: 32,
     fontWeight: 300,
     textAlign: 'center',
+    ...baseText,
   },
   titleSection: {
     textAlign: 'start',
@@ -140,12 +158,14 @@ const generalStyles = StyleSheet.create({
   titleHeader: {
     fontWeight: 300,
     fontSize: 28,
+    ...baseText,
   },
   titleHeaderSmall: {fontSize: 24},
   instructions: {
     fontSize: 26,
     fontWeight: 300,
     textAlign: 'center',
+    ...baseText,
   },
 });
 

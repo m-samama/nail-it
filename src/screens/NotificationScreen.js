@@ -55,6 +55,12 @@ const NotificationScreen = () => {
         onPress={() => navigation.navigate('Home', {screen: 'ARScreen'})}>
         <Text>Go To AR</Text>
       </TouchableOpacity>
+      <TouchableOpacity
+        onPress={() => {
+          navigation.navigate('fontTest');
+        }}>
+        <Text>Go to test font </Text>
+      </TouchableOpacity>
     </ScrollView>
   );
 };
