@@ -41,7 +41,7 @@ const EditGroupScreen = () => {
     const fetchGroup = async () => {
       const doc = await firestore().collection('chats').doc(chatId).get();
       const data = doc.data();
-      if (!data || data.admin !== user.uid) {
+      if (!data || data.admin !== user.id) {
         Alert.alert(
           t('EditGroupScreen.access_denied'),
           t('EditGroupScreen.you_are_not_the_admin_of_this_group'),
@@ -51,7 +51,7 @@ const EditGroupScreen = () => {
       }
       setGroupName(data.groupName);
       const memberData = await Promise.all(
-        data.members.map(uid => getUserById(uid)),
+        data.members.map(id => getUserById(id)),
       );
       setMembers(memberData.filter(Boolean));
     };
@@ -62,7 +62,7 @@ const EditGroupScreen = () => {
         ...(user?.nailCrewFollowing || []),
       ]);
       const users = await Promise.all(
-        Array.from(allIds).map(uid => getUserById(uid)),
+        Array.from(allIds).map(id => getUserById(id)),
       );
       setAllConnections(users.filter(Boolean));
     };
@@ -76,7 +76,7 @@ const EditGroupScreen = () => {
       setMembers(prev => {
         const exists = prev.find(m => m.id === selectedUser.id);
         if (exists) {
-          return selectedUser.id === user.uid
+          return selectedUser.id === user.id
             ? prev
             : prev.filter(m => m.id !== selectedUser.id);
         } else {
@@ -84,7 +84,7 @@ const EditGroupScreen = () => {
         }
       });
     },
-    [user.uid],
+    [user.id],
   );
 
   const addMemberFromSearch = useCallback(
@@ -174,8 +174,8 @@ const EditGroupScreen = () => {
         combined.push(m);
       }
     });
-    return combined.filter(u => u.id !== user.uid);
-  }, [allConnections, members, user.uid]);
+    return combined.filter(u => u.id !== user.id);
+  }, [allConnections, members, user.id]);
 
   if (uploading) {
     return (

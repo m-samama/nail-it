@@ -63,7 +63,7 @@ const EditProfileScreen = ({navigation}) => {
       Alert.alert('Error', 'Image selection failed');
     }
   }, []);
-
+  console.log(t('EditProfile.save_changes'));
   const handleBioChange = text => {
     if (text.length <= MAX_BIO_LENGTH) setBio(text);
   };
@@ -74,7 +74,7 @@ const EditProfileScreen = ({navigation}) => {
     if (profileImage !== user.profileImage) {
       try {
         setUploading(true);
-        updatedProfileImage = await uploadProfileImage(user.uid, profileImage);
+        updatedProfileImage = await uploadProfileImage(user.id, profileImage);
         if (!updatedProfileImage) {
           Alert.alert('Upload Failed', 'Profile image update failed');
           return;
@@ -98,7 +98,7 @@ const EditProfileScreen = ({navigation}) => {
 
     const languageChanged = lang !== user.language;
 
-    const result = await updateUserProfile(user.uid, updates);
+    const result = await updateUserProfile(user.id, updates);
     if (result.success) {
       setUser(prevUser => ({...prevUser, ...updates}));
 
@@ -118,8 +118,8 @@ const EditProfileScreen = ({navigation}) => {
       }
 
       Alert.alert(
-        t('EditProfileScreen.profile_updated'),
-        t('EditProfileScreen.your_changes_have_been_saved'),
+        t('EditProfile.profile_updated'),
+        t('EditProfile.your_changes_have_been_saved'),
       );
       navigation.goBack();
     } else {
@@ -154,7 +154,7 @@ const EditProfileScreen = ({navigation}) => {
               style={styles.input}
               value={name}
               onChangeText={setName}
-              placeholder={t('EditProfileScreen.enter_your_name')}
+              placeholder={t('EditProfile.enter_your_name')}
               placeholderTextColor="black"
             />
 
@@ -167,7 +167,7 @@ const EditProfileScreen = ({navigation}) => {
                 setOpen={setCountryOpen}
                 setValue={setCountry}
                 setItems={() => {}}
-                placeholder={t('EditProfileScreen.select_your_country')}
+                placeholder={t('EditProfile.select_your_country')}
                 placeholderTextColor="black"
                 style={styles.dropdown}
                 dropDownContainerStyle={styles.dropdownContainer}
@@ -186,7 +186,7 @@ const EditProfileScreen = ({navigation}) => {
                 setOpen={setLangOpen}
                 setValue={setLang}
                 setItems={() => {}}
-                placeholder={t('EditProfileScreen.select_your_language')}
+                placeholder={t('EditProfile.select_your_language')}
                 placeholderTextColor="black"
                 style={styles.dropdown}
                 dropDownContainerStyle={styles.dropdownContainer}
@@ -202,9 +202,7 @@ const EditProfileScreen = ({navigation}) => {
                 style={styles.textArea}
                 value={bio}
                 onChangeText={handleBioChange}
-                placeholder={t(
-                  'EditProfileScreen.write_something_about_yourself',
-                )}
+                placeholder={t('EditProfile.write_something_about_yourself')}
                 placeholderTextColor="black"
                 multiline
               />
@@ -221,10 +219,10 @@ const EditProfileScreen = ({navigation}) => {
               ]}
               onPress={handleSave}
               disabled={uploading}>
-              <Text style={generalStyles.buttonText}>
+              <Text style={[generalStyles.buttonText]}>
                 {uploading
-                  ? t('EditProfileScreen.saving')
-                  : t('EditProfileScreen.save_changes')}
+                  ? t('EditProfile.saving')
+                  : t('EditProfile.save_changes')}
               </Text>
             </TouchableOpacity>
           </View>
@@ -232,7 +230,6 @@ const EditProfileScreen = ({navigation}) => {
         data={[]}
         keyExtractor={() => 'dummy'}
       />
-      align
     </View>
   );
 };
@@ -244,6 +241,7 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#fff',
   },
+
   listContainer: {
     alignItems: 'center',
     paddingVertical: 20,

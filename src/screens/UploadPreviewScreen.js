@@ -59,7 +59,7 @@ const UploadPreviewScreen = ({navigation}) => {
       setModalVisible(false);
       setUploading(true);
       const isPrivate = uploadType === 'private';
-      const userId = user.uid;
+      const userId = user.id;
 
       const uploadedImageUrl = await uploadImageToStorage(imageUri, userId);
 
@@ -74,13 +74,7 @@ const UploadPreviewScreen = ({navigation}) => {
           new Set(
             tagsInput
               .split(',')
-              .map(tag =>
-                tag
-                  .replace(/^#/, '') // remove leading #
-                  .replace(/[^\w\s-]/g, '') // keep letters, numbers, spaces, hyphens
-                  .trim()
-                  .toLowerCase(),
-              )
+              .map(tag => tag.trim().toLowerCase())
               .filter(tag => tag.length > 0),
           ),
         ),

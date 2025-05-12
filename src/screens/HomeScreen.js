@@ -29,7 +29,7 @@ import {UserContext} from '../context/UserContext';
 import {BackHandler} from 'react-native';
 import {useFocusEffect} from '@react-navigation/native';
 import {useTranslation} from 'react-i18next';
-import {getFlexDirection, getFontFamily} from '../utils/locale';
+import {getFlexDirection, getFontFamily, isRTL} from '../utils/locale';
 const screenWidth = Dimensions.get('window').width;
 const padding = 20;
 const tabWidth = (screenWidth - padding) / 2;
@@ -202,7 +202,8 @@ const HomeScreen = ({navigation}) => {
                   styles.underline,
                   {
                     width: tabWidth - 20,
-                    start: underlinePosition,
+
+                    [isRTL ? 'right' : 'left']: underlinePosition,
                     opacity: 1,
                   },
                 ]}

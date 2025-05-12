@@ -1,10 +1,11 @@
 import {Text, StyleSheet, TouchableOpacity} from 'react-native';
 import Header from '../components/Header';
-import React, {useState, useCallback} from 'react';
+import React, {useState, useCallback, useEffect} from 'react';
 import {ScrollView, RefreshControl} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import generalStyles from '../assets/styles/generalStyles';
 import {auth} from '../firebase';
+import {getDesigns, updateDesignTags} from '../utils/firestore';
 const NotificationScreen = () => {
   const navigation = useNavigation();
   const [refreshing, setRefreshing] = useState(false);
@@ -32,6 +33,7 @@ const NotificationScreen = () => {
       console.error('Logout failed:', error);
     }
   };
+
   return (
     <ScrollView
       contentContainerStyle={styles.container}

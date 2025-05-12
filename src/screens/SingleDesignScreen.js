@@ -87,7 +87,7 @@ const SingleDesignScreen = ({route, navigation}) => {
 
     const saveViewedDesign = async () => {
       try {
-        const userId = user.uid;
+        const userId = user.id;
         const viewedRef = firestore()
           .collection('users')
           .doc(userId)
@@ -110,7 +110,7 @@ const SingleDesignScreen = ({route, navigation}) => {
         const updated = await getDesignById(design.id);
         if (updated) {
           setCurrentDesign(updated);
-          setIsLiked(updated.likedBy?.includes(user.uid));
+          setIsLiked(updated.likedBy?.includes(user.id));
           setLikesCount(updated.likes);
         }
       } catch (error) {
@@ -149,7 +149,7 @@ const SingleDesignScreen = ({route, navigation}) => {
 
   const toggleLike = async () => {
     try {
-      await toggleLikeDesign(currentDesign.id, user.uid);
+      await toggleLikeDesign(currentDesign.id, user.id);
       setIsLiked(prev => !prev);
       setLikesCount(prev => (isLiked ? prev - 1 : prev + 1));
     } catch (err) {
@@ -236,7 +236,7 @@ const SingleDesignScreen = ({route, navigation}) => {
                     <TouchableOpacity
                       onPress={() =>
                         navigation.navigate(
-                          currentDesign.creatorId === user.uid
+                          currentDesign.creatorId === user.id
                             ? 'MyProfile'
                             : 'UserProfile',
                           {userId: currentDesign.creatorId},
@@ -333,7 +333,7 @@ const styles = StyleSheet.create({
     resizeMode: 'cover',
   },
   infoContainer: {
-    flexDirection: getFlexDirection('row'),
+    flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     width: '100%',

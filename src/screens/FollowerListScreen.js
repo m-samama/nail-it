@@ -22,10 +22,10 @@ const FollowersListScreen = ({route, navigation}) => {
   const {t} = useTranslation();
   const {
     mode = 'followers',
-    targetUserId = loggedInUser.uid,
+    targetUserId = loggedInUser.id,
     previousScreen,
   } = route.params;
-  const isOwnProfile = targetUserId === loggedInUser.uid;
+  const isOwnProfile = targetUserId === loggedInUser.id;
   const [listData, setListData] = useState([]);
   useSmartBack();
 
@@ -86,9 +86,9 @@ const FollowersListScreen = ({route, navigation}) => {
         loggedInUser.nailCrewFollowing.includes(targetUserIdToFollow);
 
       if (isCurrentlyFollowing) {
-        await unfollowUser(loggedInUser.uid, targetUserIdToFollow);
+        await unfollowUser(loggedInUser.id, targetUserIdToFollow);
       } else {
-        await followUser(loggedInUser.uid, targetUserIdToFollow);
+        await followUser(loggedInUser.id, targetUserIdToFollow);
       }
 
       setListData(prev =>

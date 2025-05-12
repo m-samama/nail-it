@@ -3,8 +3,8 @@ import {getFontFamily, getTextStyle, isRTL} from '../../utils/locale';
 
 const baseText = {
   fontFamily: getFontFamily(),
-  textAlign: isRTL ? 'right' : 'left',
-  lineHeight: -0.01,
+  textAlign: isRTL ? 'left' : 'right',
+  lineHeight: -0.1,
 };
 const generalStyles = StyleSheet.create({
   // Container Styles ----------------------------------------

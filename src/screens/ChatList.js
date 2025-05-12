@@ -40,7 +40,7 @@ const ChatList = ({navigation}) => {
 
     const unsubscribe = firestore()
       .collection('chats')
-      .where('members', 'array-contains', user.uid)
+      .where('members', 'array-contains', user.id)
       .orderBy('updatedAt', 'desc')
       .onSnapshot(async snapshot => {
         const chatPromises = snapshot.docs.map(async doc => {
@@ -49,7 +49,7 @@ const ChatList = ({navigation}) => {
           let photoURL = null;
 
           if (!data.isGroup) {
-            const otherUserId = data.members.find(id => id !== user.uid);
+            const otherUserId = data.members.find(id => id !== user.id);
             const otherUser = await getUserById(otherUserId);
             title = otherUser?.name || 'User';
             photoURL = otherUser?.profileImage || null;

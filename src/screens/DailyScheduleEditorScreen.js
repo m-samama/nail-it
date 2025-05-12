@@ -77,7 +77,7 @@ const DailyScheduleEditorScreen = ({route}) => {
     };
 
     try {
-      const result = await updateUserProfile(user.uid, {
+      const result = await updateUserProfile(user.id, {
         scheduleOverrides: overrideData,
       });
 

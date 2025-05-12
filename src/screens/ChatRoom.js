@@ -38,10 +38,7 @@ const ChatRoom = ({route}) => {
   const [memberDetails, setMemberDetails] = useState([]);
   const [selectedImage, setSelectedImage] = useState(null);
   const {t} = useTranslation();
-  const isOwnMessage = useCallback(
-    senderId => senderId === user.uid,
-    [user.uid],
-  );
+  const isOwnMessage = useCallback(senderId => senderId === user.id, [user.id]);
 
   useEffect(() => {
     const unsubscribe = listenToMessages(chatId, setMessages);
@@ -49,7 +46,7 @@ const ChatRoom = ({route}) => {
   }, [chatId]);
 
   useEffect(() => {
-    if (!chatId || !user?.uid) return;
+    if (!chatId || !user?.id) return;
 
     const unsubscribe = firestore()
       .collection('chats')
@@ -60,11 +57,11 @@ const ChatRoom = ({route}) => {
 
         if (data?.isGroup) {
           const fullMembers = await Promise.all(
-            data.members.map(uid => getUserById(uid)),
+            data.members.map(id => getUserById(id)),
           );
           setMemberDetails(fullMembers.filter(Boolean));
         } else if (data?.members?.length) {
-          const otherId = data.members.find(id => id !== user.uid);
+          const otherId = data.members.find(id => id !== user.id);
           if (otherId) {
             const other = await getUserById(otherId);
             setOtherUser(other);
@@ -73,7 +70,7 @@ const ChatRoom = ({route}) => {
       });
 
     return () => unsubscribe();
-  }, [chatId, user?.uid]);
+  }, [chatId, user?.id]);
 
   const goToInfo = () => setShowModal(true);
 
@@ -166,7 +163,7 @@ const ChatRoom = ({route}) => {
                           style={styles.memberItem}
                           onPress={() => {
                             setShowModal(false);
-                            if (item.id === user.uid) {
+                            if (item.id === user.id) {
                               navigation.navigate('Main', {
                                 screen: 'MyProfile',
                               });
@@ -190,7 +187,7 @@ const ChatRoom = ({route}) => {
                           />
                           <Text style={styles.memberName}>
                             {item.name}
-                            {item.id === user.uid && (
+                            {item.id === user.id && (
                               <Text style={styles.meBadge}>
                                 {' '}
                                 • {t('ChatRoom.me')}
@@ -208,7 +205,7 @@ const ChatRoom = ({route}) => {
                     }}
                   />
 
-                  {chat.admin === user.uid && (
+                  {chat.admin === user.id && (
                     <TouchableOpacity
                       style={styles.editGroupButton}
                       onPress={() => {
@@ -247,7 +244,7 @@ const ChatRoom = ({route}) => {
                     style={styles.goToButton}
                     onPress={() => {
                       setShowModal(false);
-                      if (otherUser.id === user.uid) {
+                      if (otherUser.id === user.id) {
                         navigation.navigate('Main', {
                           screen: 'MyProfile',
                         });

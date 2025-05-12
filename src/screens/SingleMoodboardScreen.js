@@ -34,7 +34,7 @@ const SingleMoodboardScreen = ({route, navigation}) => {
           <TouchableOpacity
             onPress={() =>
               navigation.navigate(
-                moodboard.creatorId === user.uid ? 'MyProfile' : 'UserProfile',
+                moodboard.creatorId === user.id ? 'MyProfile' : 'UserProfile',
                 {userId: moodboard.creatorId},
               )
             }>

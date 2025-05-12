@@ -39,7 +39,7 @@ const horizontalPadding = 20;
 const UserProfileScreen = ({route, navigation}) => {
   const {userId} = route.params;
   const {user: loggedInUser} = useContext(UserContext);
-  const currentUserId = loggedInUser.uid || loggedInUser.user?.uid;
+  const currentUserId = loggedInUser.id || loggedInUser.user?.id;
   const {t} = useTranslation();
   const [profileUser, setProfileUser] = useState(null);
   const [galleryDesigns, setGalleryDesigns] = useState([]);

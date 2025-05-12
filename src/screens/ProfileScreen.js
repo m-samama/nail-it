@@ -15,6 +15,7 @@ import {
   FlatList,
   Animated,
   Dimensions,
+  I18nManager,
 } from 'react-native';
 import {useFocusEffect} from '@react-navigation/native';
 import {UserContext} from '../context/UserContext';
@@ -36,8 +37,16 @@ const screenWidth = Dimensions.get('window').width;
 const horizontalPadding = 20;
 
 const ProfileScreen = ({navigation}) => {
-  const {user, setUser} = useContext(UserContext);
+  const {user} = useContext(UserContext);
+
   const {t} = useTranslation();
+  if (!user?.id) {
+    return (
+      <View style={styles.container}>
+        <Text style={styles.emptyText}>Loading...</Text>
+      </View>
+    );
+  }
   const isProfessional = user?.type === 'professional';
   const tabs = useMemo(
     () =>
@@ -59,29 +68,27 @@ const ProfileScreen = ({navigation}) => {
 
   useEffect(() => {
     const preloadGroupChats = async () => {
-      if (!user) return;
-      const groups = await getUserGroupChats(user.uid);
+      if (!user?.id) return;
+      const groups = await getUserGroupChats(user.id);
       setGroupChats(groups);
     };
     preloadGroupChats();
-  }, [user]);
+  }, [user?.id]);
 
   const fetchAllData = useCallback(async () => {
-    if (!user) return;
-    const userId = user.uid;
+    if (!user?.id) return;
+    const userId = user.id;
 
     try {
-      const [uploaded, liked, viewed, updatedUser] = await Promise.all([
+      const [uploaded, liked, viewed] = await Promise.all([
         getUserUploadedDesigns(userId),
         getLikedDesigns(userId),
         getViewedDesigns(userId),
-        getUserById(userId),
       ]);
 
       setGalleryDesigns(uploaded);
       setLikedDesigns(liked);
       setViewedDesigns(viewed);
-      setUser(prev => ({...prev, ...updatedUser}));
 
       if (user.nailCrewFollowing?.length) {
         const followersDetails = await Promise.all(
@@ -92,7 +99,7 @@ const ProfileScreen = ({navigation}) => {
     } catch (err) {
       console.error('Error fetching profile data:', err);
     }
-  }, [user, setUser]);
+  }, [user?.id, user?.nailCrewFollowing]);
 
   useFocusEffect(
     useCallback(() => {
@@ -281,7 +288,10 @@ const ProfileScreen = ({navigation}) => {
                 <Animated.View
                   style={[
                     styles.underline,
-                    {start: underlinePosition, width: tabWidth},
+                    {
+                      [I18nManager.isRTL ? 'right' : 'left']: underlinePosition,
+                      width: tabWidth,
+                    },
                   ]}
                 />
               </View>
@@ -358,8 +368,8 @@ const styles = StyleSheet.create({
   proBadge: {
     position: 'absolute',
     bottom: 0,
-    end: -10,
-    flexDirection: getFlexDirection('row'),
+    [I18nManager.isRTL ? 'left' : 'right']: -10,
+    flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: 'white',
     borderRadius: 12,
@@ -384,6 +394,7 @@ const styles = StyleSheet.create({
     height: 100,
     borderRadius: 50,
     backgroundColor: '#ddd',
+    [I18nManager.isRTL ? 'marginEnd' : '']: 15,
   },
   placeholderAvatar: {
     width: 100,
@@ -393,7 +404,7 @@ const styles = StyleSheet.create({
   },
   nameBioContainer: {
     flex: 1,
-    marginEnd: 15,
+    ...(I18nManager.isRTL ? {marginStart: 70} : {marginStart: 70}),
   },
   name: {
     fontSize: 22,

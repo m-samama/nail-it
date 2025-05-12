@@ -69,7 +69,7 @@ const LoginScreen = ({navigation}) => {
       console.log(userCredential);
       const authUser = userCredential.user;
       console.log(authUser);
-      const userDocData = await getUserDocument(authUser.uid);
+      const userDocData = await getUserDocument(authUser.id);
       console.log(userDocData);
 
       setUser({

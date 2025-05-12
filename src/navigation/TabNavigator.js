@@ -9,6 +9,7 @@ import {
   Platform,
   Dimensions,
 } from 'react-native';
+import {I18nManager} from 'react-native';
 
 // Screens
 import HomeScreen from '../screens/HomeScreen';
@@ -208,7 +209,7 @@ const TabNavigator = () => {
               return (
                 <View
                   style={{
-                    flexDirection: getFlexDirection('row'),
+                    flexDirection: 'row',
                     alignItems: 'center',
                     gap: 10,
                     marginEnd: 10,
@@ -267,7 +268,7 @@ export default TabNavigator;
 
 const styles = StyleSheet.create({
   headerLeftLogoSet: {
-    flexDirection: getFlexDirection('row'),
+    flexDirection: 'row',
     alignItems: 'center',
     paddingStart: 8, // ✅ Minimal safe left padding
     marginStart: 0, // ✅ Remove any built-in margins
@@ -288,7 +289,7 @@ const styles = StyleSheet.create({
   uploadButton: {
     position: 'absolute',
     top: -40,
-    start: '50%',
+    left: '50%',
     transform: [{translateX: -35}],
     width: 70,
     height: 70,

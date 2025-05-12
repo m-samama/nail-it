@@ -24,7 +24,7 @@ const MessageInput = ({chatId}) => {
     try {
       await sendMessage({
         chatId,
-        senderId: user.uid,
+        senderId: user.id,
         text,
         type: 'text',
         profileImage: user.profileImage,
@@ -47,7 +47,7 @@ const MessageInput = ({chatId}) => {
         );
         await sendMessage({
           chatId,
-          senderId: user.uid,
+          senderId: user.id,
           imageUrl,
           type: 'image',
           profileImage: user.profileImage,

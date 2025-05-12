@@ -48,7 +48,7 @@ const CreateGroupScreen = ({navigation}) => {
         ...(user?.nailCrewFollowing || []),
       ]);
       const usersData = await Promise.all(
-        Array.from(allIds).map(uid => getUserById(uid)),
+        Array.from(allIds).map(id => getUserById(id)),
       );
       const validUsers = usersData.filter(Boolean).map(u => ({
         id: u.id,
@@ -92,7 +92,7 @@ const CreateGroupScreen = ({navigation}) => {
     const randomImage =
       groupImages[Math.floor(Math.random() * groupImages.length)];
     const chatId = await createGroupChat(
-      user.uid,
+      user.id,
       selectedUsers,
       groupName,
       randomImage,

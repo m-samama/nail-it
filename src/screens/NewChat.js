@@ -33,7 +33,7 @@ const NewChat = ({navigation}) => {
       ]);
 
       const usersData = await Promise.all(
-        Array.from(allIds).map(uid => getUserById(uid)),
+        Array.from(allIds).map(id => getUserById(id)),
       );
 
       setUsers(usersData.filter(Boolean));
@@ -44,7 +44,7 @@ const NewChat = ({navigation}) => {
 
   const handleUserPress = useCallback(
     async selectedUser => {
-      const chatId = await createOrGetSingleChat(user.uid, selectedUser.id);
+      const chatId = await createOrGetSingleChat(user.id, selectedUser.id);
       if (chatId) {
         navigation.navigate('ChatRoom', {
           chatId,
@@ -52,7 +52,7 @@ const NewChat = ({navigation}) => {
         });
       }
     },
-    [navigation, user.uid],
+    [navigation, user.id],
   );
 
   const renderItem = useCallback(
@@ -86,7 +86,7 @@ const NewChat = ({navigation}) => {
         onUserSelect={async userId => {
           const selectedUser = await getUserById(userId);
           if (!selectedUser) return;
-          const chatId = await createOrGetSingleChat(user.uid, selectedUser.id);
+          const chatId = await createOrGetSingleChat(user.id, selectedUser.id);
           if (chatId) {
             navigation.navigate('ChatRoom', {
               chatId,

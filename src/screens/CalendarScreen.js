@@ -30,7 +30,7 @@ const CalendarScreen = ({route, navigation}) => {
 
   useEffect(() => {
     const fetchMaker = async () => {
-      const existingMaker = await getUserMaker(user.uid);
+      const existingMaker = await getUserMaker(user.id);
       if (existingMaker) {
         setMaker(existingMaker);
       }
@@ -49,7 +49,7 @@ const CalendarScreen = ({route, navigation}) => {
       const selectedUser = await getUserById(userId);
       if (!selectedUser) return;
 
-      await updateUserProfile(user.uid, {
+      await updateUserProfile(user.id, {
         lastNailAppointment: selectedDate,
         lastNailMaker: selectedUser,
       });
@@ -64,6 +64,7 @@ const CalendarScreen = ({route, navigation}) => {
       }, 10000);
     } catch (err) {
       console.error('🔥 Error saving maker:', err);
+
       Alert.alert('Error', 'Could not save nail artist.');
     }
   };
@@ -85,7 +86,7 @@ const CalendarScreen = ({route, navigation}) => {
               onPress={() =>
                 navigation.navigate('Home', {
                   screen: 'UserProfile',
-                  params: {userId: maker.uid},
+                  params: {userId: maker.id},
                 })
               }>
               {maker.name}
@@ -154,7 +155,7 @@ const CalendarScreen = ({route, navigation}) => {
                 style={styles.saveAnywayButton}
                 onPress={async () => {
                   try {
-                    await updateUserProfile(user.uid, {
+                    await updateUserProfile(user.id, {
                       lastNailAppointment: selectedDate,
                       lastNailMaker: null,
                     });

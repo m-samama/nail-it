@@ -22,10 +22,10 @@ const SavedScreen = ({navigation}) => {
   const {t} = useTranslation();
   const fetchLikedDesigns = useCallback(async () => {
     setLoading(true);
-    const designs = await getLikedDesigns(user.uid);
+    const designs = await getLikedDesigns(user.id);
     setLikedDesigns(designs);
     setLoading(false);
-  }, [user.uid]);
+  }, [user.id]);
 
   useEffect(() => {
     fetchLikedDesigns();

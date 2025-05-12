@@ -90,16 +90,16 @@ const MoodboardScreen = () => {
     setUploading(true);
     try {
       const uri = await viewShotRef.current.capture();
-      const filename = `moodboards/${auth().currentUser.uid}/${Date.now()}.jpg`;
+      const filename = `moodboards/${auth().currentUser.id}/${Date.now()}.jpg`;
       const ref = storage().ref(filename);
       await ref.putFile(uri);
       const downloadURL = await ref.getDownloadURL();
 
       await firestore().collection('moodboards').add({
-        userId: auth().currentUser.uid,
+        userId: auth().currentUser.id,
         creatorName: user.name,
         creatorCountry: user.country,
-        creatorId: user.uid,
+        creatorId: user.id,
         imageUrl: downloadURL,
         templateName: selectedTemplate.name,
         createdAt: firestore.FieldValue.serverTimestamp(),

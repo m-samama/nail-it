@@ -22,20 +22,34 @@ import EditGroupScreen from './src/screens/EditGroupScreen';
 import MoodboardScreen from './src/screens/MoodboardScreen';
 import SingleDesignScreen from './src/screens/SingleDesignScreen';
 import InstructionsScreen from './src/screens/InstructionsScreen';
+import PushNotification from 'react-native-push-notification';
 
 const Stack = createNativeStackNavigator();
 
 const App = () => {
-  const [isLoading, setIsLoading] = useState(true);
-  const {user, setUser} = useContext(UserContext);
-
+  const {user, isContextReady} = useContext(UserContext);
   useEffect(() => {
-    // Listen to authentication state changes
-    const unsubscribe = checkUserAuth(setUser, setIsLoading);
-    return () => unsubscribe();
-  }, [setUser]);
-  // Show a loading spinner until auth state is checked
-  if (isLoading) {
+    PushNotification.configure({
+      onNotification: function (notification) {
+        console.log('NOTIFICATION:', notification);
+      },
+      requestPermissions: true,
+    });
+
+    // Optional: create notification channels for Android
+    PushNotification.createChannel(
+      {
+        channelId: 'nailit-reminders', // required for Android 8.0+
+        channelName: 'Nail It Reminders',
+        channelDescription: 'Reminders for nail appointments',
+        importance: 4,
+        vibrate: true,
+      },
+      created => console.log(`🔔 Notification channel created: ${created}`),
+    );
+  }, []); // Runs only once on mount
+
+  if (!isContextReady) {
     return <Spinner />;
   }
 

@@ -64,7 +64,7 @@ const Header = ({isFollowing, onFollowToggle, previousScreen}) => {
         setHeaderIcon(backIcon);
         break;
       case 'UserProfile':
-        setHeaderText('');
+        setHeaderText(t('Header.inspirations'));
         setHeaderIcon(backIcon);
         break;
       case 'FollowersList':
@@ -198,7 +198,7 @@ const styles = StyleSheet.create({
   },
   iconContainer: {
     position: 'absolute',
-    end: 20, // ✅ Aligns back button to the left
+    start: 20, // ✅ Aligns back button to the left
   },
   editIconContainer: {
     position: 'absolute',
@@ -206,6 +206,6 @@ const styles = StyleSheet.create({
   },
   followContainer: {
     position: 'absolute',
-    end: 5,
+    start: 5,
   },
 });

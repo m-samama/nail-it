@@ -443,3 +443,9 @@ export const getUserMaker = async userId => {
     return null;
   }
 };
+
+export const updateDesignTags = async (designId, tagsArray) => {
+  await firestore().collection('designs').doc(designId).update({
+    tags: tagsArray,
+  });
+};

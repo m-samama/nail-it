@@ -20,7 +20,7 @@ const MessageBubble = ({
   onImagePress,
 }) => {
   const {user} = useContext(UserContext);
-  const currentUserId = user.uid;
+  const currentUserId = user.id;
 
   const canDelete =
     message.senderId === currentUserId ||

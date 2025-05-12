@@ -1,5 +1,5 @@
 import {auth, firestore} from '../firebase';
-import {getUserDocument, createUserDocument} from './firestore';
+import {getUserDocument, createUserDocument, getUserById} from './firestore';
 import {GoogleSignin} from '../firebase';
 import i18n from '../i18n/i18n';
 import {I18nManager} from 'react-native';
@@ -69,7 +69,7 @@ export const loginWithGoogle = async setUser => {
     const {user} = signInResponse;
     console.log('✅ Google Sign-in Successful:', user);
 
-    let userDoc = await getUserDocument(user.uid);
+    let userDoc = await getUserById(user.id);
 
     if (!userDoc) {
       const userData = {
@@ -79,13 +79,11 @@ export const loginWithGoogle = async setUser => {
         createdAt: firestore.FieldValue.serverTimestamp(),
       };
 
-      await createUserDocument(user.uid, userData);
+      await createUserDocument(user.id, userData);
       userDoc = userData;
     }
 
     setUser({
-      uid: user.uid,
-      email: user.email,
       ...userDoc,
     });
 

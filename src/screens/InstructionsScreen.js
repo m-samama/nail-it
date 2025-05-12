@@ -32,7 +32,7 @@ const InstructionsScreen = ({navigation}) => {
       setCurrentStep(prevStep => prevStep + 1);
     } else {
       try {
-        const success = await updateUserHasSeenInstructions(user.uid);
+        const success = await updateUserHasSeenInstructions(user.id);
         if (success) {
           setUser(prevUser => ({...prevUser, hasSeenInstructions: true}));
           navigation.replace('HomeMain');

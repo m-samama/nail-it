@@ -91,7 +91,7 @@
     "confirm": "Confirm",
     "cleared": "Cleared"
   },
-  "EditProfileScreen": {
+  "EditProfile": {
     "profile_updated": "Profile updated",
     "your_changes_have_been_saved": "Your changes have been saved",
     "enter_your_name": "Enter your name",
@@ -152,7 +152,7 @@
     "save_to_my_profile_only": "Save to my profile only",
     "enter_design_title": "Enter design title",
     "design_title": "Design title",
-    "enter_tags": "Enter tags separated by commas, e.g green nails, glossy finish, red ,",
+    "enter_tags": "Enter tags",
     "succesfully": "Successfully!",
     "design": "Design",
     "downloading_image": "Downloading Image...",
