@@ -197,14 +197,14 @@ const styles = StyleSheet.create({
   },
   iconContainer: {
     position: 'absolute',
-    left: 20, // ✅ Aligns back button to the left
+    end: 20, // ✅ Aligns back button to the left
   },
   editIconContainer: {
     position: 'absolute',
-    right: 20, // ✅ Moves edit button to the far right
+    end: 20, // ✅ Moves edit button to the far right
   },
   followContainer: {
     position: 'absolute',
-    right: 5,
+    end: 5,
   },
 });

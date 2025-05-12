@@ -342,7 +342,7 @@ const styles = StyleSheet.create({
   imageIconContainer: {
     position: 'absolute',
     bottom: 12,
-    right: 8,
+    end: 8,
     width: 32,
     height: 32,
     borderRadius: 16,
@@ -357,7 +357,7 @@ const styles = StyleSheet.create({
   mainIconContainer: {
     position: 'absolute',
     bottom: 20,
-    right: 0,
+    end: 0,
     backgroundColor: '#C85D7C',
     paddingEnd: 10,
     paddingStart: 10,
@@ -370,7 +370,7 @@ const styles = StyleSheet.create({
   animatedHeart: {
     position: 'absolute',
     top: '40%',
-    left: '40%',
+    start: '40%',
     width: 40,
     height: 40,
     zIndex: 10,

@@ -280,7 +280,7 @@ const ProfileScreen = ({navigation}) => {
                 <Animated.View
                   style={[
                     styles.underline,
-                    {left: underlinePosition, width: tabWidth},
+                    {start: underlinePosition, width: tabWidth},
                   ]}
                 />
               </View>
@@ -295,7 +295,7 @@ const ProfileScreen = ({navigation}) => {
         ListEmptyComponent={
           <View style={styles.emptyContainer}>
             <Text style={styles.emptyText}>
-              {t('ProfileScreen.con_content_yet')}
+              {t('ProfileScreen.no_content_yet')}
             </Text>
           </View>
         }
@@ -357,7 +357,7 @@ const styles = StyleSheet.create({
   proBadge: {
     position: 'absolute',
     bottom: 0,
-    right: -10,
+    end: -10,
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: 'white',

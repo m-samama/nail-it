@@ -96,7 +96,7 @@ const styles = StyleSheet.create({
   timestamp: {
     fontSize: 10,
     color: 'black',
-    textAlign: 'right',
+    textAlign: 'end',
     marginTop: 4,
   },
   messageImage: {

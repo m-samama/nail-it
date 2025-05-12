@@ -266,7 +266,7 @@ const styles = StyleSheet.create({
   cameraIcon: {
     position: 'absolute',
     bottom: 0,
-    right: 0,
+    end: 0,
     backgroundColor: 'white',
     borderRadius: 20,
     padding: 5,
@@ -327,7 +327,7 @@ const styles = StyleSheet.create({
   charCount: {
     position: 'absolute',
     bottom: 5,
-    right: 10,
+    end: 10,
     fontSize: 12,
     color: 'gray',
   },

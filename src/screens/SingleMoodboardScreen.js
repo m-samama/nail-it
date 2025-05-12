@@ -75,7 +75,7 @@ const styles = StyleSheet.create({
   mainIconContainer: {
     position: 'absolute',
     bottom: 20,
-    right: 0,
+    end: 0,
     backgroundColor: '#C85D7C',
     paddingEnd: 10,
     paddingStart: 10,

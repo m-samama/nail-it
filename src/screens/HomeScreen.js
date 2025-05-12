@@ -202,7 +202,7 @@ const HomeScreen = ({navigation}) => {
                   styles.underline,
                   {
                     width: tabWidth - 20,
-                    left: underlinePosition,
+                    start: underlinePosition,
                     opacity: 1,
                   },
                 ]}
@@ -304,8 +304,8 @@ const styles = StyleSheet.create({
   imageOverlay: {
     position: 'absolute',
     top: 0,
-    left: 0,
-    right: 0,
+    start: 0,
+    end: 0,
     bottom: 0,
     justifyContent: 'center',
     alignItems: 'center',
@@ -316,7 +316,7 @@ const styles = StyleSheet.create({
   iconContainer: {
     position: 'absolute',
     bottom: 8,
-    right: 8,
+    end: 8,
     width: 32,
     height: 32,
     borderRadius: 16,
@@ -331,7 +331,7 @@ const styles = StyleSheet.create({
   iconContainer2: {
     position: 'absolute',
     bottom: 45,
-    right: 8,
+    end: 8,
     width: 32,
     height: 32,
     borderRadius: 16,

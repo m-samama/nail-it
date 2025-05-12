@@ -406,7 +406,7 @@ const styles = StyleSheet.create({
   modalClose: {
     position: 'absolute',
     top: 12,
-    right: 12,
+    end: 12,
     zIndex: 10,
   },
   modalCloseText: {
@@ -460,7 +460,7 @@ const styles = StyleSheet.create({
   },
   backButton: {
     position: 'absolute',
-    left: 14,
+    start: 14,
     zIndex: 10,
     padding: 4,
   },

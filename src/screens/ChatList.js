@@ -247,7 +247,7 @@ const styles = StyleSheet.create({
     width: 50,
     height: 50,
     borderRadius: 25,
-    marginRight: 12,
+    marginEnd: 12,
   },
   chatTextBubble: {
     borderRadius: 20,
@@ -267,7 +267,7 @@ const styles = StyleSheet.create({
   },
   unreadBadge: {
     position: 'absolute',
-    right: 15,
+    end: 15,
     top: 20,
     backgroundColor: '#C85D7C',
     width: 22,

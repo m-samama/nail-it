@@ -223,7 +223,7 @@ const styles = StyleSheet.create({
   },
   menuButtonLeft: {
     position: 'absolute',
-    left: 20,
+    start: 20,
     top: 20,
     alignItems: 'center',
   },
@@ -235,7 +235,7 @@ const styles = StyleSheet.create({
   },
   menuButtonRight: {
     position: 'absolute',
-    right: 20,
+    end: 20,
     top: 20,
     alignItems: 'center',
   },

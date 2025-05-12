@@ -220,7 +220,7 @@ const UserProfileScreen = ({route, navigation}) => {
                 <Animated.View
                   style={[
                     styles.underline,
-                    {left: underlinePosition, width: tabWidth},
+                    {start: underlinePosition, width: tabWidth},
                   ]}
                 />
               </View>
@@ -277,7 +277,7 @@ const styles = StyleSheet.create({
   proBadge: {
     position: 'absolute',
     bottom: 0,
-    right: -10,
+    end: -10,
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: 'white',

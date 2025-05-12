@@ -287,7 +287,7 @@ const styles = StyleSheet.create({
   uploadButton: {
     position: 'absolute',
     top: -40,
-    left: '50%',
+    start: '50%',
     transform: [{translateX: -35}],
     width: 70,
     height: 70,
@@ -300,8 +300,8 @@ const styles = StyleSheet.create({
   tabBarBackground: {
     position: 'absolute',
     bottom: 0,
-    left: 0,
-    right: 0,
+    start: 0,
+    end: 0,
     backgroundColor: 'rgba(255,255,255,0.9)', // ✅ soft white glow
     height: Platform.OS === 'ios' ? 80 : 60,
     borderTopLeftRadius: 20,

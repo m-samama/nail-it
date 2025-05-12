@@ -123,7 +123,7 @@ const styles = StyleSheet.create({
   iconContainer: {
     position: 'absolute',
     bottom: 8,
-    right: 8,
+    end: 8,
     width: 32,
     height: 32,
     borderRadius: 16,
@@ -138,7 +138,7 @@ const styles = StyleSheet.create({
   iconContainer2: {
     position: 'absolute',
     bottom: 45,
-    right: 8,
+    end: 8,
     width: 32,
     height: 32,
     borderRadius: 16,
