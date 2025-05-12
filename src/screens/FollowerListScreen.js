@@ -202,13 +202,13 @@ const styles = StyleSheet.create({
     width: 50,
     height: 50,
     borderRadius: 25,
-    marginRight: 10,
+    marginEnd: 10,
     backgroundColor: '#ddd',
   },
   followerName: {
     fontSize: 18,
     fontWeight: '300',
     flex: 1,
-    marginLeft: 10,
+    marginStart: 10,
   },
 });

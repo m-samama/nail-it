@@ -339,7 +339,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    marginRight: 12,
+    marginEnd: 12,
     backgroundColor: '#ccc',
   },
   headerTitle: {
@@ -418,7 +418,7 @@ const styles = StyleSheet.create({
     height: 40,
     borderRadius: 20,
     backgroundColor: '#ccc',
-    marginRight: 10,
+    marginEnd: 10,
   },
   memberName: {
     fontSize: 15,

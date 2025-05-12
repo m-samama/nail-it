@@ -241,7 +241,7 @@ const UserProfileScreen = ({route, navigation}) => {
         }
         renderItem={({item, index}) => (
           <TouchableOpacity
-            style={[styles.designCard, index % 3 === 2 && {marginRight: 0}]}
+            style={[styles.designCard, index % 3 === 2 && {marginEnd: 0}]}
             onPress={() =>
               navigation.navigate('SingleDesign', {
                 design: item,
@@ -271,7 +271,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     height: 100,
-    marginRight: 10,
+    marginEnd: 10,
   },
   avatarWrapper: {position: 'relative'},
   proBadge: {
@@ -286,7 +286,7 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
     elevation: 4,
   },
-  proText: {fontSize: 10, fontWeight: 'bold', marginLeft: 2, color: '#C85D7C'},
+  proText: {fontSize: 10, fontWeight: 'bold', marginStart: 2, color: '#C85D7C'},
   avatar: {width: 100, height: 100, borderRadius: 50, backgroundColor: '#ddd'},
   placeholderAvatar: {
     width: 100,
@@ -294,7 +294,7 @@ const styles = StyleSheet.create({
     borderRadius: 50,
     backgroundColor: '#ccc',
   },
-  nameBioContainer: {flex: 1, marginLeft: 15},
+  nameBioContainer: {flex: 1, marginStart: 15},
   name: {fontSize: 22, fontWeight: 'bold'},
   bio: {fontSize: 14, color: 'gray', marginTop: 5},
   followContainer: {
@@ -323,7 +323,7 @@ const styles = StyleSheet.create({
     borderRadius: 5,
   },
   row: {justifyContent: 'flex-start', paddingHorizontal: 5, paddingBottom: 5},
-  designCard: {width: '32%', aspectRatio: 1, marginBottom: 10, marginRight: 10},
+  designCard: {width: '32%', aspectRatio: 1, marginBottom: 10, marginEnd: 10},
   image: {width: '100%', height: '100%', borderRadius: 10},
   emptyContainer: {
     flex: 1,

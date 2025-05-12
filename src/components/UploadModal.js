@@ -155,6 +155,6 @@ const styles = StyleSheet.create({
   optionText: {
     fontSize: 16,
     color: 'white',
-    marginLeft: 10,
+    marginStart: 10,
   },
 });

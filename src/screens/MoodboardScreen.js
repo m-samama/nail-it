@@ -238,7 +238,7 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   templateThumbnailCard: {
-    marginRight: 12,
+    marginEnd: 12,
     alignItems: 'center',
     borderRadius: 10,
     overflow: 'hidden',

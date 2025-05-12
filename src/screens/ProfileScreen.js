@@ -302,7 +302,7 @@ const ProfileScreen = ({navigation}) => {
         renderItem={({item, index}) => (
           <>
             <TouchableOpacity
-              style={[styles.designCard, index % 3 === 2 && {marginRight: 0}]}
+              style={[styles.designCard, index % 3 === 2 && {marginEnd: 0}]}
               onPress={() =>
                 navigation.navigate('Home', {
                   screen: 'SingleMoodboard',
@@ -313,7 +313,7 @@ const ProfileScreen = ({navigation}) => {
             </TouchableOpacity>
 
             <TouchableOpacity
-              style={[styles.designCard, index % 3 === 2 && {marginRight: 0}]}
+              style={[styles.designCard, index % 3 === 2 && {marginEnd: 0}]}
               onPress={() =>
                 navigation.navigate('Home', {
                   screen: 'SingleDesign',
@@ -369,14 +369,14 @@ const styles = StyleSheet.create({
   proText: {
     fontSize: 10,
     fontWeight: 'bold',
-    marginLeft: 2,
+    marginStart: 2,
     color: '#C85D7C',
   },
   iconColumn: {
     justifyContent: 'space-between',
     alignItems: 'center',
     height: 100,
-    marginRight: 10,
+    marginEnd: 10,
   },
   avatar: {
     width: 100,
@@ -392,7 +392,7 @@ const styles = StyleSheet.create({
   },
   nameBioContainer: {
     flex: 1,
-    marginLeft: 15,
+    marginEnd: 15,
   },
   name: {
     fontSize: 22,
@@ -436,7 +436,7 @@ const styles = StyleSheet.create({
   },
   followerCard: {
     alignItems: 'center',
-    marginRight: 15,
+    marginEnd: 15,
   },
   followerAvatar: {
     width: 50,
@@ -483,7 +483,7 @@ const styles = StyleSheet.create({
     width: '32%',
     aspectRatio: 1,
     marginBottom: 10,
-    marginRight: 10,
+    marginEnd: 10,
   },
   image: {
     width: '100%',

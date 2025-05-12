@@ -205,7 +205,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    marginRight: 10,
+    marginEnd: 10,
   },
   welcomeText: {
     fontSize: 14,
@@ -294,7 +294,7 @@ const styles = StyleSheet.create({
     padding: 3,
   },
   backButton: {
-    marginRight: 10,
+    marginEnd: 10,
   },
 
   backIcon: {

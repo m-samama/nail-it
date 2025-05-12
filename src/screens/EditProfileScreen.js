@@ -280,7 +280,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: 'bold',
     marginBottom: 5,
-    marginLeft: 30,
+    marginStart: 30,
   },
   input: {
     width: '85%',

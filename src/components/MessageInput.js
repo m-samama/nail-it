@@ -109,15 +109,15 @@ const styles = StyleSheet.create({
   },
   icon: {
     fontSize: 22,
-    marginRight: 10,
+    marginEnd: 10,
   },
   sendButton: {
     fontSize: 20,
     color: '#C85D7C',
-    marginLeft: 10,
+    marginStart: 10,
     fontWeight: 'bold',
   },
   spinner: {
-    marginLeft: 10,
+    marginStart: 10,
   },
 });

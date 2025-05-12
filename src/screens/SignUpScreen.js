@@ -176,7 +176,7 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
   },
   termsText: {
-    marginLeft: 8,
+    marginStart: 8,
     fontSize: 16,
     textAlign: 'center',
   },

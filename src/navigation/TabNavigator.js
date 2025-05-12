@@ -210,7 +210,7 @@ const TabNavigator = () => {
                     flexDirection: 'row',
                     alignItems: 'center',
                     gap: 10,
-                    marginRight: 10,
+                    marginEnd: 10,
                   }}>
                   <SearchIcon />
                   <HeaderMessageIcon />
@@ -268,8 +268,8 @@ const styles = StyleSheet.create({
   headerLeftLogoSet: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingLeft: 8, // ✅ Minimal safe left padding
-    marginLeft: 0, // ✅ Remove any built-in margins
+    paddingStart: 8, // ✅ Minimal safe left padding
+    marginStart: 0, // ✅ Remove any built-in margins
     // paddingTop: 6, // ✅ Top breathing room
     // paddingBottom: 6,
   },
@@ -316,6 +316,6 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.3,
     shadowRadius: 4,
     elevation: 4, // Android
-    marginRight: 4,
+    marginEnd: 4,
   },
 });
