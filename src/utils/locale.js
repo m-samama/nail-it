@@ -7,6 +7,14 @@ export const isRTL = I18nManager.isRTL;
 
 export const getFontFamily = () => (isHebrew ? 'NotoSans-Regular' : 'System');
 
+export const getTextStyle = () => {
+  return {
+    fontFamily: getFontFamily(),
+    lineHeight: isHebrew ? 20 : undefined,
+    letterSpacing: isHebrew ? -0.01 : 0,
+    textAlign: 'start',
+  };
+};
 export const getFlexDirection = base =>
   base === 'row'
     ? isRTL
@@ -25,14 +33,3 @@ export const getFlexDirection = base =>
       ? 'column'
       : 'column-reverse'
     : base; // fallback for custom cases
-
-export const getTextAlign = () => (isRTL ? 'right' : 'left');
-
-export const getAlign = (base = 'flex-start') =>
-  isRTL
-    ? base === 'flex-start'
-      ? 'flex-end'
-      : base === 'flex-end'
-      ? 'flex-start'
-      : base
-    : base;

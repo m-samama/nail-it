@@ -1,9 +1,10 @@
 import {StyleSheet} from 'react-native';
-import {getFontFamily, isRTL} from '../../utils/locale';
+import {getFontFamily, getTextStyle, isRTL} from '../../utils/locale';
 
 const baseText = {
   fontFamily: getFontFamily(),
   textAlign: isRTL ? 'right' : 'left',
+  lineHeight: -0.01,
 };
 const generalStyles = StyleSheet.create({
   // Container Styles ----------------------------------------
