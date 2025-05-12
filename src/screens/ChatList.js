@@ -18,6 +18,7 @@ import backIcon from '../assets/icons/goBackIcon.png';
 import plusIcon from '../assets/icons/plusIcon.png';
 import AppIcon from '../components/AppIcon';
 import {useTranslation} from 'react-i18next';
+import {getFlexDirection} from '../utils/locale';
 const ChatList = ({navigation}) => {
   const {user} = useContext(UserContext);
   const [chats, setChats] = useState([]);
@@ -192,7 +193,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
   },
   header: {
-    flexDirection: 'row',
+    flexDirection: getFlexDirection('row'),
     alignItems: 'center',
     padding: 15,
     backgroundColor: '#F0F0F0',
@@ -216,7 +217,7 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
   },
   chatButtons: {
-    flexDirection: 'row',
+    flexDirection: getFlexDirection('row'),
     gap: 8,
   },
   chatButton: {
@@ -230,7 +231,7 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
   },
   chatItem: {
-    flexDirection: 'row',
+    flexDirection: getFlexDirection('row'),
     alignItems: 'center',
     padding: 12,
     marginHorizontal: 16,
@@ -351,7 +352,7 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
   centerSection: {
-    flexDirection: 'row',
+    flexDirection: getFlexDirection('row'),
     alignItems: 'center',
     gap: 10,
     flex: 1,

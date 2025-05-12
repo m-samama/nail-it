@@ -16,6 +16,7 @@ import AppIcon from '../components/AppIcon';
 import dots from '../assets/icons/3dots.png';
 import {useSmartBack} from '../navigation/navigationHelpers';
 import {useTranslation} from 'react-i18next';
+import {getFlexDirection} from '../utils/locale';
 const FollowersListScreen = ({route, navigation}) => {
   const {user: loggedInUser, setUser} = useContext(UserContext);
   const {t} = useTranslation();
@@ -192,7 +193,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
   },
   followerCard: {
-    flexDirection: 'row',
+    flexDirection: getFlexDirection('row'),
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingVertical: 12,

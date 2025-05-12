@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import firestore from '@react-native-firebase/firestore';
 import {useTranslation} from 'react-i18next';
+import {getFlexDirection} from '../utils/locale';
 const SearchBar = ({onUserSelect, onNoResults}) => {
   const [query, setQuery] = useState('');
   const [results, setResults] = useState([]);
@@ -124,7 +125,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   resultItem: {
-    flexDirection: 'row',
+    flexDirection: getFlexDirection('row'),
     alignItems: 'center',
     paddingVertical: 10,
     borderBottomWidth: 1,

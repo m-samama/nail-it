@@ -51,6 +51,7 @@ import ProfessionalSchedulerRedirect from './ProfessionalSchedulerRedirect';
 import AppointmentRequestScreen from '../screens/AppointmentRequestScreen';
 import SingleMoodboardScreen from '../screens/SingleMoodboardScreen';
 import SearchIcon from '../components/SearchIcon';
+import {getFlexDirection} from '../utils/locale';
 
 const Tab = createBottomTabNavigator();
 const HomeStack = createStackNavigator();
@@ -207,7 +208,7 @@ const TabNavigator = () => {
               return (
                 <View
                   style={{
-                    flexDirection: 'row',
+                    flexDirection: getFlexDirection('row'),
                     alignItems: 'center',
                     gap: 10,
                     marginEnd: 10,
@@ -266,7 +267,7 @@ export default TabNavigator;
 
 const styles = StyleSheet.create({
   headerLeftLogoSet: {
-    flexDirection: 'row',
+    flexDirection: getFlexDirection('row'),
     alignItems: 'center',
     paddingStart: 8, // ✅ Minimal safe left padding
     marginStart: 0, // ✅ Remove any built-in margins

@@ -32,6 +32,7 @@ import AppIcon from '../components/AppIcon';
 import schedularIcon from '../assets/icons/schedular.png';
 import starIcon from '../assets/icons/star.png';
 import {useTranslation} from 'react-i18next';
+import {getFlexDirection} from '../utils/locale';
 const screenWidth = Dimensions.get('window').width;
 const horizontalPadding = 20;
 
@@ -262,7 +263,7 @@ const styles = StyleSheet.create({
   container: {flex: 1, backgroundColor: '#fff'},
   loadingContainer: {flex: 1, justifyContent: 'center', alignItems: 'center'},
   profileHeader: {
-    flexDirection: 'row',
+    flexDirection: getFlexDirection('row'),
     alignItems: 'center',
     marginVertical: 20,
     paddingHorizontal: 15,
@@ -278,7 +279,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     bottom: 0,
     end: -10,
-    flexDirection: 'row',
+    flexDirection: getFlexDirection('row'),
     alignItems: 'center',
     backgroundColor: 'white',
     borderRadius: 12,
@@ -298,14 +299,14 @@ const styles = StyleSheet.create({
   name: {fontSize: 22, fontWeight: 'bold'},
   bio: {fontSize: 14, color: 'gray', marginTop: 5},
   followContainer: {
-    flexDirection: 'row',
+    flexDirection: getFlexDirection('row'),
     justifyContent: 'center',
     marginBottom: 10,
   },
   followText: {marginHorizontal: 15, fontSize: 14, fontWeight: 'bold'},
   tabsWrapper: {marginTop: 30, marginBottom: 20},
   navContainer: {
-    flexDirection: 'row',
+    flexDirection: getFlexDirection('row'),
     justifyContent: 'center',
     alignItems: 'flex-end',
     position: 'relative',

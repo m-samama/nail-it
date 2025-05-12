@@ -26,6 +26,7 @@ import {SafeAreaView} from 'react-native-safe-area-context';
 import {useNavigation} from '@react-navigation/native';
 import backIcon from '../assets/icons/goBackIcon.png';
 import {useTranslation} from 'react-i18next';
+import {getFlexDirection} from '../utils/locale';
 const ChatRoom = ({route}) => {
   const {chatId, chatName} = route.params;
   const {user} = useContext(UserContext);
@@ -323,7 +324,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
   },
   header: {
-    flexDirection: 'row',
+    flexDirection: getFlexDirection('row'),
     alignItems: 'center',
     padding: 14,
     borderBottomWidth: 1,
@@ -332,7 +333,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   headerInfo: {
-    flexDirection: 'row',
+    flexDirection: getFlexDirection('row'),
     alignItems: 'center',
   },
   headerImage: {
@@ -449,7 +450,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
   },
   memberItem: {
-    flexDirection: 'row',
+    flexDirection: getFlexDirection('row'),
     alignItems: 'center',
     paddingVertical: 12,
     paddingHorizontal: 16,

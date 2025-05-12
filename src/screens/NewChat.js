@@ -20,6 +20,7 @@ import {createOrGetSingleChat} from '../utils/chatService';
 import Header from '../components/Header';
 import SearchBar from '../components/SearchBar';
 import {useTranslation} from 'react-i18next';
+import {getFlexDirection} from '../utils/locale';
 const NewChat = ({navigation}) => {
   const {user} = useContext(UserContext);
   const [users, setUsers] = useState([]);
@@ -127,7 +128,7 @@ const styles = StyleSheet.create({
     paddingBottom: 20,
   },
   chatItem: {
-    flexDirection: 'row',
+    flexDirection: getFlexDirection('row'),
     alignItems: 'center',
     padding: 12,
     marginHorizontal: 16,
@@ -171,7 +172,7 @@ const styles = StyleSheet.create({
     borderRadius: 15,
     paddingHorizontal: 8,
     paddingVertical: 5,
-    flexDirection: 'row',
+    flexDirection: getFlexDirection('row'),
     alignItems: 'center',
     justifyContent: 'center',
   },

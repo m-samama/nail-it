@@ -14,6 +14,7 @@ import {
 import {useNavigation} from '@react-navigation/native';
 import firestore from '@react-native-firebase/firestore';
 import {useTranslation} from 'react-i18next';
+import {getFlexDirection} from '../utils/locale';
 const SearchIcon = ({onUserSelect = null}) => {
   const [modalVisible, setModalVisible] = useState(false);
   const [query, setQuery] = useState('');
@@ -180,7 +181,7 @@ const styles = StyleSheet.create({
     shadowOffset: {width: 0, height: 4},
   },
   header: {
-    flexDirection: 'row',
+    flexDirection: getFlexDirection('row'),
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: 16,
@@ -209,7 +210,7 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   userItem: {
-    flexDirection: 'row',
+    flexDirection: getFlexDirection('row'),
     alignItems: 'center',
     padding: 12,
     marginBottom: 10,

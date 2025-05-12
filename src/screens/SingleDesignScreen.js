@@ -33,6 +33,7 @@ import Spinner from '../components/Spinner';
 import firestore from '@react-native-firebase/firestore';
 import {useSmartBack} from '../navigation/navigationHelpers';
 import {useTranslation} from 'react-i18next';
+import {getFlexDirection} from '../utils/locale';
 const SingleDesignScreen = ({route, navigation}) => {
   const {design, previousScreen} = route.params || {};
   useSmartBack();
@@ -332,7 +333,7 @@ const styles = StyleSheet.create({
     resizeMode: 'cover',
   },
   infoContainer: {
-    flexDirection: 'row',
+    flexDirection: getFlexDirection('row'),
     justifyContent: 'space-between',
     alignItems: 'center',
     width: '100%',
@@ -377,7 +378,7 @@ const styles = StyleSheet.create({
   },
   iconContainer: {
     flex: 0.3,
-    flexDirection: 'row',
+    flexDirection: getFlexDirection('row'),
     alignSelf: 'flex-start',
     justifyContent: 'space-evenly',
   },

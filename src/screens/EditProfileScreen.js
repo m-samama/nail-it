@@ -232,6 +232,7 @@ const EditProfileScreen = ({navigation}) => {
         data={[]}
         keyExtractor={() => 'dummy'}
       />
+      align
     </View>
   );
 };

@@ -13,6 +13,7 @@ import AppIcon from './AppIcon';
 import backIcon from '../assets/icons/goBackIcon.png';
 import editIcon from '../assets/icons/editIcon.png';
 import {useTranslation} from 'react-i18next';
+import {getFlexDirection} from '../utils/locale';
 const Header = ({isFollowing, onFollowToggle, previousScreen}) => {
   const {user} = useContext(UserContext);
   const nav = useNavigation();
@@ -190,7 +191,7 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   headerContent: {
-    flexDirection: 'row',
+    flexDirection: getFlexDirection('row'),
     alignItems: 'center',
     justifyContent: 'center', // ✅ Centers the text
     width: '100%',

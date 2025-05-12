@@ -14,6 +14,7 @@ import {useSmartBack} from '../navigation/navigationHelpers';
 import Header from '../components/Header';
 import SearchBar from '../components/SearchBar';
 import {useTranslation} from 'react-i18next';
+import {getFlexDirection} from '../utils/locale';
 const CalendarScreen = ({route, navigation}) => {
   useSmartBack();
   const {user} = useContext(UserContext);
@@ -209,7 +210,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   modalHeader: {
-    flexDirection: 'row',
+    flexDirection: getFlexDirection('row'),
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: 10,

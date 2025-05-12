@@ -12,6 +12,7 @@ import {sendMessage} from '../utils/chatService';
 import {launchImageLibrary} from 'react-native-image-picker';
 import {uploadFile} from '../utils/storage';
 import {useTranslation} from 'react-i18next';
+import {getFlexDirection} from '../utils/locale';
 const MessageInput = ({chatId}) => {
   const {user} = useContext(UserContext);
   const [text, setText] = useState('');
@@ -91,7 +92,7 @@ export default MessageInput;
 
 const styles = StyleSheet.create({
   inputContainer: {
-    flexDirection: 'row',
+    flexDirection: getFlexDirection('row'),
     alignItems: 'center',
     backgroundColor: '#F4EAEA',
     paddingHorizontal: 12,

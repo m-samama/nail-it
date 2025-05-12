@@ -15,6 +15,7 @@ import passwordIcon from '../assets/icons/password.png';
 import hashIcon from '../assets/icons/hashtag.png';
 import AppIcon from '../components/AppIcon';
 import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
+import {getFlexDirection} from '../utils/locale';
 
 const SignUpScreen = ({navigation}) => {
   const [email, setEmail] = useState('');
@@ -154,7 +155,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
   },
   checkboxRow: {
-    flexDirection: 'row',
+    flexDirection: getFlexDirection('row'),
     textAlign: 'center',
     justifyContent: 'start',
   },

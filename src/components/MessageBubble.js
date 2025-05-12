@@ -10,6 +10,7 @@ import {
 import {UserContext} from '../context/UserContext';
 import {deleteMessage} from '../utils/chatService';
 import {useTranslation} from 'react-i18next';
+import {getFlexDirection} from '../utils/locale';
 const MessageBubble = ({
   message,
   isOwn,
@@ -106,7 +107,7 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   messageRow: {
-    flexDirection: 'row',
+    flexDirection: getFlexDirection('row'),
     marginBottom: 10,
     marginHorizontal: 12,
     alignItems: 'flex-end',
@@ -114,7 +115,7 @@ const styles = StyleSheet.create({
   },
   messageRowOwn: {
     alignSelf: 'flex-end',
-    flexDirection: 'row-reverse',
+    flexDirection: getFlexDirection('row-reverse'),
   },
   messageRowOther: {
     alignSelf: 'flex-start',

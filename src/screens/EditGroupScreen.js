@@ -26,6 +26,7 @@ import Spinner from '../components/Spinner';
 import Header from '../components/Header';
 import SearchBar from '../components/SearchBar'; // ✅ Reuse existing
 import {useTranslation} from 'react-i18next';
+import {getFlexDirection} from '../utils/locale';
 const EditGroupScreen = () => {
   const {user} = useContext(UserContext);
   const navigation = useNavigation();
@@ -267,7 +268,7 @@ const styles = StyleSheet.create({
     marginHorizontal: 20,
   },
   userItem: {
-    flexDirection: 'row',
+    flexDirection: getFlexDirection('row'),
     alignItems: 'center',
     padding: 14,
     marginHorizontal: 20,

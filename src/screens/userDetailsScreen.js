@@ -13,6 +13,7 @@ import {COUNTRIES, LANGUAGES} from '../utils/constants';
 import {UserContext} from '../context/UserContext';
 import generalStyles from '../assets/styles/generalStyles';
 import DropDownPicker from 'react-native-dropdown-picker';
+import {getFlexDirection} from '../utils/locale';
 
 const UserDetailsScreen = ({route, navigation}) => {
   const {name, email, password} = route.params; // Retrieve data from the previous screen
@@ -212,7 +213,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 40,
   },
   optionContainer: {
-    flexDirection: 'row',
+    flexDirection: getFlexDirection('row'),
     justifyContent: 'space-between',
     gap: 10,
   },

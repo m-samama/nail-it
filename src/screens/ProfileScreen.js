@@ -31,6 +31,7 @@ import editIcon from '../assets/icons/editIcon.png';
 import paletteIcon from '../assets/icons/palette.png';
 import starIcon from '../assets/icons/star.png';
 import {useTranslation} from 'react-i18next';
+import {getFlexDirection} from '../utils/locale';
 const screenWidth = Dimensions.get('window').width;
 const horizontalPadding = 20;
 
@@ -346,7 +347,7 @@ const styles = StyleSheet.create({
     color: '#C85D7C',
   },
   profileHeader: {
-    flexDirection: 'row',
+    flexDirection: getFlexDirection('row'),
     alignItems: 'center',
     marginVertical: 20,
     paddingHorizontal: 15,
@@ -358,7 +359,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     bottom: 0,
     end: -10,
-    flexDirection: 'row',
+    flexDirection: getFlexDirection('row'),
     alignItems: 'center',
     backgroundColor: 'white',
     borderRadius: 12,
@@ -404,7 +405,7 @@ const styles = StyleSheet.create({
     marginTop: 5,
   },
   followContainer: {
-    flexDirection: 'row',
+    flexDirection: getFlexDirection('row'),
     justifyContent: 'center',
     marginBottom: 10,
   },
@@ -418,7 +419,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 15,
   },
   sectionHeader: {
-    flexDirection: 'row',
+    flexDirection: getFlexDirection('row'),
     justifyContent: 'space-between',
     alignItems: 'center',
   },
@@ -449,7 +450,7 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   navContainer: {
-    flexDirection: 'row',
+    flexDirection: getFlexDirection('row'),
     justifyContent: 'center',
     alignItems: 'flex-end',
     position: 'relative',

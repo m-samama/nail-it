@@ -16,6 +16,7 @@ import {runOnJS} from 'react-native-reanimated';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {getFiltersByType} from '../utils/firestore';
 import {useTranslation} from 'react-i18next';
+import {getFlexDirection} from '../utils/locale';
 const screenHeight = Dimensions.get('window').height;
 const BASE_MENU_HEIGHT = Math.min(180, Math.max(100, screenHeight * 0.22));
 const EXPANDED_MENU_HEIGHT = BASE_MENU_HEIGHT + 120;
@@ -196,7 +197,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 0,
     width: '100%',
-    flexDirection: 'row',
+    flexDirection: getFlexDirection('row'),
     justifyContent: 'center',
     gap: 15,
   },
