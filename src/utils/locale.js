@@ -5,13 +5,13 @@ export const isHebrew = () => i18n.language === 'he';
 
 export const isRTL = () => I18nManager.isRTL;
 
-export const getFontFamily = () => (isHebrew ? 'NotoSans-Regular' : 'System');
+export const getFontFamily = () => (isHebrew() ? 'NotoSans-Regular' : 'System');
 
 export const getTextStyle = () => {
   return {
     fontFamily: getFontFamily(),
-    lineHeight: isHebrew ? 20 : undefined,
-    letterSpacing: isHebrew ? -0.01 : 0,
+    lineHeight: isHebrew() ? 20 : undefined,
+    letterSpacing: isHebrew() ? -0.01 : 0,
     textAlign: 'start',
   };
 };

@@ -61,9 +61,6 @@ const CalendarScreen = ({route, navigation}) => {
       setReminderSet(true);
       Alert.alert('Saved', `Appointment set with ${selectedUser.name}`);
       await scheduleTestNotifications(selectedUser.name);
-      setTimeout(() => {
-        Alert.alert('Reminder', 'Time for your next nail appointment? 💅');
-      }, 10000);
     } catch (err) {
       console.error('🔥 Error saving maker:', err);
 

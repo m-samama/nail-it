@@ -13,7 +13,7 @@ import AppIcon from './AppIcon';
 import backIcon from '../assets/icons/goBackIcon.png';
 import editIcon from '../assets/icons/editIcon.png';
 import {useTranslation} from 'react-i18next';
-import {getFlexDirection} from '../utils/locale';
+import {getFlexDirection, getTextStyle} from '../utils/locale';
 const Header = ({isFollowing, onFollowToggle, previousScreen}) => {
   const {user} = useContext(UserContext);
   const nav = useNavigation();
@@ -150,7 +150,7 @@ const Header = ({isFollowing, onFollowToggle, previousScreen}) => {
               <AppIcon iconSource={headerIcon} color={'black'} size={28} />
             </TouchableOpacity>
           )}
-          <Text style={[...headerStyle]}>{headerText}</Text>
+          <Text style={[...headerStyle, getTextStyle()]}>{headerText}</Text>
           {currentScreen === 'MyProfile' && (
             <TouchableOpacity
               style={styles.editIconContainer}
