@@ -289,7 +289,7 @@ const ProfileScreen = ({navigation}) => {
                   style={[
                     styles.underline,
                     {
-                      [I18nManager.isRTL ? 'right' : 'left']: underlinePosition,
+                      right: underlinePosition,
                       width: tabWidth,
                     },
                   ]}
@@ -357,7 +357,7 @@ const styles = StyleSheet.create({
     color: '#C85D7C',
   },
   profileHeader: {
-    flexDirection: getFlexDirection('row'),
+    flexDirection: 'row',
     alignItems: 'center',
     marginVertical: 20,
     paddingHorizontal: 15,
@@ -368,7 +368,7 @@ const styles = StyleSheet.create({
   proBadge: {
     position: 'absolute',
     bottom: 0,
-    [I18nManager.isRTL ? 'left' : 'right']: -10,
+    right: 0,
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: 'white',
@@ -394,7 +394,6 @@ const styles = StyleSheet.create({
     height: 100,
     borderRadius: 50,
     backgroundColor: '#ddd',
-    [I18nManager.isRTL ? 'marginEnd' : '']: 15,
   },
   placeholderAvatar: {
     width: 100,

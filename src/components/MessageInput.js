@@ -92,7 +92,7 @@ export default MessageInput;
 
 const styles = StyleSheet.create({
   inputContainer: {
-    flexDirection: getFlexDirection('row'),
+    flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#F4EAEA',
     paddingHorizontal: 12,

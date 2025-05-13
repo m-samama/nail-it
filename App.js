@@ -22,33 +22,18 @@ import EditGroupScreen from './src/screens/EditGroupScreen';
 import MoodboardScreen from './src/screens/MoodboardScreen';
 import SingleDesignScreen from './src/screens/SingleDesignScreen';
 import InstructionsScreen from './src/screens/InstructionsScreen';
-import PushNotification from 'react-native-push-notification';
-
+import {
+  initializeNotifications,
+  requestNotificationPermission,
+} from './src/utils/notifications';
 const Stack = createNativeStackNavigator();
 
 const App = () => {
   const {user, isContextReady} = useContext(UserContext);
   useEffect(() => {
-    PushNotification.configure({
-      onNotification: function (notification) {
-        console.log('NOTIFICATION:', notification);
-      },
-      requestPermissions: true,
-    });
-
-    // Optional: create notification channels for Android
-    PushNotification.createChannel(
-      {
-        channelId: 'nailit-reminders', // required for Android 8.0+
-        channelName: 'Nail It Reminders',
-        channelDescription: 'Reminders for nail appointments',
-        importance: 4,
-        vibrate: true,
-      },
-      created => console.log(`🔔 Notification channel created: ${created}`),
-    );
-  }, []); // Runs only once on mount
-
+    initializeNotifications();
+    requestNotificationPermission();
+  }, []);
   if (!isContextReady) {
     return <Spinner />;
   }

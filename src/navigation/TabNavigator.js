@@ -119,6 +119,7 @@ const HomeStackNavigator = () => (
 );
 
 const TabNavigator = () => {
+  console.log(I18nManager.isRTL);
   const {user} = useContext(UserContext);
   const [modalVisible, setModalVisible] = useState(false);
   const insets = useSafeAreaInsets();
@@ -289,7 +290,7 @@ const styles = StyleSheet.create({
   uploadButton: {
     position: 'absolute',
     top: -40,
-    left: '50%',
+    [I18nManager.isRTL ? 'right' : 'left']: '50%',
     transform: [{translateX: -35}],
     width: 70,
     height: 70,

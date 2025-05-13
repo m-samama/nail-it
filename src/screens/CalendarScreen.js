@@ -15,6 +15,8 @@ import Header from '../components/Header';
 import SearchBar from '../components/SearchBar';
 import {useTranslation} from 'react-i18next';
 import {getFlexDirection} from '../utils/locale';
+import {scheduleTestNotifications} from '../utils/notifications';
+
 const CalendarScreen = ({route, navigation}) => {
   useSmartBack();
   const {user} = useContext(UserContext);
@@ -58,7 +60,7 @@ const CalendarScreen = ({route, navigation}) => {
       setMakerModalVisible(false);
       setReminderSet(true);
       Alert.alert('Saved', `Appointment set with ${selectedUser.name}`);
-
+      await scheduleTestNotifications(selectedUser.name);
       setTimeout(() => {
         Alert.alert('Reminder', 'Time for your next nail appointment? 💅');
       }, 10000);
