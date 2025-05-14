@@ -330,8 +330,8 @@ const styles = StyleSheet.create({
   },
   image: {
     width: '100%',
-    height: 300,
-    resizeMode: 'cover',
+    resizeMode: 'contain',
+    aspectRatio: 3 / 4,
   },
   infoContainer: {
     flexDirection: 'row',

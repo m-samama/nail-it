@@ -14,7 +14,7 @@ import {useSmartBack} from '../navigation/navigationHelpers';
 import Header from '../components/Header';
 import SearchBar from '../components/SearchBar';
 import {useTranslation} from 'react-i18next';
-import {getFlexDirection} from '../utils/locale';
+import {getFlexDirection, getTextStyle} from '../utils/locale';
 import {scheduleTestNotifications} from '../utils/notifications';
 
 const CalendarScreen = ({route, navigation}) => {
@@ -59,7 +59,11 @@ const CalendarScreen = ({route, navigation}) => {
       setMaker(selectedUser);
       setMakerModalVisible(false);
       setReminderSet(true);
-      Alert.alert('Saved', `Appointment set with ${selectedUser.name}`);
+      Alert.alert(
+        t('CalendarScreen.saved'),
+        `${t('CalendarScreen.appointment_set')} ${selectedUser.name}`,
+      );
+
       await scheduleTestNotifications(selectedUser.name);
     } catch (err) {
       console.error('🔥 Error saving maker:', err);
@@ -73,15 +77,15 @@ const CalendarScreen = ({route, navigation}) => {
       <Header previousScreen={previousScreen} />
       <View style={styles.container}>
         {selectedDate && (
-          <Text style={styles.lastDateText}>
+          <Text style={[styles.lastDateText, getTextStyle()]}>
             {t('CalendarScreen.last_appointment')} {selectedDate}
           </Text>
         )}
         {maker?.name && (
-          <Text style={styles.lastDateText}>
+          <Text style={[styles.lastDateText, getTextStyle()]}>
             {t('CalendarScreen.made_by')}{' '}
             <Text
-              style={styles.maker}
+              style={[styles.maker, getTextStyle()]}
               onPress={() =>
                 navigation.navigate('Home', {
                   screen: 'UserProfile',
@@ -119,7 +123,7 @@ const CalendarScreen = ({route, navigation}) => {
               setNoUsersFound(false);
             }
           }}>
-          <Text style={styles.saveButtonText}>
+          <Text style={[styles.saveButtonText, getTextStyle()]}>
             {reminderSet
               ? t('CalendarScreen.reminder_set')
               : t('CalendarScreen.pick_nail_artist')}
@@ -132,7 +136,7 @@ const CalendarScreen = ({route, navigation}) => {
         <View style={styles.modalOverlay}>
           <View style={styles.modalContent}>
             <View style={styles.modalHeader}>
-              <Text style={styles.title}>
+              <Text style={[styles.title, getTextStyle()]}>
                 {t('CalendarScreen.who_did_your_nails')}
               </Text>
               <TouchableOpacity
@@ -140,7 +144,7 @@ const CalendarScreen = ({route, navigation}) => {
                   setMakerModalVisible(false);
                   setNoUsersFound(false);
                 }}>
-                <Text style={styles.closeIcon}>✕</Text>
+                <Text style={[styles.closeIcon, getTextStyle()]}>✕</Text>
               </TouchableOpacity>
             </View>
 
@@ -179,7 +183,7 @@ const CalendarScreen = ({route, navigation}) => {
                     Alert.alert('Error', 'Could not save appointment.');
                   }
                 }}>
-                <Text style={styles.saveAnywayText}>
+                <Text style={[styles.saveAnywayText, getTextStyle()]}>
                   {t('CalendarScreen.save_without_artist')}
                 </Text>
               </TouchableOpacity>
@@ -191,7 +195,7 @@ const CalendarScreen = ({route, navigation}) => {
                 setNoUsersFound(false);
               }}
               style={styles.cancelButton}>
-              <Text style={styles.cancelText}>
+              <Text style={[styles.cancelText, getTextStyle()]}>
                 {t('CalendarScreen.cancel')}
               </Text>
             </TouchableOpacity>

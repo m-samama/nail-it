@@ -16,7 +16,7 @@ import {runOnJS} from 'react-native-reanimated';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {getFiltersByType} from '../utils/firestore';
 import {useTranslation} from 'react-i18next';
-import {getFlexDirection} from '../utils/locale';
+import {getFlexDirection, getTextStyle} from '../utils/locale';
 const screenHeight = Dimensions.get('window').height;
 const BASE_MENU_HEIGHT = Math.min(180, Math.max(100, screenHeight * 0.22));
 const EXPANDED_MENU_HEIGHT = BASE_MENU_HEIGHT + 120;
@@ -86,7 +86,13 @@ const CameraScreen = () => {
 
   const renderTabContent = () => {
     if (filters.length === 0) {
-      return <Text style={styles.menuContentText}>No {activeTab} filters</Text>;
+      return (
+        <Text style={[styles.menuContentText, getTextStyle()]}>
+          {t('CameraScreen.no_active_tabs', {
+            type: t(`types.${activeTab.toLowerCase()}`),
+          })}
+        </Text>
+      );
     }
 
     return (
@@ -99,7 +105,9 @@ const CameraScreen = () => {
                 style={styles.filterImage}
               />
               {activeTab !== 'print' && (
-                <Text style={styles.filterLabel}>{filter.name}</Text>
+                <Text style={[styles.filterLabel, getTextStyle()]}>
+                  {filter.name}
+                </Text>
               )}
             </TouchableOpacity>
           ))}
@@ -111,7 +119,7 @@ const CameraScreen = () => {
   if (!hasPermission || !selectedDevice) {
     return (
       <View style={styles.loadingContainer}>
-        <Text style={styles.loadingText}>
+        <Text style={[styles.loadingText, getTextStyle()]}>
           {t('CameraScreen.loading_camera')}
         </Text>
       </View>
@@ -154,21 +162,27 @@ const CameraScreen = () => {
         <TouchableOpacity
           style={styles.menuButtonLeft}
           onPress={e => toggleTab('shape', e)}>
-          <Text style={styles.menuText}>{t('CameraScreen.shape')}</Text>
+          <Text style={[styles.menuText, getTextStyle()]}>
+            {t('CameraScreen.shape')}
+          </Text>
           {activeTab === 'shape' && <View style={styles.underline} />}
         </TouchableOpacity>
 
         <TouchableOpacity
           style={styles.menuButtonCenter}
           onPress={e => toggleTab('color', e)}>
-          <Text style={styles.menuText}>{t('CameraScreen.color')}</Text>
+          <Text style={[styles.menuText, getTextStyle()]}>
+            {t('CameraScreen.color')}
+          </Text>
           {activeTab === 'color' && <View style={styles.underline} />}
         </TouchableOpacity>
 
         <TouchableOpacity
           style={styles.menuButtonRight}
           onPress={e => toggleTab('print', e)}>
-          <Text style={styles.menuText}>{t('CameraScreen.print')}</Text>
+          <Text style={[styles.menuText, getTextStyle()]}>
+            {t('CameraScreen.print')}
+          </Text>
           {activeTab === 'print' && <View style={styles.underline} />}
         </TouchableOpacity>
 

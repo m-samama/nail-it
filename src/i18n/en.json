@@ -38,8 +38,7 @@
     "choose_from_gallery": "Choose from Gallery",
     "take_a_photo": "Take a Photo",
     "permission_denied": "Permission Denied",
-    "camera_required": "Camera access is required.",
-    "camera_permission": "Camera Permission"
+    "camera_required": "Camera access is required."
   },
   "CalendarScreen": {
     "who_did_your_nails": "Who did your nails?",
@@ -52,13 +51,21 @@
     "saved_without_artist": "Appointment saved without assigning a nail artist.",
     "saved": "Saved",
     "last_appointment": "Last Appointment:",
-    "made_by": "Made By:"
+    "made_by": "Made By:",
+    "appointment_set": "Appointment set with:",
+    "error": "Error"
   },
   "CameraScreen": {
     "loading_camera": "Loading Camera…",
     "color": "Color",
     "shape": "Shape",
-    "print": "Print"
+    "print": "Print",
+    "no_active_tabs": "No {{type}} filters",
+    "types": {
+      "color": "Color",
+      "shape": "Shape",
+      "print": "Print"
+    }
   },
   "ChatList": {
     "welcome_back": "Welcome Back,",
