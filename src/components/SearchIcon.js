@@ -14,7 +14,7 @@ import {
 import {useNavigation} from '@react-navigation/native';
 import firestore from '@react-native-firebase/firestore';
 import {useTranslation} from 'react-i18next';
-import {getFlexDirection} from '../utils/locale';
+import {getFlexDirection, getTextStyle} from '../utils/locale';
 const SearchIcon = ({onUserSelect = null}) => {
   const [modalVisible, setModalVisible] = useState(false);
   const [query, setQuery] = useState('');
@@ -93,9 +93,11 @@ const SearchIcon = ({onUserSelect = null}) => {
         <View style={styles.modalOverlay}>
           <View style={styles.modalContent}>
             <View style={styles.header}>
-              <Text style={styles.title}>{t('SearchIcon.search_users')}</Text>
+              <Text style={[styles.title, getTextStyle()]}>
+                {t('SearchIcon.search_users')}
+              </Text>
               <Pressable onPress={closeModal} style={styles.closeButton}>
-                <Text style={styles.closeText}>✕</Text>
+                <Text style={[styles.closeText, getTextStyle()]}>✕</Text>
               </Pressable>
             </View>
 
@@ -121,9 +123,11 @@ const SearchIcon = ({onUserSelect = null}) => {
                     }}
                     style={styles.userImage}
                   />
-                  <View style={styles.userInfo}>
-                    <Text style={styles.userName}>{item.name}</Text>
-                    <Text style={styles.userType}>
+                  <View style={[styles.userInfo, getTextStyle()]}>
+                    <Text style={[styles.userName, getTextStyle()]}>
+                      {item.name}
+                    </Text>
+                    <Text style={[styles.userType, getTextStyle()]}>
                       {item.type === 'professional'
                         ? 'Pro Account'
                         : 'Personal'}
@@ -133,10 +137,10 @@ const SearchIcon = ({onUserSelect = null}) => {
               )}
               ListEmptyComponent={
                 noResults && query.trim().length > 0 ? (
-                  <Text style={styles.inviteText}>
+                  <Text style={[styles.inviteText, getTextStyle()]}>
                     {t('SearchIcon.cant_find_this_user')}{' '}
                     <Text
-                      style={styles.inviteLink}
+                      style={[styles.inviteLink, getTextStyle()]}
                       onPress={() => {
                         Linking.openURL('https://yourapp.com/invite'); // Replace this
                         closeModal(); // optional

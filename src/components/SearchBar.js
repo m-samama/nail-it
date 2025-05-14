@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 import firestore from '@react-native-firebase/firestore';
 import {useTranslation} from 'react-i18next';
-import {getFlexDirection} from '../utils/locale';
+import {getFlexDirection, getTextStyle} from '../utils/locale';
 const SearchBar = ({onUserSelect, onNoResults}) => {
   const [query, setQuery] = useState('');
   const [results, setResults] = useState([]);
@@ -81,8 +81,8 @@ const SearchBar = ({onUserSelect, onNoResults}) => {
               style={styles.avatar}
             />
             <View>
-              <Text style={styles.nameText}>{item.name}</Text>
-              <Text style={styles.typeText}>
+              <Text style={[styles.nameText, getTextStyle()]}>{item.name}</Text>
+              <Text style={[styles.typeText, getTextStyle()]}>
                 {item.type === 'professional' ? 'Pro Account' : 'Personal'}
               </Text>
             </View>
@@ -90,10 +90,10 @@ const SearchBar = ({onUserSelect, onNoResults}) => {
         )}
         ListFooterComponent={
           noResults && query.trim().length > 0 ? (
-            <Text style={styles.inviteText}>
+            <Text style={[styles.inviteText, getTextStyle()]}>
               {t('SearchBar.cant_find_this_user')}{' '}
               <Text
-                style={styles.inviteLink}
+                style={[styles.inviteLink, getTextStyle()]}
                 onPress={
                   () => Linking.openURL('https://yourapp.com/invite') // Replace this URL
                 }>
@@ -142,6 +142,7 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontWeight: '500',
     color: '#222',
+    marginEnd: 12,
   },
   typeText: {
     fontSize: 13,

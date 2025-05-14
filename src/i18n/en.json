@@ -10,11 +10,15 @@
     "creative_time": "Creative time",
     "my_moodboards": "My moodboards",
     "inspirations": "Inspirations",
-    "lets_chat": "Let's Chat!"
+    "lets_chat": "Let's Chat!",
+    "follow": "Follow",
+    "following": "Following"
   },
   "messageBubble": {
     "delete_message": "Delete message",
-    "are_you_sure": "Are you sure?"
+    "are_you_sure": "Are you sure?",
+    "cancel": "Cancel",
+    "delete": "Delete"
   },
   "messageInput": {
     "type_a_message": "Type a message…"
@@ -32,7 +36,10 @@
   },
   "UploadModal": {
     "choose_from_gallery": "Choose from Gallery",
-    "take_a_photo": "Take a Photo"
+    "take_a_photo": "Take a Photo",
+    "permission_denied": "Permission Denied",
+    "camera_required": "Camera access is required.",
+    "camera_permission": "Camera Permission"
   },
   "CalendarScreen": {
     "who_did_your_nails": "Who did your nails?",

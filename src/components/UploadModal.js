@@ -14,6 +14,7 @@ import generalStyles from '../assets/styles/generalStyles';
 import {PermissionsAndroid, Platform} from 'react-native';
 // import {detectHandsOrNails} from '../utils/ml/detectHandsOrNails';
 import {useTranslation} from 'react-i18next';
+import {getTextStyle} from '../utils/locale';
 const requestAndroidCameraPermission = async () => {
   if (Platform.OS === 'android') {
     try {
@@ -42,12 +43,13 @@ const UploadModal = ({visible, onClose}) => {
   // ✅ Handle Image Selection
 
   const handleImagePick = async fromCamera => {
-    console.log('Opening Image Picker...');
-
     if (fromCamera && Platform.OS === 'android') {
       const hasPermission = await requestAndroidCameraPermission();
       if (!hasPermission) {
-        Alert.alert('Permission Denied', 'Camera access is required.');
+        Alert.alert(
+          t('UploadModal.permission_denied'),
+          t('UploadModal.camera_required'),
+        );
         return;
       }
     }
@@ -77,7 +79,7 @@ const UploadModal = ({visible, onClose}) => {
 
       if (result.assets && result.assets.length > 0 && result.assets[0].uri) {
         const imageUri = result.assets[0].uri;
-        console.log('Image selected:', imageUri);
+
         // const valid = await detectHandsOrNails(imageUri);
         // if (!valid) {
         //   Alert.alert(
@@ -117,7 +119,7 @@ const UploadModal = ({visible, onClose}) => {
               generalStyles.marginBtmSM,
             ]}
             onPress={() => handleImagePick(false)}>
-            <Text style={styles.optionText}>
+            <Text style={[styles.optionText, getTextStyle()]}>
               {t('UploadModal.choose_from_gallery')}
             </Text>
           </TouchableOpacity>
@@ -125,7 +127,7 @@ const UploadModal = ({visible, onClose}) => {
           <TouchableOpacity
             style={[generalStyles.button, generalStyles.buttonMain]}
             onPress={() => handleImagePick(true)}>
-            <Text style={styles.optionText}>
+            <Text style={[styles.optionText, getTextStyle()]}>
               {t('UploadModal.take_a_photo')}
             </Text>
           </TouchableOpacity>

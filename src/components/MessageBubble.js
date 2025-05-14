@@ -10,7 +10,7 @@ import {
 import {UserContext} from '../context/UserContext';
 import {deleteMessage} from '../utils/chatService';
 import {useTranslation} from 'react-i18next';
-import {getFlexDirection} from '../utils/locale';
+import {getFlexDirection, getTextStyle} from '../utils/locale';
 const MessageBubble = ({
   message,
   isOwn,
@@ -20,6 +20,7 @@ const MessageBubble = ({
   onImagePress,
 }) => {
   const {user} = useContext(UserContext);
+  const {t} = useTranslation();
   const currentUserId = user.id;
 
   const canDelete =
@@ -31,16 +32,16 @@ const MessageBubble = ({
       t('messageBubble.delete_message'),
       t('messageBubble.are_you_sure'),
       [
-        {text: 'Cancel', style: 'cancel'},
+        {text: t('messageBubble.cancel'), style: 'cancel'},
         {
-          text: 'Delete',
+          text: t('messageBubble.delete'),
           style: 'destructive',
           onPress: () => deleteMessage(chatId, message.id),
         },
       ],
     );
   }, [chatId, message.id]);
-  const {t} = useTranslation();
+
   return (
     <View
       style={[
@@ -70,13 +71,18 @@ const MessageBubble = ({
         )}
 
         {!!message.text && (
-          <Text style={[styles.messageText, isOwn && {color: '#fff'}]}>
+          <Text
+            style={[
+              styles.messageText,
+              getTextStyle(),
+              isOwn && {color: '#fff'},
+            ]}>
             {message.text}
           </Text>
         )}
 
         {message.timestamp && (
-          <Text style={styles.timestamp}>
+          <Text style={[styles.timestamp, getTextStyle()]}>
             {new Date(message.timestamp.toDate()).toLocaleTimeString([], {
               hour: '2-digit',
               minute: '2-digit',

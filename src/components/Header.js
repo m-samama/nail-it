@@ -29,21 +29,34 @@ const Header = ({isFollowing, onFollowToggle, previousScreen}) => {
     switch (currentScreen) {
       case 'HomeMain':
         setHeaderText(t('Header.inspirations'));
-        setHeaderStyle([generalStyles.title, generalStyles.titleHeader]);
+        setHeaderStyle(
+          [generalStyles.title, generalStyles.titleHeader],
+          getTextStyle(),
+        );
         setHeaderIcon(null);
         break;
       case 'SingleDesign':
         setHeaderText(t('Header.inspirations'));
-        setHeaderStyle([generalStyles.title, generalStyles.titleHeader]);
+        setHeaderStyle(
+          [generalStyles.title, generalStyles.titleHeader],
+          getTextStyle(),
+        );
         setHeaderIcon(backIcon);
         break;
       case 'Camera':
         setHeaderText(t('Header.inspirations'));
-        setHeaderStyle([generalStyles.title, generalStyles.titleHeader]);
+        setHeaderStyle(
+          [generalStyles.title, generalStyles.titleHeader],
+          getTextStyle(),
+        );
         break;
       case 'Saved':
         setHeaderText(t('Header.inspirations'));
-        setHeaderStyle([generalStyles.title, generalStyles.titleHeader]);
+        setHeaderStyle([
+          generalStyles.title,
+          generalStyles.titleHeader,
+          getTextStyle(),
+        ]);
         break;
       case 'MyProfile':
         setHeaderText(t('Header.lets_explore_your_profile'));
@@ -51,6 +64,7 @@ const Header = ({isFollowing, onFollowToggle, previousScreen}) => {
           generalStyles.title,
           generalStyles.titleHeader,
           generalStyles.titleHeaderSmall,
+          getTextStyle(),
         ]);
         setHeaderIcon(backIcon);
         break;
@@ -60,6 +74,7 @@ const Header = ({isFollowing, onFollowToggle, previousScreen}) => {
           generalStyles.title,
           generalStyles.titleHeader,
           generalStyles.titleHeaderSmall,
+          getTextStyle(),
         ]);
         setHeaderIcon(backIcon);
         break;
@@ -73,48 +88,81 @@ const Header = ({isFollowing, onFollowToggle, previousScreen}) => {
           generalStyles.title,
           generalStyles.titleHeader,
           generalStyles.titleHeaderSmall,
+          getTextStyle(),
         ]);
         setHeaderIcon(backIcon);
         break;
       case 'MoodboardScreen':
         setHeaderText(t('Header.my_moodboards'));
-        setHeaderStyle([generalStyles.title, generalStyles.titleHeader]);
+        setHeaderStyle([
+          generalStyles.title,
+          generalStyles.titleHeader,
+          getTextStyle(),
+        ]);
         setHeaderIcon(backIcon);
         break;
       case 'ChatList':
         setHeaderText(t('Header.your_chats'));
-        setHeaderStyle([generalStyles.title, generalStyles.titleHeader]);
+        setHeaderStyle([
+          generalStyles.title,
+          generalStyles.titleHeader,
+          getTextStyle(),
+        ]);
         setHeaderIcon(null);
         break;
       case 'CreateGroup':
         setHeaderText(t('Header.new_community'));
-        setHeaderStyle([generalStyles.title, generalStyles.titleHeader]);
+        setHeaderStyle([
+          generalStyles.title,
+          generalStyles.titleHeader,
+          getTextStyle(),
+        ]);
         setHeaderIcon(backIcon);
         break;
       case 'EditGroup':
         setHeaderText(t('Header.edit_community'));
-        setHeaderStyle([generalStyles.title, generalStyles.titleHeader]);
+        setHeaderStyle([
+          generalStyles.title,
+          generalStyles.titleHeader,
+          getTextStyle(),
+        ]);
         setHeaderIcon(backIcon);
         break;
       case 'NewChat':
         setHeaderText(t('Header.lets_chat'));
-        setHeaderStyle([generalStyles.title, generalStyles.titleHeader]);
+        setHeaderStyle([
+          generalStyles.title,
+          generalStyles.titleHeader,
+          getTextStyle(),
+        ]);
         setHeaderIcon(backIcon);
         break;
       case 'Calendar':
         setHeaderText(t('Header.nail_appointment'));
-        setHeaderStyle([generalStyles.title, generalStyles.titleHeader]);
+        setHeaderStyle([
+          generalStyles.title,
+          generalStyles.titleHeader,
+          getTextStyle(),
+        ]);
         setHeaderIcon(backIcon);
         break;
       case 'MyMoodboards':
         setHeaderText(t('Header.creative_time'));
-        setHeaderStyle([generalStyles.title, generalStyles.titleHeader]);
+        setHeaderStyle([
+          generalStyles.title,
+          generalStyles.titleHeader,
+          getTextStyle(),
+        ]);
         setHeaderIcon(backIcon);
         break;
       // #C85D7C
       case 'SingleMoodboard':
         setHeaderText(t('Header.my_moodboards'));
-        setHeaderStyle([generalStyles.title, generalStyles.titleHeader]);
+        setHeaderStyle([
+          generalStyles.title,
+          generalStyles.titleHeader,
+          getTextStyle(),
+        ]);
         setHeaderIcon(backIcon);
         break;
     }
@@ -150,7 +198,7 @@ const Header = ({isFollowing, onFollowToggle, previousScreen}) => {
               <AppIcon iconSource={headerIcon} color={'black'} size={28} />
             </TouchableOpacity>
           )}
-          <Text style={[...headerStyle, getTextStyle()]}>{headerText}</Text>
+          <Text style={[...headerStyle]}>{headerText}</Text>
           {currentScreen === 'MyProfile' && (
             <TouchableOpacity
               style={styles.editIconContainer}
@@ -168,8 +216,8 @@ const Header = ({isFollowing, onFollowToggle, previousScreen}) => {
                   : [generalStyles.buttonFollow],
               ]}
               onPress={onFollowToggle}>
-              <Text style={generalStyles.buttonTextSM}>
-                {isFollowing ? 'Following' : 'Follow'}
+              <Text style={(generalStyles.buttonTextSM, getTextStyle())}>
+                {isFollowing ? t('Header.following') : t('Header.follow')}
               </Text>
             </TouchableOpacity>
           )}
@@ -191,7 +239,7 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   headerContent: {
-    flexDirection: getFlexDirection('row'),
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center', // ✅ Centers the text
     width: '100%',
@@ -206,6 +254,6 @@ const styles = StyleSheet.create({
   },
   followContainer: {
     position: 'absolute',
-    start: 5,
+    end: 5,
   },
 });

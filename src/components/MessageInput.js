@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   Text,
   ActivityIndicator,
+  I18nManager,
 } from 'react-native';
 import {UserContext} from '../context/UserContext';
 import {sendMessage} from '../utils/chatService';
@@ -81,7 +82,10 @@ const MessageInput = ({chatId}) => {
         />
       ) : (
         <TouchableOpacity onPress={handleSend} disabled={!text.trim()}>
-          <Text style={styles.sendButton}>➤</Text>
+          <Text
+            style={[styles.sendButton, I18nManager.isRTL ? styles.RTL : null]}>
+            ➤
+          </Text>
         </TouchableOpacity>
       )}
     </View>
@@ -120,5 +124,8 @@ const styles = StyleSheet.create({
   },
   spinner: {
     marginStart: 10,
+  },
+  RTL: {
+    transform: [{scaleX: -1}],
   },
 });

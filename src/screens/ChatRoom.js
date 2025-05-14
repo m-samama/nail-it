@@ -15,6 +15,7 @@ import {
   View,
   Image,
   Modal,
+  I18nManager,
 } from 'react-native';
 import firestore from '@react-native-firebase/firestore';
 import {getUserById} from '../utils/firestore';
@@ -25,8 +26,10 @@ import MessageBubble from '../components/MessageBubble';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {useNavigation} from '@react-navigation/native';
 import backIcon from '../assets/icons/goBackIcon.png';
+import backRTLIcon from '../assets/icons/goBackRTLicon.png';
 import {useTranslation} from 'react-i18next';
 import {getFlexDirection} from '../utils/locale';
+
 const ChatRoom = ({route}) => {
   const {chatId, chatName} = route.params;
   const {user} = useContext(UserContext);
@@ -88,7 +91,10 @@ const ChatRoom = ({route}) => {
         <TouchableOpacity
           style={styles.backButton}
           onPress={() => navigation.goBack()}>
-          <Image source={backIcon} style={styles.backIcon} />
+          <Image
+            source={I18nManager.isRTL ? backRTLIcon : backIcon}
+            style={styles.backIcon}
+          />
         </TouchableOpacity>
 
         <TouchableOpacity style={styles.headerInfo} onPress={goToInfo}>
@@ -338,6 +344,7 @@ const styles = StyleSheet.create({
     height: 40,
     borderRadius: 20,
     marginEnd: 12,
+    marginStart: 12,
     backgroundColor: '#ccc',
   },
   headerTitle: {

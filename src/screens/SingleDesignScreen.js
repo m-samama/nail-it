@@ -17,6 +17,7 @@ import {
   Alert,
   Share,
   Animated,
+  I18nManager,
 } from 'react-native';
 import {UserContext} from '../context/UserContext';
 import {getDesigns, getDesignById, toggleLikeDesign} from '../utils/firestore';
@@ -360,11 +361,11 @@ const styles = StyleSheet.create({
     bottom: 20,
     end: 0,
     backgroundColor: '#C85D7C',
-    paddingEnd: 10,
-    paddingStart: 10,
-    paddingVertical: 10,
-    borderTopStartRadius: 20,
-    borderBottomStartRadius: 20,
+    padding: 10,
+    ...(I18nManager.isRTL
+      ? {borderTopStartRadius: 20, borderBottomEndRadius: 20}
+      : {borderTopStartRadius: 20, borderBottomStartRadius: 20}),
+
     zIndex: 999,
     elevation: 10,
   },

@@ -8,6 +8,7 @@ import {
   Alert,
   Image,
   Modal,
+  I18nManager,
 } from 'react-native';
 import firestore from '@react-native-firebase/firestore';
 import {UserContext} from '../context/UserContext';
@@ -15,6 +16,7 @@ import {getUserById} from '../utils/firestore';
 import {SafeAreaView} from 'react-native';
 import {deleteChat} from '../utils/chatService';
 import backIcon from '../assets/icons/goBackIcon.png';
+import backRTLIcon from '../assets/icons/goBackRTLicon.png';
 import plusIcon from '../assets/icons/plusIcon.png';
 import AppIcon from '../components/AppIcon';
 import {useTranslation} from 'react-i18next';
@@ -125,7 +127,10 @@ const ChatList = ({navigation}) => {
         <TouchableOpacity
           onPress={() => navigation.navigate('Main')}
           style={styles.backButton}>
-          <Image source={backIcon} style={styles.backIcon} />
+          <Image
+            source={I18nManager.isRTL ? backRTLIcon : backIcon}
+            style={styles.backIcon}
+          />
         </TouchableOpacity>
 
         <View style={styles.centerSection}>
@@ -193,7 +198,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
   },
   header: {
-    flexDirection: getFlexDirection('row'),
+    flexDirection: 'row',
     alignItems: 'center',
     padding: 15,
     backgroundColor: '#F0F0F0',
