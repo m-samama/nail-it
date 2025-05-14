@@ -23,6 +23,7 @@ import {COUNTRIES, LANGUAGES} from '../utils/constants';
 import {uploadProfileImage} from '../utils/storage';
 import {useTranslation} from 'react-i18next';
 import i18n from '../i18n/i18n';
+import {getTextStyle} from '../utils/locale';
 const MAX_BIO_LENGTH = 50;
 const EditProfileScreen = ({navigation}) => {
   const {user, setUser} = useContext(UserContext);
@@ -148,17 +149,16 @@ const EditProfileScreen = ({navigation}) => {
                 <AppIcon iconSource={cameraIcon} color="black" size={20} />
               </TouchableOpacity>
             </View>
-
-            <Text style={styles.label}>Name</Text>
+            <Text style={[styles.label, getTextStyle()]}>Name</Text>
             <TextInput
-              style={styles.input}
+              style={[styles.input, getTextStyle()]}
               value={name}
               onChangeText={setName}
               placeholder={t('EditProfile.enter_your_name')}
               placeholderTextColor="black"
             />
-
-            <Text style={styles.label}>Country</Text>
+            style={[styles.input]}
+            <Text style={[styles.label]}>Country</Text>
             <View style={styles.dropdownWrapper}>
               <DropDownPicker
                 open={countryOpen}
@@ -171,13 +171,12 @@ const EditProfileScreen = ({navigation}) => {
                 placeholderTextColor="black"
                 style={styles.dropdown}
                 dropDownContainerStyle={styles.dropdownContainer}
-                textStyle={styles.dropdownText}
+                textStyle={[styles.dropdownText, getTextStyle()]}
                 closeOnBackPressed={true}
                 closeOnBlur={true}
               />
             </View>
-
-            <Text style={styles.label}>Language</Text>
+            <Text style={[styles.label, getTextStyle()]}>Language</Text>
             <View style={styles.dropdownWrapper}>
               <DropDownPicker
                 open={langOpen}
@@ -187,30 +186,28 @@ const EditProfileScreen = ({navigation}) => {
                 setValue={setLang}
                 setItems={() => {}}
                 placeholder={t('EditProfile.select_your_language')}
-                placeholderTextColor="black"
                 style={styles.dropdown}
+                placeholderTextColor="black"
                 dropDownContainerStyle={styles.dropdownContainer}
-                textStyle={styles.dropdownText}
+                textStyle={[styles.dropdownText, getTextStyle()]}
                 closeOnBackPressed={true}
                 closeOnBlur={true}
               />
             </View>
-
-            <Text style={styles.label}>Bio</Text>
+            <Text style={[styles.label, getTextStyle()]}>Bio</Text>
             <View style={styles.textAreaContainer}>
               <TextInput
-                style={styles.textArea}
+                style={[styles.textArea, getTextStyle()]}
                 value={bio}
                 onChangeText={handleBioChange}
                 placeholder={t('EditProfile.write_something_about_yourself')}
                 placeholderTextColor="black"
                 multiline
               />
-              <Text style={styles.charCount}>
+              <Text style={[styles.charCount, getTextStyle()]}>
                 {bio.length}/{MAX_BIO_LENGTH}
               </Text>
             </View>
-
             <TouchableOpacity
               style={[
                 generalStyles.button,
@@ -219,7 +216,7 @@ const EditProfileScreen = ({navigation}) => {
               ]}
               onPress={handleSave}
               disabled={uploading}>
-              <Text style={[generalStyles.buttonText]}>
+              <Text style={[generalStyles.buttonText, getTextStyle()]}>
                 {uploading
                   ? t('EditProfile.saving')
                   : t('EditProfile.save_changes')}

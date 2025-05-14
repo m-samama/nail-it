@@ -21,7 +21,7 @@ import {createGroupChat} from '../utils/chatService';
 import Header from '../components/Header';
 import SearchBar from '../components/SearchBar'; // ✅ your new reusable search bar
 import {useTranslation} from 'react-i18next';
-import {getFlexDirection} from '../utils/locale';
+import {getFlexDirection, getTextStyle} from '../utils/locale';
 const groupImages = [
   'https://firebasestorage.googleapis.com/v0/b/nail-it-76e64.firebasestorage.app/o/groupDefaults%2Fgroup1.png?alt=media&token=b14fda93-e953-46f1-9e75-e29953c586d4',
   'https://firebasestorage.googleapis.com/v0/b/nail-it-76e64.firebasestorage.app/o/groupDefaults%2Fgroup10.png?alt=media&token=02ffa2db-327c-44c3-a887-09ff487e75de',
@@ -118,9 +118,9 @@ const CreateGroupScreen = ({navigation}) => {
             }}
             style={styles.chatProfileImage}
           />
-          <View style={styles.chatTextBubble}>
-            <Text style={styles.chatTitle}>{item.name}</Text>
-            <Text style={styles.accountType}>
+          <View style={[styles.chatTextBubble, getTextStyle()]}>
+            <Text style={[styles.chatTitle, getTextStyle()]}>{item.name}</Text>
+            <Text style={[styles.accountType, getTextStyle()]}>
               {item.type === 'professional' ? 'Pro Account' : 'Personal'}
             </Text>
           </View>
@@ -137,7 +137,7 @@ const CreateGroupScreen = ({navigation}) => {
         placeholder={t('CreateGroupScreen.enter_community_name')}
         value={groupName}
         onChangeText={setGroupName}
-        style={styles.input}
+        style={[styles.input, getTextStyle()]}
         placeholderTextColor="#999"
       />
       <SearchBar onUserSelect={addUserFromSearch} />
@@ -148,7 +148,7 @@ const CreateGroupScreen = ({navigation}) => {
         contentContainerStyle={styles.listContainer}
       />
       <TouchableOpacity style={styles.createButton} onPress={handleCreateGroup}>
-        <Text style={styles.createButtonText}>
+        <Text style={[styles.createButtonText, getTextStyle()]}>
           {t('CreateGroupScreen.create_community')}
         </Text>
       </TouchableOpacity>

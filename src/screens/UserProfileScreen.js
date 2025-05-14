@@ -32,7 +32,7 @@ import AppIcon from '../components/AppIcon';
 import schedularIcon from '../assets/icons/schedular.png';
 import starIcon from '../assets/icons/star.png';
 import {useTranslation} from 'react-i18next';
-import {getFlexDirection} from '../utils/locale';
+import {getFlexDirection, getTextStyle} from '../utils/locale';
 const screenWidth = Dimensions.get('window').width;
 const horizontalPadding = 20;
 
@@ -101,21 +101,21 @@ const UserProfileScreen = ({route, navigation}) => {
 
   const tabData = useMemo(() => {
     switch (activeTab) {
-      case 'Favorites':
+      case t('UserProfile.favorites'):
         return likedDesigns;
-      case 'My Designs':
+      case t('UserProfile.my_designs'):
         return galleryDesigns;
-      case 'My Views':
+      case t('UserProfile.my_views'):
         return viewedDesigns;
       default:
         return [];
     }
-  }, [activeTab, likedDesigns, galleryDesigns, viewedDesigns]);
+  }, [activeTab, likedDesigns, galleryDesigns, viewedDesigns, t]);
 
   if (!profileUser) {
     return (
       <View style={styles.loadingContainer}>
-        <Text>{t('UserProfile.loading_profile')}</Text>
+        <Text style={getTextStyle()}>{t('UserProfile.loading_profile')}</Text>
       </View>
     );
   }
@@ -169,8 +169,10 @@ const UserProfileScreen = ({route, navigation}) => {
               </View>
 
               <View style={styles.nameBioContainer}>
-                <Text style={styles.name}>{profileUser.name}</Text>
-                <Text style={styles.bio}>
+                <Text style={[styles.name, getTextStyle()]}>
+                  {profileUser.name}
+                </Text>
+                <Text style={[styles.bio, getTextStyle()]}>
                   {profileUser.bio || t('UserProfile.no_bio_yet')}
                 </Text>
               </View>
@@ -184,7 +186,7 @@ const UserProfileScreen = ({route, navigation}) => {
                     params: {mode: 'followers', targetUserId: profileUser.id},
                   })
                 }>
-                <Text style={styles.followText}>
+                <Text style={[styles.followText, getTextStyle()]}>
                   {profileUser.nailCrewFollowers?.length || 0} Followers
                 </Text>
               </TouchableOpacity>
@@ -196,7 +198,7 @@ const UserProfileScreen = ({route, navigation}) => {
                     params: {mode: 'following', targetUserId: profileUser.id},
                   })
                 }>
-                <Text style={styles.followText}>
+                <Text style={[styles.followText, getTextStyle()]}>
                   {profileUser.nailCrewFollowing?.length || 0} Following
                 </Text>
               </TouchableOpacity>
@@ -213,6 +215,7 @@ const UserProfileScreen = ({route, navigation}) => {
                       style={[
                         styles.navText,
                         activeTab === tab && styles.activeNav,
+                        getTextStyle(),
                       ]}>
                       {tab}
                     </Text>
@@ -235,7 +238,7 @@ const UserProfileScreen = ({route, navigation}) => {
         showsVerticalScrollIndicator={false}
         ListEmptyComponent={
           <View style={styles.emptyContainer}>
-            <Text style={styles.emptyText}>
+            <Text style={[styles.emptyText, getTextStyle()]}>
               {t('UserProfile.no_content_yet')}
             </Text>
           </View>

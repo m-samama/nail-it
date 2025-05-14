@@ -77,7 +77,8 @@
     "unnamed_community": "Unnamed community",
     "no_messages_yet": "No messages yet",
     "delete_chat": "Delete chat",
-    "are_you_sure": "Are you sure?"
+    "are_you_sure": "Are you sure?",
+    "delete": "Delete"
   },
   "ChatRoom": {
     "me": "Me",
@@ -103,7 +104,9 @@
     "community_name": "Community name",
     "success": "Success",
     "confirm": "Confirm",
-    "cleared": "Cleared"
+    "cleared": "Cleared",
+    "cancel": "Cancel",
+    "erase": "Erase"
   },
   "EditProfile": {
     "profile_updated": "Profile updated",
@@ -116,11 +119,20 @@
     "select_your_language": "Choose your language"
   },
   "Followerslist": {
-    "no_followers_following_communities_found": "No Followers/Following/Communities found."
+    "no_followers_following_communities_found": "No Followers/Following/Communities found.",
+    "follow": "Follow",
+    "unfollow": "Unfollow",
+    "no_type_found": "No {{type}} found",
+    "types": {
+      "followers": "Followers",
+      "following": "Following",
+      "communities": "Communities"
+    }
   },
   "HomeScreen": {
     "for_you": "For You",
-    "following": "Following"
+    "following": "Following",
+    "you_are_not_following": "You're not following anyone yet."
   },
   "Instructions": {
     "get_inspired": "Get inspired and create your own unique nail look",
@@ -155,7 +167,8 @@
   },
   "singleDesign": {
     "try_it_on": "Try it on",
-    "you_might_also_like": "You might also like"
+    "you_might_also_like": "You might also like",
+    "downloading_image": "Downloading Image..."
   },
   "UploadPreview": {
     "please_enter_title": "Please enter a title for your design",
@@ -179,6 +192,7 @@
     "my_views": "My views",
     "loading_profile": "Loading profile…",
     "no_bio_yet": "No bio yet",
-    "no_content_yet": "No content yet"
+    "no_content_yet": "No content yet",
+    "favorites": "Favorites"
   }
 }

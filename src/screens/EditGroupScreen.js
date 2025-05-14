@@ -26,7 +26,7 @@ import Spinner from '../components/Spinner';
 import Header from '../components/Header';
 import SearchBar from '../components/SearchBar'; // ✅ Reuse existing
 import {useTranslation} from 'react-i18next';
-import {getFlexDirection} from '../utils/locale';
+import {getFlexDirection, getTextStyle} from '../utils/locale';
 const EditGroupScreen = () => {
   const {user} = useContext(UserContext);
   const navigation = useNavigation();
@@ -142,9 +142,9 @@ const EditGroupScreen = () => {
       t('EditGroupScreen.confirm'),
       t('EditGroupScreen.erase_all_images_in_this_community'),
       [
-        {text: 'Cancel'},
+        {text: t('EditGroupScreen.cancel')},
         {
-          text: 'Erase',
+          text: t('EditGroupScreen.erase'),
           style: 'destructive',
           onPress: async () => {
             const messagesRef = firestore()
@@ -181,7 +181,7 @@ const EditGroupScreen = () => {
     return (
       <SafeAreaView style={styles.loadingContainer}>
         <Spinner />
-        <Text style={styles.uploadingText}>
+        <Text style={[styles.uploadingText, getTextStyle()]}>
           {t('EditGroupScreen.uploading_image')}
         </Text>
       </SafeAreaView>
@@ -195,10 +195,10 @@ const EditGroupScreen = () => {
         value={groupName}
         onChangeText={setGroupName}
         placeholder={t('EditGroupScreen.community_name')}
-        style={styles.input}
+        style={[styles.input, getTextStyle()]}
       />
       <SearchBar onUserSelect={addMemberFromSearch} />
-      <Text style={styles.section}>
+      <Text style={[styles.section, getTextStyle()]}>
         {t('EditGroupScreen.add_remove_members')}
       </Text>
       <FlatList
@@ -210,25 +210,25 @@ const EditGroupScreen = () => {
             <TouchableOpacity
               onPress={() => toggleMember(item)}
               style={[styles.userItem, selected && styles.selected]}>
-              <Text>{item.name}</Text>
+              <Text>{[item.name, getTextStyle()]}</Text>
             </TouchableOpacity>
           );
         }}
       />
       <TouchableOpacity style={styles.uploadButton} onPress={handleImageChange}>
-        <Text style={styles.uploadText}>
+        <Text style={[styles.uploadText, getTextStyle()]}>
           {t('EditGroupScreen.change_community_image')}
         </Text>
       </TouchableOpacity>
       <TouchableOpacity style={styles.button} onPress={updateGroup}>
-        <Text style={styles.buttonText}>
+        <Text style={[styles.buttonText, getTextStyle()]}>
           {t('EditGroupScreen.save_changes')}
         </Text>
       </TouchableOpacity>
       <TouchableOpacity
         style={[styles.button, {backgroundColor: '#d9534f'}]}
         onPress={clearMessages}>
-        <Text style={styles.buttonText}>
+        <Text style={[styles.buttonText, getTextStyle()]}>
           {t('EditGroupScreen.clear_messages')}
         </Text>
       </TouchableOpacity>

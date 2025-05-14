@@ -20,7 +20,7 @@ import backRTLIcon from '../assets/icons/goBackRTLicon.png';
 import plusIcon from '../assets/icons/plusIcon.png';
 import AppIcon from '../components/AppIcon';
 import {useTranslation} from 'react-i18next';
-import {getFlexDirection} from '../utils/locale';
+import {getFlexDirection, getTextStyle} from '../utils/locale';
 const ChatList = ({navigation}) => {
   const {user} = useContext(UserContext);
   const [chats, setChats] = useState([]);
@@ -91,9 +91,9 @@ const ChatList = ({navigation}) => {
 
   const handleLongPress = useCallback(chatId => {
     Alert.alert(t('ChatList.delete_chat'), t('ChatList.are_you_sure'), [
-      {text: 'Cancel', style: 'cancel'},
+      {text: t('ChatList.cancel'), style: 'cancel'},
       {
-        text: 'Delete',
+        text: t('ChatList.delete'),
         style: 'destructive',
         onPress: () => deleteChat(chatId),
       },
@@ -110,12 +110,16 @@ const ChatList = ({navigation}) => {
         style={styles.chatProfileImage}
       />
       <View style={styles.chatTextBubble}>
-        <Text style={styles.chatTitle}>{item.title}</Text>
-        <Text style={styles.lastMessage}>{item.lastMessage}</Text>
+        <Text style={[styles.chatTitle, getTextStyle()]}>{item.title}</Text>
+        <Text style={[styles.lastMessage, getTextStyle()]}>
+          {item.lastMessage}
+        </Text>
       </View>
       {item.unreadCount > 0 && (
         <View style={styles.unreadBadge}>
-          <Text style={styles.unreadText}>{item.unreadCount}</Text>
+          <Text style={[styles.unreadText, getTextStyle()]}>
+            {item.unreadCount}
+          </Text>
         </View>
       )}
     </TouchableOpacity>
@@ -139,8 +143,10 @@ const ChatList = ({navigation}) => {
             style={styles.profileImage}
           />
           <View>
-            <Text style={styles.welcomeText}>{t('ChatList.welcome_back')}</Text>
-            <Text style={styles.userName}>{user.name}</Text>
+            <Text style={[styles.welcomeText, getTextStyle()]}>
+              {t('ChatList.welcome_back')}
+            </Text>
+            <Text style={[styles.userName, getTextStyle()]}>{user.name}</Text>
           </View>
         </View>
 
@@ -155,11 +161,13 @@ const ChatList = ({navigation}) => {
         onRequestClose={closeStartModal}>
         <View style={styles.modalOverlay}>
           <View style={styles.modalContent}>
-            <Text style={styles.modalTitle}>{t('ChatList.start_a_new')}</Text>
+            <Text style={[styles.modalTitle, getTextStyle()]}>
+              {t('ChatList.start_a_new')}
+            </Text>
             <TouchableOpacity
               style={styles.modalButton}
               onPress={navigateToChat}>
-              <Text style={styles.modalButtonText}>
+              <Text style={[styles.modalButtonText, getTextStyle()]}>
                 {t('ChatList.chat_with_someone')}
               </Text>
             </TouchableOpacity>
@@ -171,7 +179,9 @@ const ChatList = ({navigation}) => {
               </Text>
             </TouchableOpacity>
             <TouchableOpacity onPress={closeStartModal}>
-              <Text style={styles.modalCancelText}>{t('ChatList.cancel')}</Text>
+              <Text style={[styles.modalCancelText, getTextStyle()]}>
+                {t('ChatList.cancel')}
+              </Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -182,7 +192,7 @@ const ChatList = ({navigation}) => {
         renderItem={({item}) => <MemoizedChatItem item={item} />}
         ListEmptyComponent={
           <View style={styles.emptyContainer}>
-            <Text>{t('ChatList.no_chats_yet')}</Text>
+            <Text style={getTextStyle()}>{t('ChatList.no_chats_yet')}</Text>
           </View>
         }
       />

@@ -34,7 +34,7 @@ import Spinner from '../components/Spinner';
 import firestore from '@react-native-firebase/firestore';
 import {useSmartBack} from '../navigation/navigationHelpers';
 import {useTranslation} from 'react-i18next';
-import {getFlexDirection} from '../utils/locale';
+import {getFlexDirection, getTextStyle} from '../utils/locale';
 const SingleDesignScreen = ({route, navigation}) => {
   const {design, previousScreen} = route.params || {};
   useSmartBack();
@@ -185,7 +185,9 @@ const SingleDesignScreen = ({route, navigation}) => {
         <View style={styles.modalBackground}>
           <View style={styles.modalContent}>
             <Spinner />
-            <Text style={styles.loadingText}>Downloading Image...</Text>
+            <Text style={[styles.loadingText, getTextStyle()]}>
+              {t('singleDesign.downloading_image')}
+            </Text>
           </View>
         </View>
       </Modal>
@@ -231,8 +233,12 @@ const SingleDesignScreen = ({route, navigation}) => {
               </TouchableOpacity>
               <View style={styles.infoContainer}>
                 <View style={styles.textContainer}>
-                  <Text style={styles.secondaryText}>{likesCount} likes</Text>
-                  <Text style={styles.title}>{currentDesign.title}</Text>
+                  <Text style={[styles.secondaryText, getTextStyle()]}>
+                    {likesCount} likes
+                  </Text>
+                  <Text style={[styles.title, getTextStyle()]}>
+                    {currentDesign.title}
+                  </Text>
                   {currentDesign.creatorId !== 'admin' ? (
                     <TouchableOpacity
                       onPress={() =>
@@ -243,18 +249,18 @@ const SingleDesignScreen = ({route, navigation}) => {
                           {userId: currentDesign.creatorId},
                         )
                       }>
-                      <Text style={styles.creatorText}>
+                      <Text style={[styles.creatorText, getTextStyle()]}>
                         {currentDesign.creatorName},{' '}
                         {currentDesign.creatorCountry}
                       </Text>
                     </TouchableOpacity>
                   ) : (
-                    <Text style={styles.creatorText}>
+                    <Text style={[styles.creatorText, getTextStyle()]}>
                       {currentDesign.creatorName},{' '}
                       {currentDesign.creatorCountry}
                     </Text>
                   )}
-                  <Text style={styles.secondaryText}>
+                  <Text style={[styles.secondaryText, getTextStyle()]}>
                     {timeAgo(currentDesign.createdAt)}
                   </Text>
                 </View>
@@ -297,11 +303,11 @@ const SingleDesignScreen = ({route, navigation}) => {
                   designImage: currentDesign.imageUrl,
                 })
               }>
-              <Text style={generalStyles.buttonText}>
+              <Text style={[generalStyles.buttonText, getTextStyle()]}>
                 {t('singleDesign.try_it_on')}
               </Text>
             </TouchableOpacity>
-            <Text style={styles.sectionTitle}>
+            <Text style={[styles.sectionTitle, getTextStyle()]}>
               {t('singleDesign.you_might_also_like')}
             </Text>
           </View>

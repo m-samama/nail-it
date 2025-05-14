@@ -29,7 +29,12 @@ import {UserContext} from '../context/UserContext';
 import {BackHandler} from 'react-native';
 import {useFocusEffect} from '@react-navigation/native';
 import {useTranslation} from 'react-i18next';
-import {getFlexDirection, getFontFamily, isRTL} from '../utils/locale';
+import {
+  getFlexDirection,
+  getFontFamily,
+  getTextStyle,
+  isRTL,
+} from '../utils/locale';
 const screenWidth = Dimensions.get('window').width;
 const padding = 20;
 const tabWidth = (screenWidth - padding) / 2;
@@ -187,7 +192,9 @@ const HomeScreen = ({navigation}) => {
                   filterDesigns === 'all' && styles.activeNav,
                 ]}
                 onPress={() => setFilterDesigns('all')}>
-                <Text style={styles.navText}>{t('HomeScreen.for_you')}</Text>
+                <Text style={[styles.navText, getTextStyle()]}>
+                  {t('HomeScreen.for_you')}
+                </Text>
               </TouchableOpacity>
               <TouchableOpacity
                 style={[
@@ -195,7 +202,9 @@ const HomeScreen = ({navigation}) => {
                   filterDesigns === 'following' && styles.activeNav,
                 ]}
                 onPress={() => setFilterDesigns('following')}>
-                <Text style={styles.navText}>{t('HomeScreen.following')}</Text>
+                <Text style={[styles.navText, getTextStyle()]}>
+                  {t('HomeScreen.following')}
+                </Text>
               </TouchableOpacity>
               <Animated.View
                 style={[
@@ -216,8 +225,8 @@ const HomeScreen = ({navigation}) => {
             <Spinner />
           ) : (
             <View style={styles.emptyContainer}>
-              <Text style={styles.emptyText}>
-                You're not following anyone yet.
+              <Text style={[styles.emptyText, getTextStyle()]}>
+                {t('HomeScreen.you_are_not_following')}
               </Text>
             </View>
           )

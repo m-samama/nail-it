@@ -7,6 +7,7 @@ import instructions3 from '../assets/images/instructions3.png';
 import {UserContext} from '../context/UserContext';
 import {updateUserHasSeenInstructions} from '../utils/firestore';
 import {useTranslation} from 'react-i18next';
+import {getTextStyle} from '../utils/locale';
 const InstructionsScreen = ({navigation}) => {
   const [currentStep, setCurrentStep] = useState(0);
   const {user, setUser} = useContext(UserContext);
@@ -53,7 +54,12 @@ const InstructionsScreen = ({navigation}) => {
         />
       </View>
       <View style={[styles.bottomContainer, generalStyles.marginTopLG]}>
-        <Text style={[generalStyles.instructions, generalStyles.marginBtmMD]}>
+        <Text
+          style={[
+            generalStyles.instructions,
+            generalStyles.marginBtmMD,
+            getTextStyle(),
+          ]}>
           {steps[currentStep].title}
         </Text>
         <TouchableOpacity
@@ -63,7 +69,7 @@ const InstructionsScreen = ({navigation}) => {
             generalStyles.smallestButton,
           ]}
           onPress={handleNext}>
-          <Text style={generalStyles.buttonText}>
+          <Text style={[generalStyles.buttonText, getTextStyle()]}>
             {currentStep === steps.length - 1
               ? t('Instructions.lets_begin')
               : t('Instructions.next')}

@@ -32,7 +32,7 @@ import editIcon from '../assets/icons/editIcon.png';
 import paletteIcon from '../assets/icons/palette.png';
 import starIcon from '../assets/icons/star.png';
 import {useTranslation} from 'react-i18next';
-import {getFlexDirection} from '../utils/locale';
+import {getFlexDirection, getTextStyle} from '../utils/locale';
 const screenWidth = Dimensions.get('window').width;
 const horizontalPadding = 20;
 
@@ -43,7 +43,7 @@ const ProfileScreen = ({navigation}) => {
   if (!user?.id) {
     return (
       <View style={styles.container}>
-        <Text style={styles.emptyText}>Loading...</Text>
+        <Text style={[styles.emptyText, getTextStyle()]}>Loading...</Text>
       </View>
     );
   }
@@ -51,9 +51,13 @@ const ProfileScreen = ({navigation}) => {
   const tabs = useMemo(
     () =>
       isProfessional
-        ? ['My Art', 'My Views', 'My Designs']
-        : ['My Views', 'My Designs'],
-    [isProfessional],
+        ? [
+            t('ProfileScreen.my_art'),
+            t('ProfileScreen.my_views'),
+            t('ProfileScreen.my_designs'),
+          ]
+        : [t('ProfileScreen.my_views'), t('ProfileScreen.my_designs')],
+    [isProfessional, t],
   );
 
   const [activeTab, setActiveTab] = useState(tabs[0]);
@@ -116,16 +120,16 @@ const ProfileScreen = ({navigation}) => {
   }, [activeTab, tabs, tabWidth]);
 
   const tabData = useMemo(() => {
-    if (activeTab === 'My Designs') return galleryDesigns;
-    if (activeTab === 'My Views') return viewedDesigns;
+    if (activeTab === t('ProfileScreen.my_designs')) return galleryDesigns;
+    if (activeTab === t('ProfileScreen.my_views')) return viewedDesigns;
     return [];
-  }, [activeTab, galleryDesigns, viewedDesigns]);
+  }, [activeTab, galleryDesigns, viewedDesigns, t]);
 
   return (
     <View style={styles.container}>
       {user?.type && (
         <View style={styles.userTypeContainer}>
-          <Text style={styles.userTypeText}>
+          <Text style={[styles.userTypeText, getTextStyle()]}>
             {isProfessional ? 'Professional Account' : 'Personal Account'}
           </Text>
         </View>
@@ -191,8 +195,8 @@ const ProfileScreen = ({navigation}) => {
               </View>
 
               <View style={styles.nameBioContainer}>
-                <Text style={styles.name}>{user.name}</Text>
-                <Text style={styles.bio}>
+                <Text style={[styles.name, getTextStyle()]}>{user.name}</Text>
+                <Text style={[styles.bio, getTextStyle()]}>
                   {user.bio || t('ProfileScreen.no_bio_yet')}
                 </Text>
               </View>
@@ -206,7 +210,7 @@ const ProfileScreen = ({navigation}) => {
                     params: {mode: 'followers', previousScreen: 'MyProfile'},
                   })
                 }>
-                <Text style={styles.followText}>
+                <Text style={[styles.followText, getTextStyle()]}>
                   {(user?.nailCrewFollowers ?? []).length} Followers
                 </Text>
               </TouchableOpacity>
@@ -217,7 +221,7 @@ const ProfileScreen = ({navigation}) => {
                     params: {mode: 'following', previousScreen: 'MyProfile'},
                   })
                 }>
-                <Text style={styles.followText}>
+                <Text style={[styles.followText, getTextStyle()]}>
                   {(user?.nailCrewFollowing ?? []).length} Following
                 </Text>
               </TouchableOpacity>
@@ -225,7 +229,7 @@ const ProfileScreen = ({navigation}) => {
 
             <View style={styles.sectionContainer}>
               <View style={styles.sectionHeader}>
-                <Text style={styles.sectionTitle}>
+                <Text style={[styles.sectionTitle, getTextStyle()]}>
                   {t('ProfileScreen.my_nail_art_crew')}
                 </Text>
                 <TouchableOpacity
@@ -235,7 +239,7 @@ const ProfileScreen = ({navigation}) => {
                       params: {mode: 'groups', previousScreen: 'MyProfile'},
                     })
                   }>
-                  <Text style={styles.showAll}>
+                  <Text style={[styles.showAll, getTextStyle()]}>
                     {t('ProfileScreen.show_all')}
                   </Text>
                 </TouchableOpacity>
@@ -280,6 +284,7 @@ const ProfileScreen = ({navigation}) => {
                       style={[
                         styles.navText,
                         activeTab === tab && styles.activeNav,
+                        getTextStyle(),
                       ]}>
                       {tab}
                     </Text>
@@ -305,7 +310,7 @@ const ProfileScreen = ({navigation}) => {
         showsVerticalScrollIndicator={false}
         ListEmptyComponent={
           <View style={styles.emptyContainer}>
-            <Text style={styles.emptyText}>
+            <Text style={[styles.emptyText, getTextStyle()]}>
               {t('ProfileScreen.no_content_yet')}
             </Text>
           </View>

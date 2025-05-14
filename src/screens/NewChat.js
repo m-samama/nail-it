@@ -20,7 +20,7 @@ import {createOrGetSingleChat} from '../utils/chatService';
 import Header from '../components/Header';
 import SearchBar from '../components/SearchBar';
 import {useTranslation} from 'react-i18next';
-import {getFlexDirection} from '../utils/locale';
+import {getFlexDirection, getTextStyle} from '../utils/locale';
 const NewChat = ({navigation}) => {
   const {user} = useContext(UserContext);
   const [users, setUsers] = useState([]);
@@ -66,9 +66,9 @@ const NewChat = ({navigation}) => {
           }}
           style={styles.chatProfileImage}
         />
-        <View style={styles.chatTextBubble}>
-          <Text style={styles.chatTitle}>{item.name}</Text>
-          <Text style={styles.accountType}>
+        <View style={[styles.chatTextBubble, getTextStyle()]}>
+          <Text style={[styles.chatTitle, getTextStyle()]}>{item.name}</Text>
+          <Text style={[styles.accountType, getTextStyle()]}>
             {item.type === 'professional' ? 'Pro Account' : 'Personal'}
           </Text>
         </View>
@@ -102,7 +102,7 @@ const NewChat = ({navigation}) => {
         renderItem={renderItem}
         ListEmptyComponent={
           <View style={styles.empty}>
-            <Text>{t('NewChat.no_followers_yet')}</Text>
+            <Text style={getTextStyle()}>{t('NewChat.no_followers_yet')}</Text>
           </View>
         }
       />

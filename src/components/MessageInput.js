@@ -13,7 +13,7 @@ import {sendMessage} from '../utils/chatService';
 import {launchImageLibrary} from 'react-native-image-picker';
 import {uploadFile} from '../utils/storage';
 import {useTranslation} from 'react-i18next';
-import {getFlexDirection} from '../utils/locale';
+import {getFlexDirection, getTextStyle} from '../utils/locale';
 const MessageInput = ({chatId}) => {
   const {user} = useContext(UserContext);
   const [text, setText] = useState('');
@@ -67,7 +67,7 @@ const MessageInput = ({chatId}) => {
         <Text style={styles.icon}>📷</Text>
       </TouchableOpacity>
       <TextInput
-        style={styles.input}
+        style={[styles.input, getTextStyle()]}
         value={text}
         onChangeText={setText}
         placeholder={t('messageInput.type_a_message')}

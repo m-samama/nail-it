@@ -15,6 +15,7 @@ import heartIcon from '../assets/icons/heart.png';
 import {UserContext} from '../context/UserContext';
 import {getLikedDesigns} from '../utils/firestore';
 import {useTranslation} from 'react-i18next';
+import {getTextStyle} from '../utils/locale';
 const SavedScreen = ({navigation}) => {
   const {user} = useContext(UserContext);
   const [likedDesigns, setLikedDesigns] = useState([]);
@@ -73,7 +74,7 @@ const SavedScreen = ({navigation}) => {
             <Spinner />
           ) : (
             <View style={styles.emptyContainer}>
-              <Text style={styles.emptyText}>
+              <Text style={[styles.emptyText, getTextStyle()]}>
                 {t('SavedScreen.no_liked_designs')}
               </Text>
             </View>

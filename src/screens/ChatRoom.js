@@ -28,7 +28,7 @@ import {useNavigation} from '@react-navigation/native';
 import backIcon from '../assets/icons/goBackIcon.png';
 import backRTLIcon from '../assets/icons/goBackRTLicon.png';
 import {useTranslation} from 'react-i18next';
-import {getFlexDirection} from '../utils/locale';
+import {getFlexDirection, getTextStyle} from '../utils/locale';
 
 const ChatRoom = ({route}) => {
   const {chatId, chatName} = route.params;
@@ -99,7 +99,7 @@ const ChatRoom = ({route}) => {
 
         <TouchableOpacity style={styles.headerInfo} onPress={goToInfo}>
           <Image source={imageSource} style={styles.headerImage} />
-          <Text style={styles.headerTitle}>{title}</Text>
+          <Text style={[styles.headerTitle, getTextStyle()]}>{title}</Text>
         </TouchableOpacity>
       </View>
     );
@@ -146,7 +146,9 @@ const ChatRoom = ({route}) => {
                   <TouchableOpacity
                     onPress={() => setShowModal(false)}
                     style={styles.modalClose}>
-                    <Text style={styles.modalCloseText}>✕</Text>
+                    <Text style={[styles.modalCloseText, getTextStyle()]}>
+                      ✕
+                    </Text>
                   </TouchableOpacity>
 
                   <Image
@@ -155,7 +157,9 @@ const ChatRoom = ({route}) => {
                     }}
                     style={styles.modalImage}
                   />
-                  <Text style={styles.modalTitle}>{chat.groupName}</Text>
+                  <Text style={[styles.modalTitle, getTextStyle()]}>
+                    {chat.groupName}
+                  </Text>
 
                   <FlatList
                     data={memberDetails}
@@ -191,16 +195,16 @@ const ChatRoom = ({route}) => {
                             }}
                             style={styles.memberImage}
                           />
-                          <Text style={styles.memberName}>
+                          <Text style={[styles.memberName, getTextStyle()]}>
                             {item.name}
                             {item.id === user.id && (
-                              <Text style={styles.meBadge}>
+                              <Text style={[styles.meBadge, getTextStyle()]}>
                                 {' '}
                                 • {t('ChatRoom.me')}
                               </Text>
                             )}
                             {item.id === chat.admin && (
-                              <Text style={styles.adminBadge}>
+                              <Text style={[styles.adminBadge, getTextStyle()]}>
                                 {' '}
                                 • {t('ChatRoom.admin')}
                               </Text>
@@ -218,7 +222,7 @@ const ChatRoom = ({route}) => {
                         setShowModal(false);
                         navigation.navigate('EditGroup', {chatId});
                       }}>
-                      <Text style={styles.editGroupText}>
+                      <Text style={[styles.editGroupText, getTextStyle()]}>
                         {t('ChatRoom.edit_community')}
                       </Text>
                     </TouchableOpacity>
@@ -229,7 +233,9 @@ const ChatRoom = ({route}) => {
                   <TouchableOpacity
                     onPress={() => setShowModal(false)}
                     style={styles.modalClose}>
-                    <Text style={styles.modalCloseText}>✕</Text>
+                    <Text style={[styles.modalCloseText, getTextStyle()]}>
+                      ✕
+                    </Text>
                   </TouchableOpacity>
                   <Image
                     source={{
@@ -239,9 +245,11 @@ const ChatRoom = ({route}) => {
                     }}
                     style={styles.modalImage}
                   />
-                  <Text style={styles.modalTitle}>{otherUser?.name}</Text>
-                  <Text style={styles.modalSub}>{otherUser?.country}</Text>
-                  <Text style={styles.modalBadge}>
+                  <Text style={[styles.modalTitle, getTextStyle()]}>
+                    {otherUser?.name}
+                  </Text>
+                  <Text style={[styles.modalSub]}>{otherUser?.country}</Text>
+                  <Text style={[styles.modalBadge, getTextStyle()]}>
                     {otherUser?.type === 'professional'
                       ? 'Professional'
                       : 'Personal'}
@@ -264,7 +272,7 @@ const ChatRoom = ({route}) => {
                         });
                       }
                     }}>
-                    <Text style={styles.goToText}>
+                    <Text style={[styles.goToText, getTextStyle()]}>
                       {t('ChatRoom.go_to_profile')}
                     </Text>
                   </TouchableOpacity>

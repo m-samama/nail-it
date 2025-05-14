@@ -16,7 +16,7 @@ import AppIcon from '../components/AppIcon';
 import dots from '../assets/icons/3dots.png';
 import {useSmartBack} from '../navigation/navigationHelpers';
 import {useTranslation} from 'react-i18next';
-import {getFlexDirection} from '../utils/locale';
+import {getFlexDirection, getTextStyle} from '../utils/locale';
 const FollowersListScreen = ({route, navigation}) => {
   const {user: loggedInUser, setUser} = useContext(UserContext);
   const {t} = useTranslation();
@@ -129,7 +129,9 @@ const FollowersListScreen = ({route, navigation}) => {
             }}
             style={styles.followerAvatar}
           />
-          <Text style={styles.followerName}>{item.groupName}</Text>
+          <Text style={[styles.followerName, getTextStyle()]}>
+            {item.groupName}
+          </Text>
         </TouchableOpacity>
       );
     }
@@ -147,7 +149,7 @@ const FollowersListScreen = ({route, navigation}) => {
             <View style={styles.followerAvatar}></View>
           )}
         </TouchableOpacity>
-        <Text style={styles.followerName}>{item.name}</Text>
+        <Text style={[styles.followerName, getTextStyle()]}>{item.name}</Text>
         {isOwnProfile && (
           <TouchableOpacity
             style={[
@@ -156,8 +158,10 @@ const FollowersListScreen = ({route, navigation}) => {
               generalStyles.buttonFollow,
             ]}
             onPress={() => handleFollowToggle(item.id)}>
-            <Text style={{color: '#fff'}}>
-              {item.isFollowing ? 'Unfollow' : 'Follow'}
+            <Text style={[{color: '#fff'}, getTextStyle()]}>
+              {item.isFollowing
+                ? t('Followerslist.unfollow')
+                : t('Followerslist.follow')}
             </Text>
           </TouchableOpacity>
         )}
@@ -177,7 +181,13 @@ const FollowersListScreen = ({route, navigation}) => {
         renderItem={renderItem}
         ListEmptyComponent={
           <View style={{alignItems: 'center', marginTop: 40}}>
-            <Text>No {mode} found.</Text>
+            {/* <Text style={getTextStyle()}>No {mode} found.</Text> */}
+            <Text style={getTextStyle()}>
+              {/* {t('Followerslist.uploading_image')} */}
+              {t('Followerslist.no_type_found', {
+                type: t(`types.${mode.toLowerCase()}`),
+              })}
+            </Text>
           </View>
         }
       />

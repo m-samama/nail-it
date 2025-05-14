@@ -105,7 +105,7 @@ const SearchIcon = ({onUserSelect = null}) => {
               placeholder={t('SearchIcon.enter_full_name')}
               value={query}
               onChangeText={handleSearch}
-              style={styles.input}
+              style={[styles.input, getTextStyle()]}
               autoFocus
             />
 

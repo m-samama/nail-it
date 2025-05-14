@@ -23,7 +23,7 @@ import {UserContext} from '../context/UserContext';
 import {createDesign} from '../utils/firestore';
 import Spinner from '../components/Spinner';
 import {useTranslation} from 'react-i18next';
-import {getFlexDirection} from '../utils/locale';
+import {getFlexDirection, getTextStyle} from '../utils/locale';
 const screenHeight = Dimensions.get('window').height;
 const IMAGE_CONTAINER_HEIGHT = Math.min(
   600,
@@ -121,7 +121,7 @@ const UploadPreviewScreen = ({navigation}) => {
           generalStyles.smallerButton,
         ]}
         onPress={() => triggerUpload(type)}>
-        <Text style={generalStyles.buttonText}>{label}</Text>
+        <Text style={[generalStyles.buttonText, getTextStyle()]}>{label}</Text>
       </TouchableOpacity>
     ),
     [],
@@ -134,7 +134,7 @@ const UploadPreviewScreen = ({navigation}) => {
           <View style={styles.modalBackground}>
             <View style={styles.modalContent}>
               <Spinner />
-              <Text style={styles.loadingText}>
+              <Text style={[styles.loadingText, getTextStyle()]}>
                 {uploading
                   ? t('UploadPreview.uploading_design')
                   : t('UploadPreview.downloading_image')}
@@ -184,32 +184,34 @@ const UploadPreviewScreen = ({navigation}) => {
         onRequestClose={() => setModalVisible(false)}>
         <View style={styles.modalContainer}>
           <View style={styles.modalContent}>
-            <Text style={styles.modalTitle}>
+            <Text style={[styles.modalTitle, getTextStyle()]}>
               {t('UploadPreview.please_enter_title')}
             </Text>
             <TextInput
-              style={styles.input}
+              style={[styles.input, getTextStyle()]}
               placeholder={t('UploadPreview.design_title')}
               placeholderTextColor="#aaa"
               value={designTitle}
               onChangeText={setDesignTitle}
             />
             <TextInput
-              style={styles.input}
+              style={[styles.input, getTextStyle()]}
               placeholder={t('UploadPreview.enter_tags')}
               placeholderTextColor="#aaa"
               value={tagsInput}
               onChangeText={setTagsInput}
             />
             <TouchableOpacity style={styles.modalButton} onPress={handleUpload}>
-              <Text style={styles.modalButtonText}>
+              <Text style={[styles.modalButtonText, getTextStyle()]}>
                 {t('UploadPreview.submit')}
               </Text>
             </TouchableOpacity>
             <TouchableOpacity
               style={styles.cancelButton}
               onPress={() => setModalVisible(false)}>
-              <Text style={styles.cancelText}>{t('UploadPreview.cancel')}</Text>
+              <Text style={[styles.cancelText, getTextStyle()]}>
+                {t('UploadPreview.cancel')}
+              </Text>
             </TouchableOpacity>
           </View>
         </View>

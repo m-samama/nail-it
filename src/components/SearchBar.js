@@ -58,7 +58,7 @@ const SearchBar = ({onUserSelect, onNoResults}) => {
         placeholder={t('SearchBar.search_for_user')}
         value={query}
         onChangeText={handleSearch}
-        style={styles.input}
+        style={[styles.input, getTextStyle()]}
         placeholderTextColor="#999"
       />
 
