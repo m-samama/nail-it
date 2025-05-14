@@ -1,7 +1,8 @@
 import messaging from '@react-native-firebase/messaging';
 import notifee, {AndroidImportance, TriggerType} from '@notifee/react-native';
 import {PermissionsAndroid, Platform} from 'react-native';
-
+// import {useTranslation} from 'react-i18next';
+// const {t} = useTranslation();
 export const scheduleTestNotifications = async (
   userName = 'your nail artist',
 ) => {
@@ -10,7 +11,7 @@ export const scheduleTestNotifications = async (
   const triggers = [
     {label: '30 sec', msFromNow: 30 * 1000},
     {label: '1 min', msFromNow: 60 * 1000},
-    {label: '1.5 min', msFromNow: 90 * 1000},
+    {label: '1.5 min', days: 1},
   ];
 
   for (const {label, msFromNow} of triggers) {
@@ -35,12 +36,13 @@ export const scheduleTestNotifications = async (
 
 export const initializeNotifications = async () => {
   try {
-    // iOS: request permission to show notifications
+    // ✅ iOS: register device FIRST before calling getToken
     if (Platform.OS === 'ios') {
+      await messaging().registerDeviceForRemoteMessages(); // <- REQUIRED
       await notifee.requestPermission();
     }
 
-    // Firebase Messaging: request permission (cross-platform)
+    // ✅ Cross-platform: request Firebase Messaging permission
     const authStatus = await messaging().requestPermission();
     const enabled =
       authStatus === messaging.AuthorizationStatus.AUTHORIZED ||
@@ -49,21 +51,23 @@ export const initializeNotifications = async () => {
     if (enabled) {
       const token = await messaging().getToken();
       console.log('📲 FCM Token:', token);
-      // TODO: Save token to backend or Firestore
+      // TODO: Save token to backend/Firestore
     }
 
-    // Android: create notification channel
+    // ✅ Android: create a local notification channel
     if (Platform.OS === 'android') {
       await notifee.createChannel({
         id: 'default',
         name: 'Default Channel',
         importance: AndroidImportance.HIGH,
       });
+      z;
     }
   } catch (err) {
     console.error('🔥 Notification Init Error:', err);
   }
 };
+
 export const requestNotificationPermission = async () => {
   if (Platform.OS === 'android' && Platform.Version >= 33) {
     const granted = await PermissionsAndroid.request(

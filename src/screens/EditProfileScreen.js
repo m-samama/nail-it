@@ -157,7 +157,7 @@ const EditProfileScreen = ({navigation}) => {
               placeholder={t('EditProfile.enter_your_name')}
               placeholderTextColor="black"
             />
-            style={[styles.input]}
+
             <Text style={[styles.label]}>Country</Text>
             <View style={styles.dropdownWrapper}>
               <DropDownPicker
