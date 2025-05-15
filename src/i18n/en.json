@@ -26,7 +26,11 @@
   "SearchBar": {
     "search_for_user": "Search for user",
     "cant_find_this_user": "Cants find this user?",
-    "invite_them_to_the_app": "Invite them to the app!"
+    "invite_them_to_the_app": "Invite them to the app!",
+    "search_for_tag": "Searching for something? ",
+    "search": "Search",
+    "you_searched_for": "Search Results For: ",
+    "no_results_for": "No results found for:"
   },
   "SearchIcon": {
     "search_users": "Search Users",

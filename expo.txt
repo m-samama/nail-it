@@ -1,0 +1,4 @@
+    "expo-auth-session": "^6.0.3",
+    "expo-file-system": "^18.0.12",
+    "expo-modules-core": "^2.2.3",
+    "expo-web-browser": "^14.0.2",

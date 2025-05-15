@@ -140,7 +140,7 @@ const CreateGroupScreen = ({navigation}) => {
         style={[styles.input, getTextStyle()]}
         placeholderTextColor="#999"
       />
-      <SearchBar onUserSelect={addUserFromSearch} />
+      <SearchBar onUserSelect={addUserFromSearch} mode={'user'} />
       <FlatList
         data={users}
         keyExtractor={item => item.id}

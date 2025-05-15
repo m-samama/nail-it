@@ -18,30 +18,32 @@ import {
   RefreshControl,
   Platform,
   InteractionManager,
+  BackHandler,
 } from 'react-native';
-import cameraIcon from '../assets/icons/camera.png';
-import heartIcon from '../assets/icons/heart.png';
-import {getDesigns} from '../utils/firestore';
-import Header from '../components/Header';
-import Spinner from '../components/Spinner';
-import AppIcon from '../components/AppIcon';
-import {UserContext} from '../context/UserContext';
-import {BackHandler} from 'react-native';
 import {useFocusEffect} from '@react-navigation/native';
 import {useTranslation} from 'react-i18next';
+import {UserContext} from '../context/UserContext';
+import {getDesigns} from '../utils/firestore';
+import Header from '../components/Header';
+import AppIcon from '../components/AppIcon';
+import Spinner from '../components/Spinner';
+import SearchBar from '../components/SearchBar';
+import cameraIcon from '../assets/icons/camera.png';
+import heartIcon from '../assets/icons/heart.png';
 import {
   getFlexDirection,
   getFontFamily,
   getTextStyle,
   isRTL,
 } from '../utils/locale';
+import firestore from '@react-native-firebase/firestore';
+
 const screenWidth = Dimensions.get('window').width;
 const padding = 20;
 const tabWidth = (screenWidth - padding) / 2;
 
 const DesignCard = ({item, onPress}) => {
   const [isLoading, setIsLoading] = useState(true);
-
   return (
     <TouchableOpacity onPress={onPress} style={styles.designCard}>
       <View style={styles.imageWrapper}>
@@ -73,25 +75,24 @@ const HomeScreen = ({navigation}) => {
   const [filterDesigns, setFilterDesigns] = useState('all');
   const [following, setFollowing] = useState([]);
   const [loading, setLoading] = useState(true);
-  const underlinePosition = useRef(new Animated.Value(0)).current;
   const [refreshing, setRefreshing] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [searchResults, setSearchResults] = useState([]);
+  const [isSearching, setIsSearching] = useState(false);
+  const underlinePosition = useRef(new Animated.Value(0)).current;
   const hasCheckedInstructions = useRef(false);
   const {t} = useTranslation();
+
   useFocusEffect(
     useCallback(() => {
-      const onBackPress = () => {
-        // ❌ Do nothing
-        return true;
-      };
-
+      const onBackPress = () => true; // disable Android back
       const backSub = BackHandler.addEventListener(
         'hardwareBackPress',
         onBackPress,
       );
-      const gestureSub = navigation.addListener('beforeRemove', e => {
-        e.preventDefault(); // 🚫 Disable iOS swipe back
-      });
-
+      const gestureSub = navigation.addListener('beforeRemove', e =>
+        e.preventDefault(),
+      );
       return () => {
         backSub.remove();
         gestureSub();
@@ -168,7 +169,7 @@ const HomeScreen = ({navigation}) => {
   return (
     <View style={styles.container}>
       <FlatList
-        data={filteredDesigns}
+        data={isSearching ? searchResults : filteredDesigns}
         keyExtractor={item => item.id}
         numColumns={2}
         renderItem={renderItem}
@@ -185,39 +186,78 @@ const HomeScreen = ({navigation}) => {
         ListHeaderComponent={
           <>
             <Header />
-            <View style={styles.navContainer}>
-              <TouchableOpacity
-                style={[
-                  styles.navButton,
-                  filterDesigns === 'all' && styles.activeNav,
-                ]}
-                onPress={() => setFilterDesigns('all')}>
-                <Text style={[styles.navText, getTextStyle()]}>
-                  {t('HomeScreen.for_you')}
-                </Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={[
-                  styles.navButton,
-                  filterDesigns === 'following' && styles.activeNav,
-                ]}
-                onPress={() => setFilterDesigns('following')}>
-                <Text style={[styles.navText, getTextStyle()]}>
-                  {t('HomeScreen.following')}
-                </Text>
-              </TouchableOpacity>
-              <Animated.View
-                style={[
-                  styles.underline,
-                  {
-                    width: tabWidth - 20,
+            <SearchBar
+              mode="tag"
+              onSearch={async tag => {
+                setIsSearching(true);
+                setSearchQuery(tag);
+                try {
+                  const snapshot = await firestore()
+                    .collection('designs')
+                    .where('tags', 'array-contains', tag.toLowerCase())
+                    .get();
 
-                    [isRTL ? 'right' : 'left']: underlinePosition,
-                    opacity: 1,
-                  },
-                ]}
-              />
-            </View>
+                  const results = snapshot.docs
+                    .map(doc => ({id: doc.id, ...doc.data()}))
+                    .filter(d => !d.private);
+
+                  setSearchResults(results);
+                } catch (err) {
+                  console.error('Search failed:', err);
+                  setSearchResults([]);
+                }
+              }}
+              onClear={() => {
+                setIsSearching(false);
+                setSearchQuery('');
+                setSearchResults([]);
+              }}
+            />
+            {!isSearching && (
+              <View style={styles.navContainer}>
+                <TouchableOpacity
+                  style={[
+                    styles.navButton,
+                    filterDesigns === 'all' && styles.activeNav,
+                  ]}
+                  onPress={() => setFilterDesigns('all')}>
+                  <Text style={[styles.navText, getTextStyle()]}>
+                    {t('HomeScreen.for_you')}
+                  </Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={[
+                    styles.navButton,
+                    filterDesigns === 'following' && styles.activeNav,
+                  ]}
+                  onPress={() => setFilterDesigns('following')}>
+                  <Text style={[styles.navText, getTextStyle()]}>
+                    {t('HomeScreen.following')}
+                  </Text>
+                </TouchableOpacity>
+                <Animated.View
+                  style={[
+                    styles.underline,
+                    {
+                      width: tabWidth - 20,
+                      [isRTL ? 'right' : 'left']: underlinePosition,
+                      opacity: 1,
+                    },
+                  ]}
+                />
+              </View>
+            )}
+            {isSearching && searchQuery ? (
+              <Text
+                style={{
+                  fontSize: 18,
+                  fontWeight: '600',
+                  marginStart: 10,
+                  marginBottom: 10,
+                }}>
+                {t('SearchBar.you_searched_for')} #{searchQuery}
+              </Text>
+            ) : null}
           </>
         }
         ListEmptyComponent={() =>

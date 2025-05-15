@@ -197,7 +197,7 @@ const EditGroupScreen = () => {
         placeholder={t('EditGroupScreen.community_name')}
         style={[styles.input, getTextStyle()]}
       />
-      <SearchBar onUserSelect={addMemberFromSearch} />
+      <SearchBar onUserSelect={addMemberFromSearch} mode={'user'} />
       <Text style={[styles.section, getTextStyle()]}>
         {t('EditGroupScreen.add_remove_members')}
       </Text>

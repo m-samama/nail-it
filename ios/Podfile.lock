@@ -3458,16 +3458,16 @@ PODS:
     - ReactCommon/turbomodule/core
     - Yoga
   - SocketRocket (0.7.1)
-  - VisionCamera (4.6.4):
-    - VisionCamera/Core (= 4.6.4)
-    - VisionCamera/FrameProcessors (= 4.6.4)
-    - VisionCamera/React (= 4.6.4)
-  - VisionCamera/Core (4.6.4)
-  - VisionCamera/FrameProcessors (4.6.4):
+  - VisionCamera (4.1.0):
+    - VisionCamera/Core (= 4.1.0)
+    - VisionCamera/FrameProcessors (= 4.1.0)
+    - VisionCamera/React (= 4.1.0)
+  - VisionCamera/Core (4.1.0)
+  - VisionCamera/FrameProcessors (4.1.0):
     - React
     - React-callinvoker
     - react-native-worklets-core
-  - VisionCamera/React (4.6.4):
+  - VisionCamera/React (4.1.0):
     - React-Core
     - VisionCamera/FrameProcessors
   - Yoga (0.0.0)
@@ -3912,7 +3912,7 @@ SPEC CHECKSUMS:
   RNScreens: 04304337930029a5d0db297b22eb0f07adc31a2c
   RNShare: dcef43a8864fcc114fd582edba7832a906fd318d
   SocketRocket: d4aabe649be1e368d1318fdf28a022d714d65748
-  VisionCamera: 52b101a7fa0a70ff455163c5a121d8dfe9871ab7
+  VisionCamera: 7a11ec3272958e3927e16bca6ee98be5ae514257
   Yoga: be02ca501b03c79d7027a6bbbd0a8db985034f11
 
 PODFILE CHECKSUM: 731759e79665bf78298df35714ff764e06252cd2

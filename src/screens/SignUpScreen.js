@@ -128,10 +128,15 @@ const SignUpScreen = ({navigation}) => {
               onPress={toggleAgree}>
               {agreed && <Text style={styles.checkmark}>✓</Text>}
             </TouchableOpacity>
-            <Text style={styles.termsText}>
-              I agree to the{' '}
-              <Text style={styles.linkText}>Terms & Conditions</Text>
-            </Text>
+            <TouchableOpacity
+              onPress={() =>
+                alert('https://petervol27.github.io/nailit-legal/terms')
+              }>
+              <Text style={styles.termsText}>
+                I agree to the{' '}
+                <Text style={styles.linkText}>Terms & Conditions</Text>
+              </Text>
+            </TouchableOpacity>
           </View>
           <TouchableOpacity
             style={[

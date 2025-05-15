@@ -12,19 +12,41 @@ import {
 import firestore from '@react-native-firebase/firestore';
 import {useTranslation} from 'react-i18next';
 import {getFlexDirection, getTextStyle} from '../utils/locale';
-const SearchBar = ({onUserSelect, onNoResults}) => {
+import Icon from 'react-native-vector-icons/Feather'; // or use your icon system
+
+const SearchBar = ({
+  mode = 'user',
+  onUserSelect,
+  onSearch,
+  onClear,
+  onNoResults,
+}) => {
   const [query, setQuery] = useState('');
   const [results, setResults] = useState([]);
   const [noResults, setNoResults] = useState(false);
+  const [hasSearched, setHasSearched] = useState(false);
   const {t} = useTranslation();
-  const handleSearch = async text => {
-    const searchText = text.trim();
+
+  const handleSearch = () => {
+    const searchText = query.trim().toLowerCase();
+    if (!searchText) return;
+
+    if (mode === 'tag') {
+      setQuery('');
+      setHasSearched(true);
+      onSearch?.(searchText);
+    }
+  };
+
+  const handleLiveUserSearch = async text => {
+    const searchText = text.trim().toLowerCase();
     setQuery(text);
+    setHasSearched(false);
 
     if (!searchText) {
       setResults([]);
       setNoResults(false);
-      if (onNoResults) onNoResults(false);
+      onNoResults?.(false);
       return;
     }
 
@@ -43,66 +65,108 @@ const SearchBar = ({onUserSelect, onNoResults}) => {
       setResults(matches);
       const isEmpty = matches.length === 0;
       setNoResults(isEmpty);
-      if (onNoResults) onNoResults(isEmpty);
+      onNoResults?.(isEmpty);
     } catch (err) {
-      console.error('Search error:', err);
+      console.error('User search error:', err);
       setResults([]);
       setNoResults(true);
-      if (onNoResults) onNoResults(true);
+      onNoResults?.(true);
     }
+  };
+
+  const handleSelect = item => {
+    setQuery('');
+    setResults([]);
+    onNoResults?.(false);
+    if (mode === 'user') {
+      onUserSelect?.(item.id);
+    }
+  };
+
+  const handleBack = () => {
+    setQuery('');
+    setResults([]);
+    setNoResults(false);
+    setHasSearched(false);
+    onClear?.();
   };
 
   return (
     <View style={styles.wrapper}>
-      <TextInput
-        placeholder={t('SearchBar.search_for_user')}
-        value={query}
-        onChangeText={handleSearch}
-        style={[styles.input, getTextStyle()]}
-        placeholderTextColor="#999"
-      />
-
-      <FlatList
-        data={results}
-        keyExtractor={(item, index) => item.id || index.toString()}
-        renderItem={({item}) => (
-          <TouchableOpacity
-            style={styles.resultItem}
-            onPress={() => {
-              setQuery('');
-              setResults([]);
-              if (onNoResults) onNoResults(false);
-              onUserSelect(item.id);
-            }}>
-            <Image
-              source={{
-                uri: item.profileImage || 'https://via.placeholder.com/50',
-              }}
-              style={styles.avatar}
-            />
-            <View>
-              <Text style={[styles.nameText, getTextStyle()]}>{item.name}</Text>
-              <Text style={[styles.typeText, getTextStyle()]}>
-                {item.type === 'professional' ? 'Pro Account' : 'Personal'}
-              </Text>
-            </View>
+      <View style={styles.inputWrapper}>
+        {hasSearched && (
+          <TouchableOpacity onPress={handleBack} style={styles.backButton}>
+            <Text style={{fontSize: 18, color: '#C85D7C'}}>✕</Text>
           </TouchableOpacity>
         )}
-        ListFooterComponent={
-          noResults && query.trim().length > 0 ? (
-            <Text style={[styles.inviteText, getTextStyle()]}>
-              {t('SearchBar.cant_find_this_user')}{' '}
-              <Text
-                style={[styles.inviteLink, getTextStyle()]}
-                onPress={
-                  () => Linking.openURL('https://yourapp.com/invite') // Replace this URL
-                }>
-                {t('SearchBar.invite_them_to_the_app')}
+        <TextInput
+          value={query}
+          placeholder={
+            mode === 'user'
+              ? t('SearchBar.search_for_user')
+              : t('SearchBar.search_for_tag')
+          }
+          onChangeText={text => {
+            setQuery(text);
+            if (!text.trim()) handleBack();
+            if (mode === 'user') handleLiveUserSearch(text);
+          }}
+          onSubmitEditing={mode === 'tag' ? handleSearch : undefined}
+          style={[styles.input, getTextStyle()]}
+          placeholderTextColor="#999"
+          returnKeyType="search"
+        />
+        {mode === 'tag' && (
+          <TouchableOpacity onPress={handleSearch} style={styles.searchIcon}>
+            <Icon name="search" size={20} color="#C85D7C" />
+          </TouchableOpacity>
+        )}
+      </View>
+
+      {mode === 'user' && (
+        <FlatList
+          data={results}
+          keyExtractor={(item, index) => item.id || index.toString()}
+          renderItem={({item}) => (
+            <TouchableOpacity
+              style={styles.resultItem}
+              onPress={() => handleSelect(item)}>
+              <Image
+                source={{
+                  uri: item.profileImage || 'https://via.placeholder.com/50',
+                }}
+                style={styles.avatar}
+              />
+              <View>
+                <Text style={[styles.nameText, getTextStyle()]}>
+                  {item.name}
+                </Text>
+                <Text style={[styles.typeText, getTextStyle()]}>
+                  {item.type === 'professional' ? 'Pro Account' : 'Personal'}
+                </Text>
+              </View>
+            </TouchableOpacity>
+          )}
+          ListFooterComponent={
+            noResults && query.trim().length > 0 ? (
+              <Text style={[styles.inviteText, getTextStyle()]}>
+                {t('SearchBar.cant_find_this_user')}{' '}
+                <Text
+                  style={[styles.inviteLink, getTextStyle()]}
+                  onPress={() => Linking.openURL('https://yourapp.com/invite')}>
+                  {t('SearchBar.invite_them_to_the_app')}
+                </Text>
               </Text>
-            </Text>
-          ) : null
-        }
-      />
+            ) : null
+          }
+        />
+      )}
+
+      {mode === 'tag' && hasSearched && results?.length === 0 && (
+        <Text style={[styles.noResultsText, getTextStyle()]}>
+          {t('SearchBar.no_results_for')}: #{query.trim().toLowerCase()}
+        </Text>
+      )}
     </View>
   );
 };
@@ -113,16 +177,27 @@ const styles = StyleSheet.create({
     marginTop: 12,
     marginBottom: 16,
   },
-  input: {
+  inputWrapper: {
+    flexDirection: getFlexDirection('row'),
+    alignItems: 'center',
     borderWidth: 1,
     borderColor: '#C85D7C',
     borderRadius: 12,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
     backgroundColor: 'white',
-    color: '#333',
+    paddingHorizontal: 10,
+    paddingVertical: Platform.OS === 'ios' ? 10 : 6,
+  },
+  input: {
+    flex: 1,
     fontSize: 16,
-    marginBottom: 8,
+    color: '#333',
+    paddingVertical: 6,
+  },
+  searchIcon: {
+    marginStart: 8,
+  },
+  backButton: {
+    marginEnd: 8,
   },
   resultItem: {
     flexDirection: getFlexDirection('row'),
@@ -156,6 +231,12 @@ const styles = StyleSheet.create({
   inviteLink: {
     color: '#f06292',
     fontWeight: 'bold',
+  },
+  noResultsText: {
+    marginTop: 20,
+    fontSize: 16,
+    textAlign: 'center',
+    color: '#999',
   },
 });
 
