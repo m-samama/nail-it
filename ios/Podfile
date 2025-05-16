@@ -1,3 +1,6 @@
+ENV['NODE_BINARY'] = `which node`.strip
+ENV['VISION_CAMERA_ENABLE_FRAME_PROCESSORS'] = 'false'
+
 require Pod::Executable.execute_command('node', ['-p',
   'require.resolve(
     "react-native/scripts/react_native_pods.rb",
@@ -6,6 +9,7 @@ require Pod::Executable.execute_command('node', ['-p',
 
 platform :ios, min_ios_version_supported
 prepare_react_native_project!
+
 linkage = ENV['USE_FRAMEWORKS']
 if linkage != nil
   use_frameworks! :linkage => linkage.to_sym
@@ -21,20 +25,17 @@ target 'nailit' do
     :path => config[:reactNativePath],
     :app_path => "#{Pod::Config.instance.installation_root}/.."
   )
-  pod 'VisionCamera', :path => '../node_modules/react-native-vision-camera'
 
-
-  # ✅ Firebase
+  # Firebase
   pod 'RNFBApp', :path => '../node_modules/@react-native-firebase/app'
   pod 'RNFBAuth', :path => '../node_modules/@react-native-firebase/auth'
   pod 'RNFBFirestore', :path => '../node_modules/@react-native-firebase/firestore'
   pod 'RNFBStorage', :path => '../node_modules/@react-native-firebase/storage'
   pod 'GoogleSignIn'
 
+  # Optional modules
+  pod 'VisionCamera', :path => '../node_modules/react-native-vision-camera', :subspecs => ['Core']
   pod 'react-native-view-shot', :path => '../node_modules/react-native-view-shot'
-
-
-
 
   post_install do |installer|
     react_native_post_install(
@@ -42,5 +43,11 @@ target 'nailit' do
       config[:reactNativePath],
       :mac_catalyst_enabled => false
     )
+
+    # 🩹 Patch FrameProcessors out of the podspec
+    vision_podspec_path = "../node_modules/react-native-vision-camera/VisionCamera.podspec"
+    contents = File.read(vision_podspec_path)
+    patched = contents.gsub("$VCEnableFrameProcessors = true", "$VCEnableFrameProcessors = false")
+    File.write(vision_podspec_path, patched)
   end
 end

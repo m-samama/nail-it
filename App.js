@@ -30,10 +30,10 @@ const Stack = createNativeStackNavigator();
 
 const App = () => {
   const {user, isContextReady} = useContext(UserContext);
-  useEffect(() => {
-    initializeNotifications();
-    requestNotificationPermission();
-  }, []);
+  // useEffect(() => {
+  //   initializeNotifications();
+  //   requestNotificationPermission();
+  // }, []);
   if (!isContextReady) {
     return <Spinner />;
   }

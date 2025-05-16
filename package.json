@@ -7,7 +7,8 @@
     "ios": "react-native run-ios",
     "lint": "eslint .",
     "start": "react-native start",
-    "test": "jest"
+    "test": "jest",
+    "postinstall": "sh ./scripts/patch-visioncamera.sh"
   },
   "dependencies": {
     "@babel/parser": "^7.27.2",
@@ -60,7 +61,6 @@
     "react-native-view-shot": "^4.0.3",
     "react-native-vision-camera": "^4.1.0",
     "react-native-webview": "^13.13.4",
-    "react-native-worklets-core": "^1.5.0",
     "react-navigation": "^5.0.0",
     "rn-fetch-blob": "^0.12.0"
   },
