@@ -15,7 +15,7 @@ import Header from '../components/Header';
 import SearchBar from '../components/SearchBar';
 import {useTranslation} from 'react-i18next';
 import {getFlexDirection, getTextStyle} from '../utils/locale';
-import {scheduleTestNotifications} from '../utils/notifications';
+// import {scheduleTestNotifications} from '../utils/notifications';
 
 const CalendarScreen = ({route, navigation}) => {
   useSmartBack();
@@ -64,7 +64,7 @@ const CalendarScreen = ({route, navigation}) => {
         `${t('CalendarScreen.appointment_set')} ${selectedUser.name}`,
       );
 
-      await scheduleTestNotifications(selectedUser.name);
+      // await scheduleTestNotifications(selectedUser.name);
     } catch (err) {
       console.error('🔥 Error saving maker:', err);
 

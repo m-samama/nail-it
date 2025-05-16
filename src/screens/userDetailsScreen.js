@@ -31,10 +31,15 @@ const UserDetailsScreen = ({route, navigation}) => {
   );
 
   const [languages, setLanguages] = useState(
-    LANGUAGES.map(language => ({
-      label: language,
-      value: language,
-    })),
+    LANGUAGES.map(
+      language => (
+        console.log(language),
+        {
+          label: language[0],
+          value: language[1],
+        }
+      ),
+    ),
   );
   const handleSignUp = async () => {
     if (!country) {

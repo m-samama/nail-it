@@ -12,8 +12,8 @@ import {
 import firestore from '@react-native-firebase/firestore';
 import {useTranslation} from 'react-i18next';
 import {getFlexDirection, getTextStyle} from '../utils/locale';
-import Icon from 'react-native-vector-icons/Feather'; // or use your icon system
-
+import AppIcon from './AppIcon';
+import {glassIcon} from '../assets/icons/search.png';
 const SearchBar = ({
   mode = 'user',
   onUserSelect,
@@ -118,7 +118,7 @@ const SearchBar = ({
         />
         {mode === 'tag' && (
           <TouchableOpacity onPress={handleSearch} style={styles.searchIcon}>
-            <Icon name="search" size={20} color="#C85D7C" />
+            <AppIcon source={glassIcon} size={20} color="#C85D7C" />
           </TouchableOpacity>
         )}
       </View>
