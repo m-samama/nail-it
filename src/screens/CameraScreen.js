@@ -9,6 +9,8 @@ import {
   Pressable,
   Image,
   ScrollView,
+  Linking,
+  FlatList,
 } from 'react-native';
 import {Camera, useCameraDevices} from 'react-native-vision-camera';
 import {useFrameProcessor} from 'react-native-vision-camera';
@@ -28,6 +30,8 @@ const CameraScreen = () => {
   const [activeTab, setActiveTab] = useState(null);
   const devices = useCameraDevices();
   const [filters, setFilters] = useState([]);
+  const [adModalVisible, setAdModalVisible] = useState(false);
+  const [currentAd, setCurrentAd] = useState(null);
   const {t} = useTranslation();
   const frameProcessor = useFrameProcessor(frame => {
     'worklet';
@@ -96,30 +100,46 @@ const CameraScreen = () => {
     }
 
     return (
-      <View style={styles.horizontalWrapper}>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-          {filters.map(filter => (
-            <TouchableOpacity key={filter.id} style={styles.filterItem}>
-              <Image
-                source={{uri: filter.imageURL, cache: 'force-cache'}}
-                style={styles.filterImage}
-              />
-              {activeTab !== 'print' && (
-                <Text style={[styles.filterLabel, getTextStyle()]}>
-                  {filter.name}
-                </Text>
-              )}
-            </TouchableOpacity>
-          ))}
-        </ScrollView>
-      </View>
+      <FlatList
+        data={filters}
+        keyExtractor={item => item.id}
+        numColumns={4} // Adjust based on screen width
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.flatListWrapper}
+        renderItem={({item}) => (
+          <TouchableOpacity
+            style={styles.filterItem}
+            onPress={() => {
+              if (item.adUrl && item.adImage) {
+                setCurrentAd(item);
+                setAdModalVisible(true);
+              }
+            }}>
+            <Image
+              source={{uri: item.imageURL, cache: 'force-cache'}}
+              style={styles.filterImage}
+            />
+            {activeTab !== 'print' && (
+              <Text
+                style={[styles.filterLabel, getTextStyle()]}
+                numberOfLines={2}
+                ellipsizeMode="tail">
+                {item.name}
+              </Text>
+            )}
+          </TouchableOpacity>
+        )}
+      />
     );
   };
 
   if (!hasPermission || !selectedDevice) {
     return (
       <View style={styles.loadingContainer}>
-        <Text style={[styles.loadingText, getTextStyle()]}>
+        <Text
+          style={[styles.loadingText, getTextStyle()]}
+          numberOfLines={2}
+          ellipsizeMode="tail">
           {t('CameraScreen.loading_camera')}
         </Text>
       </View>
@@ -156,7 +176,7 @@ const CameraScreen = () => {
           styles.bottomMenu,
           {
             height: activeTab ? EXPANDED_MENU_HEIGHT : BASE_MENU_HEIGHT,
-            paddingBottom: insets.bottom > 0 ? insets.bottom + 10 : 30,
+            paddingBottom: Math.max(insets.bottom + 60, 90),
           },
         ]}>
         <TouchableOpacity
@@ -190,6 +210,26 @@ const CameraScreen = () => {
           <View style={styles.menuContent}>{renderTabContent()}</View>
         )}
       </View>
+      {adModalVisible && currentAd && (
+        <Pressable
+          style={styles.modalOverlay}
+          onPress={() => setAdModalVisible(false)}>
+          <View style={styles.modalContent}>
+            <TouchableOpacity
+              style={{width: '100%'}}
+              onPress={() => {
+                setAdModalVisible(false);
+                Linking.openURL(currentAd.adUrl);
+              }}>
+              <Image
+                source={{uri: currentAd.adImage}}
+                style={styles.modalImage}
+                resizeMode="contain"
+              />
+            </TouchableOpacity>
+          </View>
+        </Pressable>
+      )}
     </View>
   );
 };
@@ -235,7 +275,9 @@ const styles = StyleSheet.create({
     borderTopRightRadius: 20,
     alignItems: 'center',
     paddingTop: 16,
+    paddingBottom: 30, // base padding, extended by inline style
   },
+
   menuButtonLeft: {
     position: 'absolute',
     start: 20,
@@ -284,16 +326,85 @@ const styles = StyleSheet.create({
   },
   filterItem: {
     alignItems: 'center',
+    justifyContent: 'center',
+    width: 60, // match image width
+    marginVertical: 8,
     marginHorizontal: 10,
-  },
-  filterImage: {
-    width: 60,
-    height: 60,
-    borderRadius: 8,
   },
   filterLabel: {
     color: 'white',
-    fontSize: 12,
+    fontSize: 9,
+    textAlign: 'center',
     marginTop: 4,
+    maxWidth: 60,
+    lineHeight: 11,
+    height: 35, // reserves space for 2 lines, even if only 1 line is used
+  },
+
+  filterImage: {
+    width: 40, // smaller image
+    height: 40,
+    borderRadius: 6,
+  },
+  flatListWrapper: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 10,
+  },
+  modalOverlay: {
+    position: 'absolute',
+    top: 0,
+    bottom: 0,
+    left: 0,
+    right: 0,
+    backgroundColor: 'transparent', // remove dim background
+    justifyContent: 'center',
+    alignItems: 'flex-start',
+    paddingTop: 80,
+    paddingRight: 10,
+    zIndex: 999,
+  },
+  modalContent: {
+    width: 180,
+    height: 140,
+    backgroundColor: '#fff',
+    borderRadius: 12,
+    padding: 12,
+    alignItems: 'center',
+    shadowColor: '#000',
+    shadowOpacity: 0.2,
+    shadowOffset: {width: 0, height: 4},
+    shadowRadius: 6,
+    elevation: 10,
+  },
+  modalImage: {
+    width: '100%',
+    height: 120,
+    borderRadius: 8,
+    marginBottom: 12,
+  },
+
+  modalButton: {
+    backgroundColor: '#616681',
+    paddingVertical: 6,
+    paddingHorizontal: 16,
+    borderRadius: 6,
+    marginTop: 4,
+  },
+
+  modalButtonText: {
+    color: 'white',
+    fontSize: 12,
+    fontWeight: 'bold',
+  },
+
+  modalLink: {
+    marginTop: 8,
+  },
+
+  modalLinkText: {
+    color: '#007bff',
+    fontSize: 12,
+    fontWeight: '600',
   },
 });

@@ -9,6 +9,7 @@ import {
   Platform,
   TouchableWithoutFeedback,
   Keyboard,
+  Linking,
 } from 'react-native';
 import generalStyles from '../assets/styles/generalStyles';
 import passwordIcon from '../assets/icons/password.png';
@@ -128,15 +129,19 @@ const SignUpScreen = ({navigation}) => {
               onPress={toggleAgree}>
               {agreed && <Text style={styles.checkmark}>✓</Text>}
             </TouchableOpacity>
-            <TouchableOpacity
-              onPress={() =>
-                alert('https://petervol27.github.io/nailit-legal/terms')
-              }>
-              <Text style={styles.termsText}>
-                I agree to the{' '}
+
+            <Text style={styles.termsText}>
+              I agree to the{' '}
+              <TouchableOpacity
+                style={styles.linkText}
+                onPress={() =>
+                  Linking.openURL(
+                    'https://petervol27.github.io/nailit-legal/terms',
+                  )
+                }>
                 <Text style={styles.linkText}>Terms & Conditions</Text>
-              </Text>
-            </TouchableOpacity>
+              </TouchableOpacity>
+            </Text>
           </View>
           <TouchableOpacity
             style={[

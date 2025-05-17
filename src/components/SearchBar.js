@@ -8,12 +8,13 @@ import {
   StyleSheet,
   Image,
   Linking,
+  Platform,
 } from 'react-native';
 import firestore from '@react-native-firebase/firestore';
 import {useTranslation} from 'react-i18next';
 import {getFlexDirection, getTextStyle} from '../utils/locale';
 import AppIcon from './AppIcon';
-import {glassIcon} from '../assets/icons/search.png';
+import glassIcon from '../assets/icons/search.png';
 const SearchBar = ({
   mode = 'user',
   onUserSelect,
@@ -117,9 +118,11 @@ const SearchBar = ({
           returnKeyType="search"
         />
         {mode === 'tag' && (
-          <TouchableOpacity onPress={handleSearch} style={styles.searchIcon}>
-            <AppIcon source={glassIcon} size={20} color="#C85D7C" />
-          </TouchableOpacity>
+          <View style={styles.tagIcon}>
+            <TouchableOpacity onPress={handleSearch} style={styles.searchIcon}>
+              <AppIcon iconSource={glassIcon} size={20} color={'#999'} />
+            </TouchableOpacity>
+          </View>
         )}
       </View>
 
@@ -178,7 +181,7 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   inputWrapper: {
-    flexDirection: getFlexDirection('row'),
+    flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1,
     borderColor: '#C85D7C',
@@ -238,6 +241,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     color: '#999',
   },
+  tagIcon: {},
 });
 
 export default SearchBar;

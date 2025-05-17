@@ -62,14 +62,15 @@
   "CameraScreen": {
     "loading_camera": "Loading Camera…",
     "color": "Color",
-    "shape": "Shape",
+    "shape": "Inspirations",
     "print": "Print",
     "no_active_tabs": "No {{type}} filters",
     "types": {
       "color": "Color",
-      "shape": "Shape",
+      "shape": "Inspirations",
       "print": "Print"
-    }
+    },
+    "visit_link": "Visit Link"
   },
   "ChatList": {
     "welcome_back": "Welcome Back,",

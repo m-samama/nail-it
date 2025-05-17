@@ -22,7 +22,11 @@
   "SearchBar": {
     "search_for_user": "חפש חפש ",
     "cant_find_this_user": "לא מוצאים",
-    "invite_them_to_the_app": "תגיד לו שיצטרף"
+    "invite_them_to_the_app": "תגיד לו שיצטרף",
+    "no_results_for": "אין תוצאות ל:",
+    "you_searched_for": "חיפשת : ",
+    "search_for_tag": "מחפש משהו? ",
+    "search": "חפש"
   },
   "SearchIcon": {
     "search_users": "שוב מחפש ",
