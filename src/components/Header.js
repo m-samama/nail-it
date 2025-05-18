@@ -80,6 +80,12 @@ const Header = ({isFollowing, onFollowToggle, previousScreen}) => {
         break;
       case 'UserProfile':
         setHeaderText(t('Header.inspirations'));
+        setHeaderStyle([
+          generalStyles.title,
+          generalStyles.titleHeader,
+          generalStyles.titleHeaderSmall,
+          getTextStyle(),
+        ]);
         setHeaderIcon(backIcon);
         break;
       case 'FollowersList':
@@ -211,6 +217,7 @@ const Header = ({isFollowing, onFollowToggle, previousScreen}) => {
               style={[
                 styles.followContainer,
                 generalStyles.button,
+                generalStyles.buttonSmall,
                 isFollowing
                   ? [generalStyles.buttonFollowing]
                   : [generalStyles.buttonFollow],

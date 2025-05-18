@@ -53,6 +53,7 @@ import AppointmentRequestScreen from '../screens/AppointmentRequestScreen';
 import SingleMoodboardScreen from '../screens/SingleMoodboardScreen';
 import SearchIcon from '../components/SearchIcon';
 import {getFlexDirection} from '../utils/locale';
+import {useNavigation} from '@react-navigation/native';
 
 const Tab = createBottomTabNavigator();
 const HomeStack = createStackNavigator();
@@ -122,143 +123,216 @@ const TabNavigator = () => {
   const {user} = useContext(UserContext);
   const [modalVisible, setModalVisible] = useState(false);
   const insets = useSafeAreaInsets();
-
+  const navigation = useNavigation();
+  const RtlIos = I18nManager.isRTL && Platform.OS === 'ios';
   return (
     <>
       <View style={{flex: 1, backgroundColor: 'transparent'}}>
         <Tab.Navigator
-          screenOptions={({route, navigation}) => ({
-            tabBarButton: props => {
-              const isHome = route.name === 'Home';
+          initialRouteName="Home"
+          screenOptions={({route, navigation}) => {
+            const isRTL = I18nManager.isRTL;
+            const isIOS = Platform.OS === 'ios';
+            const shouldFlipHeaderSides = isIOS && isRTL;
 
-              return (
-                <TouchableOpacity
-                  {...props}
-                  onPress={() => {
-                    if (isHome) {
-                      const state = navigation.getState();
-                      const homeTab = state.routes.find(r => r.name === 'Home');
-                      const isHomeFocused =
-                        state.index ===
-                        state.routes.findIndex(r => r.name === 'Home');
-                      const homeStack = homeTab?.state?.routes || [];
-                      const isNotAtHomeMain =
-                        homeStack[homeStack.length - 1]?.name !== 'HomeMain';
+            const headerLeft = shouldFlipHeaderSides
+              ? () => (
+                  <View style={styles.headerRightIcons}>
+                    <SearchIcon />
+                    <HeaderMessageIcon />
+                    <View style={styles.roundedIconWrapper}>
+                      <TouchableOpacity
+                        onPress={() =>
+                          navigation.navigate('Home', {
+                            screen: 'ARScreen',
+                          })
+                        }>
+                        <AppIcon
+                          size={24}
+                          iconSource={cameraIcon}
+                          color={'white'}
+                        />
+                      </TouchableOpacity>
+                    </View>
+                  </View>
+                )
+              : () => (
+                  <View style={styles.headerLeftLogoSet}>
+                    <Image source={logo} style={styles.logo} />
+                    <Image source={logoTxt} style={styles.logoText} />
+                  </View>
+                );
 
-                      if (isHomeFocused) {
-                        navigation.reset({
-                          index: 0,
-                          routes: [
-                            {
-                              name: 'Home',
-                              state: {routes: [{name: 'HomeMain'}]},
-                            },
-                          ],
-                        });
+            const headerRight = shouldFlipHeaderSides
+              ? () => (
+                  <View style={styles.headerLeftLogoSet}>
+                    <Image source={logo} style={styles.logo} />
+                    <Image source={logoTxt} style={styles.logoText} />
+                  </View>
+                )
+              : () => (
+                  <View style={styles.headerRightIcons}>
+                    <SearchIcon />
+                    <HeaderMessageIcon />
+                    <View style={styles.roundedIconWrapper}>
+                      <TouchableOpacity
+                        onPress={() =>
+                          navigation.navigate('Home', {
+                            screen: 'ARScreen',
+                          })
+                        }>
+                        <AppIcon
+                          size={24}
+                          iconSource={cameraIcon}
+                          color={'white'}
+                        />
+                      </TouchableOpacity>
+                    </View>
+                  </View>
+                );
+
+            return {
+              tabBarButton: props => {
+                const isHome = route.name === 'Home';
+                return (
+                  <TouchableOpacity
+                    {...props}
+                    onPress={() => {
+                      if (isHome) {
+                        const state = navigation.getState();
+                        const homeTab = state.routes.find(
+                          r => r.name === 'Home',
+                        );
+                        const isHomeFocused =
+                          state.index ===
+                          state.routes.findIndex(r => r.name === 'Home');
+                        const homeStack = homeTab?.state?.routes || [];
+                        const isNotAtHomeMain =
+                          homeStack[homeStack.length - 1]?.name !== 'HomeMain';
+
+                        if (isHomeFocused) {
+                          navigation.reset({
+                            index: 0,
+                            routes: [
+                              {
+                                name: 'Home',
+                                state: {routes: [{name: 'HomeMain'}]},
+                              },
+                            ],
+                          });
+                        } else {
+                          navigation.navigate('Home');
+                        }
                       } else {
-                        navigation.navigate('Home');
+                        props.onPress?.();
                       }
-                    } else {
-                      props.onPress?.();
-                    }
-                  }}
-                />
-              );
-            },
-            animation: 'fade',
-            tabBarIcon: ({focused}) => {
-              let iconSource;
+                    }}
+                  />
+                );
+              },
+              tabBarIcon: ({focused}) => {
+                let iconSource;
+                if (route.name === 'Home') iconSource = homeIcon;
+                else if (route.name === 'MyProfile') iconSource = profileIcon;
+                else if (route.name === 'Saved') iconSource = savedIcon;
+                else if (route.name === 'Notifications')
+                  iconSource = notificationIcon;
 
-              if (route.name === 'Home') {
-                iconSource = homeIcon;
-              } else if (route.name === 'MyProfile') {
-                iconSource = profileIcon;
-              } else if (route.name === 'Saved') {
-                iconSource = savedIcon;
-              } else if (route.name === 'Notifications') {
-                iconSource = notificationIcon;
-              }
-
-              const activeColor = focused ? 'black' : '#C85D7C';
-              return <AppIcon iconSource={iconSource} color={activeColor} />;
-            },
-            tabBarStyle: {
-              backgroundColor: 'transparent',
-              paddingBottom: Platform.OS === 'ios' ? insets.bottom + 8 : 2,
-              height: Platform.OS === 'ios' ? 40 + insets.bottom : 54,
-              position: 'absolute',
-              borderTopWidth: 0,
-              elevation: 0,
-              shadowOpacity: 0,
-            },
-            tabBarBackground: () => <View style={styles.tabBarBackground} />,
-            tabBarShowLabel: false,
-            headerStyle: {
-              backgroundColor: '#F4EAEA',
-              borderBottomLeftRadius: 20,
-              borderBottomRightRadius: 20,
-              shadowColor: '#F4EAEA',
-              shadowOffset: {width: 0, height: 2},
-              shadowOpacity: 0.5,
-              shadowRadius: 3,
-              height:
-                Platform.OS === 'android' ? ANDROID_HEADER_HEIGHT : undefined,
-            },
-            headerTitle: '',
-            headerLeft: () => (
-              <View style={styles.headerLeftLogoSet}>
-                <Image source={logo} style={styles.logo} />
-                <Image source={logoTxt} style={styles.logoText} />
-              </View>
-            ),
-            headerRight: () => {
-              return (
-                <View
-                  style={{
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    gap: 10,
-                    marginEnd: 10,
-                  }}>
-                  <SearchIcon />
-                  <HeaderMessageIcon />
-                  <View style={styles.roundedIconWrapper}>
+                const activeColor = focused ? 'black' : '#C85D7C';
+                return (
+                  <View
+                    style={{
+                      flexDirection:
+                        Platform.OS === 'ios' && I18nManager.isRTL
+                          ? 'row'
+                          : 'row-reverse',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}>
+                    <AppIcon iconSource={iconSource} color={activeColor} />
+                  </View>
+                );
+              },
+              tabBarStyle: {
+                backgroundColor: 'transparent',
+                paddingBottom: Platform.OS === 'ios' ? insets.bottom + 8 : 2,
+                height: Platform.OS === 'ios' ? 40 + insets.bottom : 54,
+                position: 'absolute',
+                borderTopWidth: 0,
+                elevation: 0,
+                shadowOpacity: 0,
+              },
+              tabBarBackground: () => <View style={styles.tabBarBackground} />,
+              tabBarShowLabel: false,
+              headerStyle: {
+                backgroundColor: '#F4EAEA',
+                borderBottomLeftRadius: 20,
+                borderBottomRightRadius: 20,
+                shadowColor: '#F4EAEA',
+                shadowOffset: {width: 0, height: 2},
+                shadowOpacity: 0.5,
+                shadowRadius: 3,
+                height:
+                  Platform.OS === 'android' ? ANDROID_HEADER_HEIGHT : undefined,
+              },
+              headerTitle: '',
+              headerLeft,
+              headerRight,
+            };
+          }}>
+          {!RtlIos ? (
+            <>
+              <Tab.Screen name="Home" component={HomeStackNavigator} />
+              <Tab.Screen name="Notifications" component={NotificationScreen} />
+              <Tab.Screen
+                name="Upload"
+                component={View}
+                options={{
+                  headerTransparent: true,
+                  tabBarButton: () => (
                     <TouchableOpacity
-                      onPress={() =>
-                        navigation.navigate('Home', {
-                          screen: 'ARScreen',
-                        })
-                      }>
+                      style={styles.uploadButton}
+                      onPress={() => setModalVisible(true)}
+                      activeOpacity={1}>
                       <AppIcon
-                        size={24}
-                        iconSource={cameraIcon}
+                        iconSource={plusIcon}
+                        size={42}
                         color={'white'}
                       />
                     </TouchableOpacity>
-                  </View>
-                </View>
-              );
-            },
-          })}>
-          <Tab.Screen name="Home" component={HomeStackNavigator} />
-          <Tab.Screen name="Notifications" component={NotificationScreen} />
-          <Tab.Screen
-            name="Upload"
-            component={View}
-            options={{
-              headerTransparent: true,
-              tabBarButton: () => (
-                <TouchableOpacity
-                  style={styles.uploadButton}
-                  onPress={() => setModalVisible(true)}
-                  activeOpacity={1}>
-                  <AppIcon iconSource={plusIcon} size={42} color={'white'} />
-                </TouchableOpacity>
-              ),
-            }}
-          />
-          <Tab.Screen name="Saved" component={SavedScreen} />
-          <Tab.Screen name="MyProfile" component={ProfileScreen} />
+                  ),
+                }}
+              />
+              <Tab.Screen name="Saved" component={SavedScreen} />
+              <Tab.Screen name="MyProfile" component={ProfileScreen} />
+            </>
+          ) : (
+            <>
+              <Tab.Screen name="MyProfile" component={ProfileScreen} />
+              <Tab.Screen name="Saved" component={SavedScreen} />
+              <Tab.Screen
+                name="Upload"
+                component={View}
+                options={{
+                  headerTransparent: true,
+                  tabBarButton: () => (
+                    <TouchableOpacity
+                      style={styles.uploadButton}
+                      onPress={() => setModalVisible(true)}
+                      activeOpacity={1}>
+                      <AppIcon
+                        iconSource={plusIcon}
+                        size={42}
+                        color={'white'}
+                      />
+                    </TouchableOpacity>
+                  ),
+                }}
+              />
+              <Tab.Screen name="Notifications" component={NotificationScreen} />
+              <Tab.Screen name="Home" component={HomeStackNavigator} />
+            </>
+          )}
         </Tab.Navigator>
       </View>
 
@@ -274,12 +348,20 @@ export default TabNavigator;
 
 const styles = StyleSheet.create({
   headerLeftLogoSet: {
-    flexDirection: 'row',
+    flexDirection:
+      I18nManager.isRTL && Platform.OS === 'ios' ? 'row-reverse' : 'row',
     alignItems: 'center',
     paddingStart: 8, // ✅ Minimal safe left padding
     marginStart: 0, // ✅ Remove any built-in margins
     // paddingTop: 6, // ✅ Top breathing room
     // paddingBottom: 6,
+  },
+  headerRightIcons: {
+    flexDirection:
+      I18nManager.isRTL && Platform.OS === 'ios' ? 'row-reverse' : 'row',
+    alignItems: 'center',
+    marginStart: 10,
+    gap: 10,
   },
   logo: {
     width: 34,
@@ -295,7 +377,7 @@ const styles = StyleSheet.create({
   uploadButton: {
     position: 'absolute',
     top: -40,
-    [I18nManager.isRTL ? 'right' : 'left']: '50%',
+    [I18nManager.isRTL && Platform.OS === 'android' ? 'right' : 'left']: '50%',
     transform: [{translateX: -35}],
     width: 70,
     height: 70,

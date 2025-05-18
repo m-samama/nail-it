@@ -9,6 +9,7 @@ import {
   Image,
   Linking,
   Platform,
+  I18nManager,
 } from 'react-native';
 import firestore from '@react-native-firebase/firestore';
 import {useTranslation} from 'react-i18next';
@@ -181,7 +182,8 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   inputWrapper: {
-    flexDirection: 'row',
+    flexDirection: I18nManager.isRTL ? 'row-reverse' : 'row',
+    textAlign: I18nManager.isRTL ? 'right' : 'left',
     alignItems: 'center',
     borderWidth: 1,
     borderColor: '#C85D7C',
@@ -195,6 +197,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: '#333',
     paddingVertical: 6,
+    textAlign: I18nManager.isRTL ? 'right' : 'left',
   },
   searchIcon: {
     marginStart: 8,
@@ -203,7 +206,7 @@ const styles = StyleSheet.create({
     marginEnd: 8,
   },
   resultItem: {
-    flexDirection: getFlexDirection('row'),
+    flexDirection: 'row',
     alignItems: 'center',
     paddingVertical: 10,
     borderBottomWidth: 1,

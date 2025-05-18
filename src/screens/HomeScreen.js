@@ -291,7 +291,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
   },
   navContainer: {
-    flexDirection: getFlexDirection('row'),
+    flexDirection: 'row',
     width: '100%',
     marginBottom: 20,
   },

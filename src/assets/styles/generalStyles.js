@@ -94,12 +94,12 @@ const generalStyles = StyleSheet.create({
   },
   buttonFollowing: {
     backgroundColor: '#834189',
-    width: '30%',
+    width: '20%',
     height: 41,
   },
   buttonFollow: {
     backgroundColor: '#616681',
-    width: '30%',
+    width: '20%',
     height: 41,
   },
 
