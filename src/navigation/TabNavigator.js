@@ -146,9 +146,15 @@ const TabNavigator = () => {
                       const isNotAtHomeMain =
                         homeStack[homeStack.length - 1]?.name !== 'HomeMain';
 
-                      if (isHomeFocused && isNotAtHomeMain) {
-                        navigation.navigate('Home', {
-                          screen: 'HomeMain',
+                      if (isHomeFocused) {
+                        navigation.reset({
+                          index: 0,
+                          routes: [
+                            {
+                              name: 'Home',
+                              state: {routes: [{name: 'HomeMain'}]},
+                            },
+                          ],
                         });
                       } else {
                         navigation.navigate('Home');
