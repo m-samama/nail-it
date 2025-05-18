@@ -17,14 +17,15 @@ import hashIcon from '../assets/icons/hashtag.png';
 import AppIcon from '../components/AppIcon';
 import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
 import {getFlexDirection} from '../utils/locale';
-
+import backIcon from '../assets/icons/backIcon.png';
+import {useNavigation} from '@react-navigation/native';
 const SignUpScreen = ({navigation}) => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [repeatPassword, setRepeatPassword] = useState('');
   const [name, setName] = useState('');
   const [agreed, setAgreed] = useState(false);
-
+  const nav = useNavigation();
   const emailInputRef = useRef(null);
   const passwordInputRef = useRef(null);
   const repeatPasswordInputRef = useRef(null);
@@ -56,9 +57,16 @@ const SignUpScreen = ({navigation}) => {
       extraHeight={100}>
       <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
         <View style={styles.container}>
-          <Text style={[generalStyles.title, generalStyles.marginBtmXL]}>
-            Sign Up
-          </Text>
+          <View style={styles.headerContainer}>
+            <View style={styles.iconStyle}>
+              <TouchableOpacity onPress={() => nav.goBack()}>
+                <AppIcon iconSource={backIcon} color={'black'} size={32} />
+              </TouchableOpacity>
+            </View>
+            <Text style={[generalStyles.title, styles.headerText]}>
+              Sign Up
+            </Text>
+          </View>
           <View
             style={[generalStyles.inputContainer, generalStyles.marginBtmSM]}>
             <TextInput
@@ -129,11 +137,9 @@ const SignUpScreen = ({navigation}) => {
               onPress={toggleAgree}>
               {agreed && <Text style={styles.checkmark}>✓</Text>}
             </TouchableOpacity>
-
-            <Text style={styles.termsText}>
-              I agree to the{' '}
+            <View style={styles.textCheckbox}>
+              <Text style={styles.termsText}>I agree to the </Text>
               <TouchableOpacity
-                style={styles.linkText}
                 onPress={() =>
                   Linking.openURL(
                     'https://petervol27.github.io/nailit-legal/terms',
@@ -141,7 +147,7 @@ const SignUpScreen = ({navigation}) => {
                 }>
                 <Text style={styles.linkText}>Terms & Conditions</Text>
               </TouchableOpacity>
-            </Text>
+            </View>
           </View>
           <TouchableOpacity
             style={[
@@ -165,7 +171,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
   },
   checkboxRow: {
-    flexDirection: getFlexDirection('row'),
+    flexDirection: 'row',
     textAlign: 'center',
     justifyContent: 'start',
   },
@@ -194,7 +200,22 @@ const styles = StyleSheet.create({
   linkText: {
     color: 'blue',
     textDecorationLine: 'underline',
+    textAlign: 'center',
   },
+  textCheckbox: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+  },
+  headerContainer: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    marginBottom: 70,
+    alignItems: 'center',
+    textAlign: 'center',
+  },
+  headerText: {marginEnd: 10},
+  iconStyle: {position: 'absolute', start: 0, bottom: 0},
 });
 
 export default SignUpScreen;
