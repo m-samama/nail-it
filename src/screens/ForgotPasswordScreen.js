@@ -18,9 +18,11 @@ import generalStyles from '../assets/styles/generalStyles';
 import AppIcon from '../components/AppIcon';
 import hashIcon from '../assets/icons/hashtag.png';
 import forgotPass from '../assets/images/forgotPass.png';
+import backIcon from '../assets/icons/backIcon.png';
+import {useNavigation} from '@react-navigation/native';
 const ForgotPasswordScreen = ({navigation}) => {
   const [email, setEmail] = useState('');
-
+  const nav = useNavigation();
   const handlePasswordReset = async () => {
     try {
       if (!email) {
@@ -53,9 +55,16 @@ const ForgotPasswordScreen = ({navigation}) => {
             />
           </View>
           <View style={styles.bottomContainer}>
-            <Text style={[generalStyles.title, generalStyles.marginBtmLG]}>
-              Forgot Password?
-            </Text>
+            <View style={styles.headerContainer}>
+              <View style={styles.iconStyle}>
+                <TouchableOpacity onPress={() => nav.goBack()}>
+                  <AppIcon iconSource={backIcon} color={'black'} size={36} />
+                </TouchableOpacity>
+              </View>
+              <Text style={[generalStyles.title, styles.headerText]}>
+                Forgot Password?
+              </Text>
+            </View>
             <View style={generalStyles.inputContainer}>
               <AppIcon iconSource={hashIcon} color={'black'} size={20} />
               <TextInput
@@ -104,6 +113,14 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
+  headerContainer: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    marginBottom: 70,
+    alignItems: 'center',
+    textAlign: 'center',
+  },
+  iconStyle: {},
 });
 
 export default ForgotPasswordScreen;

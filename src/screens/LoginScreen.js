@@ -12,7 +12,7 @@ import AppIcon from '../components/AppIcon';
 import hashIcon from '../assets/icons/hashtag.png';
 import googleIcon from '../assets/icons/google.png';
 import appleIcon from '../assets/icons/apple.png';
-import instaIcon from '../assets/icons/insta.png';
+import facebookIcon from '../assets/icons/facebook.png';
 import passwordIcon from '../assets/icons/password.png';
 import {auth} from '../firebase';
 import {UserContext} from '../context/UserContext';
@@ -21,12 +21,15 @@ import {getUserDocument} from '../utils/firestore';
 import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
 import {loginWithGoogle} from '../utils/auth'; // ✅ Import Google login function
 import {validate as validateEmail} from 'email-validator';
+import backIcon from '../assets/icons/backIcon.png';
+import {useNavigation} from '@react-navigation/native';
 const LoginScreen = ({navigation}) => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const {setUser} = useContext(UserContext);
   const passwordInputRef = useRef(null);
   const [loading, setLoading] = useState(false);
+  const nav = useNavigation();
 
   // 🔹 Handle Email/Password Login
   const handleLogin = async () => {
@@ -36,32 +39,7 @@ const LoginScreen = ({navigation}) => {
       return;
     }
 
-    // if (!validateEmail(email)) {
-    //   Alert.alert('Invalid Email', 'Please enter a valid email address.');
-    //   return;
-    // }
-
-    // if (password.length < 6) {
-    //   Alert.alert(
-    //     'Weak Password',
-    //     'Password must be at least 6 characters long.',
-    //   );
-    //   return;
-    // }
-
-    // const hasLetter = /[A-Za-z]/.test(password);
-    // const hasNumber = /[0-9]/.test(password);
-
-    // if (!hasLetter || !hasNumber) {
-    //   Alert.alert(
-    //     'Invalid Password',
-    //     'Password must include both letters and numbers.',
-    //   );
-    //   return;
-    // }
-
     try {
-      // const userCredential = await loginWithEmail(email, password);
       const userCredential = await auth().signInWithEmailAndPassword(
         email,
         password,
@@ -101,12 +79,15 @@ const LoginScreen = ({navigation}) => {
       contentContainerStyle={{flexGrow: 1, justifyContent: 'center'}}
       enableOnAndroid={true}
       extraHeight={100}>
-      <View>
-        <Text style={[generalStyles.title, generalStyles.marginBtmXL]}>
-          Log in
-        </Text>
-
-        {/* Email Input */}
+      <View style={styles.container}>
+        <View style={styles.headerContainer}>
+          <View style={styles.iconStyle}>
+            <TouchableOpacity onPress={() => nav.goBack()}>
+              <AppIcon iconSource={backIcon} color={'black'} size={32} />
+            </TouchableOpacity>
+          </View>
+          <Text style={[generalStyles.title, styles.headerText]}>Login</Text>
+        </View>
 
         {/* Social Login Buttons */}
         <TouchableOpacity
@@ -116,9 +97,9 @@ const LoginScreen = ({navigation}) => {
             generalStyles.marginBtmSM,
           ]}>
           <View style={generalStyles.buttonContainer}>
-            <AppIcon iconSource={instaIcon} color="white" social={true} />
+            <AppIcon iconSource={facebookIcon} color="white" social={true} />
             <Text style={[styles.BtnTextFlex, generalStyles.buttonText]}>
-              Log in With Instagram
+              Log in With Facebook
             </Text>
           </View>
         </TouchableOpacity>
@@ -226,6 +207,15 @@ const styles = StyleSheet.create({
     flex: 1,
     marginEnd: 25,
   },
+  headerContainer: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    marginBottom: 70,
+    alignItems: 'center',
+    textAlign: 'center',
+  },
+  headerText: {marginEnd: 10},
+  iconStyle: {position: 'absolute', start: 0, bottom: 0},
 });
 
 export default LoginScreen;
