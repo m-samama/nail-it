@@ -7,6 +7,7 @@ import {
   TouchableOpacity,
   Platform,
   Alert,
+  I18nManager,
 } from 'react-native';
 import AppIcon from '../components/AppIcon';
 import hashIcon from '../assets/icons/hashtag.png';
@@ -23,6 +24,7 @@ import {loginWithGoogle} from '../utils/auth'; // ✅ Import Google login functi
 import {validate as validateEmail} from 'email-validator';
 import backIcon from '../assets/icons/backIcon.png';
 import {useNavigation} from '@react-navigation/native';
+import i18n from '../i18n/i18n';
 const LoginScreen = ({navigation}) => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -34,8 +36,10 @@ const LoginScreen = ({navigation}) => {
   // 🔹 Handle Email/Password Login
   const handleLogin = async () => {
     setLoading(true);
+
     if (!email || !password) {
       Alert.alert('Missing Fields', 'Please enter both email and password.');
+      setLoading(false);
       return;
     }
 
@@ -44,15 +48,30 @@ const LoginScreen = ({navigation}) => {
         email,
         password,
       );
-      console.log(userCredential);
       const authUser = userCredential.user;
-      console.log(authUser);
-      const userDocData = await getUserDocument(authUser.id);
-      console.log(userDocData);
+
+      const docData = await getUserDocument(authUser.uid);
+      const lang = docData?.language || 'en';
+
+      // Set language in i18n
+      i18n.changeLanguage(lang);
+
+      // Handle RTL layout
+      const shouldBeRTL = lang === 'he';
+      if (I18nManager.isRTL !== shouldBeRTL) {
+        I18nManager.forceRTL(shouldBeRTL);
+        I18nManager.allowRTL(shouldBeRTL);
+        console.warn(
+          `App needs reload to apply ${
+            shouldBeRTL ? 'RTL' : 'LTR'
+          } layout. Restart manually.`,
+        );
+      }
 
       setUser({
-        ...authUser,
-        ...userDocData,
+        id: authUser.uid,
+        email: authUser.email,
+        ...docData,
       });
 
       Alert.alert('Success', 'Logged in successfully!');
@@ -60,6 +79,7 @@ const LoginScreen = ({navigation}) => {
       console.log(error);
       Alert.alert('Error', error.message);
     }
+
     setLoading(false);
   };
 

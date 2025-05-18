@@ -119,7 +119,6 @@ const HomeStackNavigator = () => (
 );
 
 const TabNavigator = () => {
-  console.log(I18nManager.isRTL);
   const {user} = useContext(UserContext);
   const [modalVisible, setModalVisible] = useState(false);
   const insets = useSafeAreaInsets();
