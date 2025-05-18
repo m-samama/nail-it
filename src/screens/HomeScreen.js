@@ -209,7 +209,6 @@ const HomeScreen = ({navigation}) => {
               }}
               onClear={() => {
                 setIsSearching(false);
-                setSearchQuery('');
                 setSearchResults([]);
               }}
             />
@@ -266,7 +265,9 @@ const HomeScreen = ({navigation}) => {
           ) : (
             <View style={styles.emptyContainer}>
               <Text style={[styles.emptyText, getTextStyle()]}>
-                {t('HomeScreen.you_are_not_following')}
+                {isSearching
+                  ? t('SearchBar.no_results_found')
+                  : t('HomeScreen.you_are_not_following')}
               </Text>
             </View>
           )

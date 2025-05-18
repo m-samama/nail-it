@@ -30,7 +30,7 @@
     "search_for_tag": "Searching for something? ",
     "search": "Search",
     "you_searched_for": "Search Results For: ",
-    "no_results_for": "No results found for:"
+    "no_results_found": "No results found"
   },
   "SearchIcon": {
     "search_users": "Search Users",

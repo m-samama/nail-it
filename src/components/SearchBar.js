@@ -33,7 +33,7 @@ const SearchBar = ({
     if (!searchText) return;
 
     if (mode === 'tag') {
-      setQuery('');
+      // setQuery('');
       setHasSearched(true);
       onSearch?.(searchText);
     }
@@ -95,7 +95,7 @@ const SearchBar = ({
   return (
     <View style={styles.wrapper}>
       <View style={styles.inputWrapper}>
-        {hasSearched && (
+        {hasSearched && mode === 'user' && (
           <TouchableOpacity onPress={handleBack} style={styles.backButton}>
             <Text style={{fontSize: 18, color: '#C85D7C'}}>✕</Text>
           </TouchableOpacity>
@@ -165,11 +165,11 @@ const SearchBar = ({
         />
       )}
 
-      {mode === 'tag' && hasSearched && results?.length === 0 && (
+      {/* {mode === 'tag' && hasSearched && results?.length === 0 && (
         <Text style={[styles.noResultsText, getTextStyle()]}>
-          {t('SearchBar.no_results_for')}: #{query.trim().toLowerCase()}
+          {t('SearchBar.no_results_for')} #{query.trim().toLowerCase()}
         </Text>
-      )}
+      )} */}
     </View>
   );
 };
