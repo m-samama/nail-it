@@ -5,6 +5,7 @@ import React, {
   useCallback,
   useEffect,
   useMemo,
+  act,
 } from 'react';
 import {
   View,
@@ -25,6 +26,8 @@ import {
   getUserById,
   getLikedDesigns,
   getViewedDesigns,
+  getUserMoodboards,
+  getUserMoodboardsList,
 } from '../utils/firestore';
 import AppIcon from '../components/AppIcon';
 import schedularIcon from '../assets/icons/schedular.png';
@@ -55,9 +58,14 @@ const ProfileScreen = ({navigation}) => {
             t('ProfileScreen.my_art'),
             t('ProfileScreen.my_views'),
             t('ProfileScreen.my_designs'),
+            t('ProfileScreen.moodboards'),
           ]
-        : [t('ProfileScreen.my_views'), t('ProfileScreen.my_designs')],
-    [isProfessional, t],
+        : [
+            t('ProfileScreen.my_views'),
+            t('ProfileScreen.my_designs'),
+            t('ProfileScreen.moodboards'),
+          ],
+    [isProfessional],
   );
 
   const [activeTab, setActiveTab] = useState(tabs[0]);
@@ -66,6 +74,7 @@ const ProfileScreen = ({navigation}) => {
   const [viewedDesigns, setViewedDesigns] = useState([]);
   const [groupChats, setGroupChats] = useState([]);
   const [followersData, setFollowersData] = useState([]);
+  const [myMoodboards, setMyMoodboards] = useState([]);
 
   const underlinePosition = useRef(new Animated.Value(0)).current;
   const tabWidth = (screenWidth - horizontalPadding * 2) / tabs.length;
@@ -84,15 +93,17 @@ const ProfileScreen = ({navigation}) => {
     const userId = user.id;
 
     try {
-      const [uploaded, liked, viewed] = await Promise.all([
+      const [uploaded, liked, viewed, moodboards] = await Promise.all([
         getUserUploadedDesigns(userId),
         getLikedDesigns(userId),
         getViewedDesigns(userId),
+        getUserMoodboardsList(userId),
       ]);
 
       setGalleryDesigns(uploaded);
       setLikedDesigns(liked);
       setViewedDesigns(viewed);
+      setMyMoodboards(moodboards);
 
       if (user.nailCrewFollowing?.length) {
         const followersDetails = await Promise.all(
@@ -122,8 +133,9 @@ const ProfileScreen = ({navigation}) => {
   const tabData = useMemo(() => {
     if (activeTab === t('ProfileScreen.my_designs')) return galleryDesigns;
     if (activeTab === t('ProfileScreen.my_views')) return viewedDesigns;
+    if (activeTab === t('ProfileScreen.moodboards')) return myMoodboards;
     return [];
-  }, [activeTab, galleryDesigns, viewedDesigns, t]);
+  }, [activeTab, galleryDesigns, viewedDesigns, t, myMoodboards]);
 
   return (
     <View style={styles.container}>
@@ -274,6 +286,18 @@ const ProfileScreen = ({navigation}) => {
             </View>
 
             <View style={styles.tabsWrapper}>
+              {activeTab === t('ProfileScreen.moodboards') ? (
+                <>
+                  {' '}
+                  <TouchableOpacity
+                    style={[styles.designCard]}
+                    onPress={() => {}}>
+                    {/* <Image source={{uri: item.imageUrl}} style={styles.image} /> */}
+                  </TouchableOpacity>
+                </>
+              ) : (
+                ''
+              )}
               <View style={styles.navContainer}>
                 {tabs.map((tab, index) => (
                   <TouchableOpacity
@@ -315,31 +339,36 @@ const ProfileScreen = ({navigation}) => {
             </Text>
           </View>
         }
-        renderItem={({item, index}) => (
-          <>
-            <TouchableOpacity
-              style={[styles.designCard, index % 3 === 2 && {marginEnd: 0}]}
-              onPress={() =>
-                navigation.navigate('Home', {
-                  screen: 'SingleMoodboard',
-                  params: {moodboard: item, previousScreen: 'MyProfile'},
-                })
-              }>
-              <Image source={{uri: item.imageUrl}} style={styles.image} />
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={[styles.designCard, index % 3 === 2 && {marginEnd: 0}]}
-              onPress={() =>
-                navigation.navigate('Home', {
-                  screen: 'SingleDesign',
-                  params: {design: item, previousScreen: 'MyProfile'},
-                })
-              }>
-              <Image source={{uri: item.imageUrl}} style={styles.image} />
-            </TouchableOpacity>
-          </>
-        )}
+        renderItem={({item, index}) =>
+          activeTab === t('ProfileScreen.moodboards') ? (
+            <>
+              {' '}
+              <TouchableOpacity
+                style={[styles.designCard, index % 3 === 2 && {marginEnd: 0}]}
+                onPress={() =>
+                  navigation.navigate('Home', {
+                    screen: 'SingleMoodboard',
+                    params: {moodboard: item, previousScreen: 'MyProfile'},
+                  })
+                }>
+                <Image source={{uri: item.imageUrl}} style={styles.image} />
+              </TouchableOpacity>
+            </>
+          ) : (
+            <>
+              <TouchableOpacity
+                style={[styles.designCard, index % 3 === 2 && {marginEnd: 0}]}
+                onPress={() =>
+                  navigation.navigate('Home', {
+                    screen: 'SingleDesign',
+                    params: {design: item, previousScreen: 'MyProfile'},
+                  })
+                }>
+                <Image source={{uri: item.imageUrl}} style={styles.image} />
+              </TouchableOpacity>
+            </>
+          )
+        }
       />
     </View>
   );

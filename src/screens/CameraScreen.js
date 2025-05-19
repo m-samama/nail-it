@@ -19,6 +19,8 @@ import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {getFiltersByType} from '../utils/firestore';
 import {useTranslation} from 'react-i18next';
 import {getFlexDirection, getTextStyle} from '../utils/locale';
+import AdModal from '../components/AdModal';
+
 const screenHeight = Dimensions.get('window').height;
 const BASE_MENU_HEIGHT = Math.min(180, Math.max(100, screenHeight * 0.22));
 const EXPANDED_MENU_HEIGHT = BASE_MENU_HEIGHT + 120;
@@ -211,24 +213,11 @@ const CameraScreen = () => {
         )}
       </View>
       {adModalVisible && currentAd && (
-        <Pressable
-          style={styles.modalOverlay}
-          onPress={() => setAdModalVisible(false)}>
-          <View style={styles.modalContent}>
-            <TouchableOpacity
-              style={{width: '100%'}}
-              onPress={() => {
-                setAdModalVisible(false);
-                Linking.openURL(currentAd.adUrl);
-              }}>
-              <Image
-                source={{uri: currentAd.adImage}}
-                style={styles.modalImage}
-                resizeMode="contain"
-              />
-            </TouchableOpacity>
-          </View>
-        </Pressable>
+        <AdModal
+          visible={adModalVisible}
+          ad={currentAd}
+          onClose={() => setAdModalVisible(false)}
+        />
       )}
     </View>
   );
