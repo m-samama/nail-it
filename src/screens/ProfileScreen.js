@@ -34,6 +34,7 @@ import schedularIcon from '../assets/icons/schedular.png';
 import editIcon from '../assets/icons/editIcon.png';
 import paletteIcon from '../assets/icons/palette.png';
 import starIcon from '../assets/icons/star.png';
+import galleryAdd from '../assets/icons/galleryAdd2.png';
 import {useTranslation} from 'react-i18next';
 import {getFlexDirection, getTextStyle} from '../utils/locale';
 const screenWidth = Dimensions.get('window').width;
@@ -286,18 +287,6 @@ const ProfileScreen = ({navigation}) => {
             </View>
 
             <View style={styles.tabsWrapper}>
-              {activeTab === t('ProfileScreen.moodboards') ? (
-                <>
-                  {' '}
-                  <TouchableOpacity
-                    style={[styles.designCard]}
-                    onPress={() => {}}>
-                    {/* <Image source={{uri: item.imageUrl}} style={styles.image} /> */}
-                  </TouchableOpacity>
-                </>
-              ) : (
-                ''
-              )}
               <View style={styles.navContainer}>
                 {tabs.map((tab, index) => (
                   <TouchableOpacity
@@ -327,7 +316,11 @@ const ProfileScreen = ({navigation}) => {
             </View>
           </View>
         }
-        data={tabData}
+        data={
+          activeTab === t('ProfileScreen.moodboards')
+            ? [{__isPlaceholder: true}, ...tabData]
+            : tabData
+        }
         keyExtractor={item => item.id}
         numColumns={3}
         columnWrapperStyle={styles.row}
@@ -339,10 +332,30 @@ const ProfileScreen = ({navigation}) => {
             </Text>
           </View>
         }
-        renderItem={({item, index}) =>
-          activeTab === t('ProfileScreen.moodboards') ? (
-            <>
-              {' '}
+        renderItem={({item, index}) => {
+          if (activeTab === t('ProfileScreen.moodboards')) {
+            if (item.__isPlaceholder) {
+              return (
+                <TouchableOpacity
+                  style={[
+                    styles.designCard,
+                    styles.cardPlaceholder,
+                    index % 3 === 2 && {marginEnd: 0},
+                  ]}
+                  onPress={() => {
+                    navigation.navigate('MoodboardScreen');
+                  }}>
+                  <AppIcon
+                    iconSource={galleryAdd}
+                    color={'white'}
+                    size={50}
+                    style={styles.placeholderIcon}
+                  />
+                </TouchableOpacity>
+              );
+            }
+
+            return (
               <TouchableOpacity
                 style={[styles.designCard, index % 3 === 2 && {marginEnd: 0}]}
                 onPress={() =>
@@ -353,22 +366,23 @@ const ProfileScreen = ({navigation}) => {
                 }>
                 <Image source={{uri: item.imageUrl}} style={styles.image} />
               </TouchableOpacity>
-            </>
-          ) : (
-            <>
-              <TouchableOpacity
-                style={[styles.designCard, index % 3 === 2 && {marginEnd: 0}]}
-                onPress={() =>
-                  navigation.navigate('Home', {
-                    screen: 'SingleDesign',
-                    params: {design: item, previousScreen: 'MyProfile'},
-                  })
-                }>
-                <Image source={{uri: item.imageUrl}} style={styles.image} />
-              </TouchableOpacity>
-            </>
-          )
-        }
+            );
+          }
+
+          // Handle other tabs (e.g., my_designs, my_views)
+          return (
+            <TouchableOpacity
+              style={[styles.designCard, index % 3 === 2 && {marginEnd: 0}]}
+              onPress={() =>
+                navigation.navigate('Home', {
+                  screen: 'SingleDesign',
+                  params: {design: item, previousScreen: 'MyProfile'},
+                })
+              }>
+              <Image source={{uri: item.imageUrl}} style={styles.image} />
+            </TouchableOpacity>
+          );
+        }}
       />
     </View>
   );
@@ -530,6 +544,11 @@ const styles = StyleSheet.create({
     marginBottom: 10,
     marginEnd: 10,
   },
+  cardPlaceholder: {
+    backgroundColor: '#C85D7C',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
   image: {
     width: '100%',
     height: '100%',
@@ -544,5 +563,10 @@ const styles = StyleSheet.create({
   emptyText: {
     fontSize: 18,
     color: 'gray',
+  },
+  placeholderIcon: {
+    justifyContent: 'center',
+    alignItems: 'center',
+    textAlign: 'center',
   },
 });
