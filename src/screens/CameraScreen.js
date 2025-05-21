@@ -183,11 +183,11 @@ const CameraScreen = () => {
         ]}>
         <TouchableOpacity
           style={styles.menuButtonLeft}
-          onPress={e => toggleTab('shape', e)}>
+          onPress={e => toggleTab('inspiration', e)}>
           <Text style={[styles.menuText, getTextStyle()]}>
-            {t('CameraScreen.shape')}
+            {t('CameraScreen.inspiration')}
           </Text>
-          {activeTab === 'shape' && <View style={styles.underline} />}
+          {activeTab === 'inspiration' && <View style={styles.underline} />}
         </TouchableOpacity>
 
         <TouchableOpacity
@@ -330,7 +330,7 @@ const styles = StyleSheet.create({
   },
 
   filterImage: {
-    width: 60, // smaller image
+    width: 60,
     height: 60,
     borderRadius: 32,
     borderWidth: 1.5,

@@ -62,12 +62,12 @@
   "CameraScreen": {
     "loading_camera": "Loading Camera…",
     "color": "Color",
-    "shape": "Inspirations",
+    "inspiration": "Inspirations",
     "print": "Print",
     "no_active_tabs": "No {{type}} filters",
     "types": {
       "color": "Color",
-      "shape": "Inspirations",
+      "inspiration": "Inspirations",
       "print": "Print"
     },
     "visit_link": "Visit Link"
