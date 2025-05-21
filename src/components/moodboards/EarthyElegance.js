@@ -1,20 +1,19 @@
-// EarthyEleganceEditor.jsx - Pixel-perfect interactive editor
+// EarthyEleganceEditor.jsx - Final pixel-perfect layout using absolute positioning
 
 import React from 'react';
 import {
   View,
   Text,
   Image,
+  TextInput,
+  TouchableOpacity,
   StyleSheet,
   Dimensions,
-  TouchableOpacity,
-  TextInput,
 } from 'react-native';
 
 const {width} = Dimensions.get('window');
-const BOARD_WIDTH = width - 40;
-const GAP = 10;
-const COLUMN_WIDTH = (BOARD_WIDTH - GAP) / 2;
+const CARD_WIDTH = width - 40;
+const COLUMN_WIDTH = (CARD_WIDTH - 20) / 2;
 
 const EarthyEleganceEditor = ({
   images = [],
@@ -36,59 +35,56 @@ const EarthyEleganceEditor = ({
   const displayImage = (index, style = {}) => {
     const source = images[index] ? {uri: images[index]} : placeholders[index];
     return (
-      <TouchableOpacity onPress={() => onPickImage(index)}>
-        <Image source={source} style={[styles.image, style]} />
+      <TouchableOpacity
+        onPress={() => onPickImage(index)}
+        style={[styles.imageWrapper, style]}
+        activeOpacity={0.9}>
+        <Image source={source} style={styles.image} />
       </TouchableOpacity>
     );
   };
 
-  const displayDot = (index, style) => {
+  const displayDot = (index, style = {}) => {
     if (!colors[index]) return null;
     return (
       <TouchableOpacity
         onPress={() => onPickColor(index)}
         onLongPress={() => onRemoveColor(index)}
-        style={[styles.dot, style, {backgroundColor: colors[index]}]}>
-        <View style={styles.dotOutline} />
+        style={[styles.dotContainer, style]}
+        activeOpacity={0.8}>
+        <View style={[styles.dot, {backgroundColor: colors[index]}]} />
       </TouchableOpacity>
     );
   };
 
   return (
-    <View style={styles.container}>
-      {/* Title + top-right dot */}
-      <View style={styles.headerContainer}>
-        <View style={styles.titleBlock}>
+    <View style={styles.card}>
+      <View style={styles.absoluteFill}>
+        {/* Editable Subtitle */}
+        <View style={styles.textBlock}>
           <Text style={styles.title}>MOOD BOARD</Text>
           <TextInput
-            placeholder="Inspiration"
-            placeholderTextColor="#aaa"
             value={title}
             onChangeText={setTitle}
+            placeholder="Inspiration"
+            placeholderTextColor="#aaa"
             style={styles.subtitleInput}
           />
         </View>
-        {displayDot(0, styles.topRightDot)}
-      </View>
 
-      <View style={styles.gridWrapper}>
-        {/* LEFT COLUMN */}
-        <View style={styles.column}>
-          {displayImage(0)}
-          {displayDot(1, styles.dot1)}
+        {displayDot(0, styles.dotTopRight)}
 
-          {displayImage(2)}
-          {displayDot(2, styles.dot2)}
+        {displayImage(0, styles.imgTop)}
+        {displayDot(1, styles.dotBelowTop)}
 
-          {displayImage(3)}
-          {displayDot(3, styles.dot3)}
-        </View>
+        {displayImage(1, styles.imgNails)}
+        {displayImage(2, styles.imgSkirt)}
+        {displayDot(2, styles.dotBelowSkirt)}
 
-        {/* RIGHT COLUMN */}
-        <View style={styles.column}>
-          {displayImage(1, {height: COLUMN_WIDTH * 1.3})}
-          {displayImage(4, {height: COLUMN_WIDTH * 0.85})}
-        </View>
+        {displayImage(3, styles.imgShoes)}
+        {displayDot(3, styles.dotBelowShoes)}
+
+        {displayImage(4, styles.imgBag)}
       </View>
     </View>
   );
@@ -97,85 +93,112 @@ const EarthyEleganceEditor = ({
 export default EarthyEleganceEditor;
 
 const styles = StyleSheet.create({
-  container: {
+  card: {
+    width: CARD_WIDTH,
+    height: CARD_WIDTH * 1.6,
     backgroundColor: '#F5F1EC',
-    padding: 20,
     borderRadius: 16,
-    width: BOARD_WIDTH,
-    alignSelf: 'center',
+    overflow: 'hidden',
   },
-  headerContainer: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    marginBottom: 10,
+  absoluteFill: {
+    ...StyleSheet.absoluteFillObject,
+    padding: 20,
   },
-  titleBlock: {
+  textBlock: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
     alignItems: 'flex-end',
-    flex: 1,
   },
   title: {
     fontSize: 16,
     fontWeight: 'bold',
-    color: '#222',
+    color: '#111',
   },
   subtitleInput: {
     fontSize: 20,
     fontStyle: 'italic',
-    color: '#444',
-    width: '100%',
-    textAlign: 'right',
+    color: '#333',
     padding: 0,
+    marginTop: 2,
     borderBottomWidth: 1,
     borderColor: '#ccc',
+    width: 180,
+    textAlign: 'right',
   },
-  gridWrapper: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    gap: GAP,
-  },
-  column: {
-    flexDirection: 'column',
-    gap: GAP,
+  imageWrapper: {
+    overflow: 'hidden',
+    borderRadius: 12,
   },
   image: {
+    width: '100%',
+    height: '100%',
+    resizeMode: 'cover',
+  },
+  imgTop: {
+    position: 'absolute',
+    top: 40,
+    left: 0,
     width: COLUMN_WIDTH,
     height: COLUMN_WIDTH,
-    borderRadius: 12,
-    resizeMode: 'cover',
-    backgroundColor: '#ccc',
   },
-  dot: {
+  imgNails: {
+    position: 'absolute',
+    top: 40,
+    right: 0,
+    width: COLUMN_WIDTH,
+    height: COLUMN_WIDTH * 1.3,
+  },
+  imgSkirt: {
+    position: 'absolute',
+    top: COLUMN_WIDTH + 50,
+    left: 0,
+    width: COLUMN_WIDTH,
+    height: COLUMN_WIDTH,
+  },
+  imgShoes: {
+    position: 'absolute',
+    top: COLUMN_WIDTH * 2 + 60,
+    left: 0,
+    width: COLUMN_WIDTH,
+    height: COLUMN_WIDTH,
+  },
+  imgBag: {
+    position: 'absolute',
+    bottom: 0,
+    right: 0,
+    width: COLUMN_WIDTH,
+    height: COLUMN_WIDTH * 0.85,
+  },
+  dotContainer: {
     position: 'absolute',
     width: 26,
     height: 26,
     borderRadius: 13,
-    zIndex: 10,
     justifyContent: 'center',
     alignItems: 'center',
   },
-  dotOutline: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
+  dot: {
+    width: 18,
+    height: 18,
+    borderRadius: 9,
     borderWidth: 2,
-    borderColor: 'white',
-    position: 'absolute',
+    borderColor: '#fff',
   },
-  topRightDot: {
-    top: -6,
-    right: -6,
+  dotTopRight: {
+    top: 5,
+    right: -5,
   },
-  dot1: {
-    top: COLUMN_WIDTH * 0.5 + 20,
-    left: -12,
+  dotBelowTop: {
+    top: COLUMN_WIDTH * 0.9,
+    left: COLUMN_WIDTH / 2 - 13,
   },
-  dot2: {
-    top: COLUMN_WIDTH * 2 + 30,
-    left: -12,
+  dotBelowSkirt: {
+    top: COLUMN_WIDTH * 2,
+    left: COLUMN_WIDTH / 2 - 13,
   },
-  dot3: {
-    top: COLUMN_WIDTH * 3.55 + 30,
-    left: -12,
+  dotBelowShoes: {
+    top: COLUMN_WIDTH * 3.1,
+    left: COLUMN_WIDTH / 2 - 13,
   },
 });

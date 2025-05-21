@@ -1,81 +1,91 @@
-// import messaging from '@react-native-firebase/messaging';
-// import notifee, {AndroidImportance, TriggerType} from '@notifee/react-native';
-// import {PermissionsAndroid, Platform} from 'react-native';
-// // import {useTranslation} from 'react-i18next';
-// // const {t} = useTranslation();
-// export const scheduleTestNotifications = async (
-//   userName = 'your nail artist',
-// ) => {
-//   const now = Date.now();
+import notifee, {AndroidImportance, TriggerType} from '@notifee/react-native';
+import messaging from '@react-native-firebase/messaging';
+import {Platform, PermissionsAndroid} from 'react-native';
 
-//   const triggers = [
-//     {label: '30 sec', msFromNow: 30 * 1000},
-//     {label: '1 min', msFromNow: 60 * 1000},
-//     {label: '1.5 min', days: 1},
-//   ];
+export const initializeNotifications = async () => {
+  try {
+    // Android 13+ needs runtime POST_NOTIFICATIONS permission
+    if (Platform.OS === 'android' && Platform.Version >= 33) {
+      const granted = await PermissionsAndroid.request(
+        PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS,
+      );
+      if (granted !== PermissionsAndroid.RESULTS.GRANTED) {
+        console.warn('❌ POST_NOTIFICATIONS denied');
+        return;
+      }
+    }
 
-//   for (const {label, msFromNow} of triggers) {
-//     await notifee.createTriggerNotification(
-//       {
-//         title: '💅 Upcoming Appointment',
-//         body: `Reminder in ${label} with ${userName}`,
-//         android: {
-//           channelId: 'default',
-//           importance: AndroidImportance.HIGH,
-//         },
-//       },
-//       {
-//         type: TriggerType.TIMESTAMP,
-//         timestamp: now + msFromNow,
-//       },
-//     );
-//   }
+    // iOS: register device for remote messages
+    if (Platform.OS === 'ios') {
+      await messaging().registerDeviceForRemoteMessages();
+      await notifee.requestPermission();
+    }
 
-//   console.log('✅ Scheduled test notifications');
-// };
+    // Firebase Messaging permission (cross-platform)
+    const authStatus = await messaging().requestPermission();
+    const enabled =
+      authStatus === messaging.AuthorizationStatus.AUTHORIZED ||
+      authStatus === messaging.AuthorizationStatus.PROVISIONAL;
 
-// export const initializeNotifications = async () => {
-//   try {
-//     // ✅ iOS: register device FIRST before calling getToken
-//     if (Platform.OS === 'ios') {
-//       await messaging().registerDeviceForRemoteMessages(); // <- REQUIRED
-//       await notifee.requestPermission();
-//     }
+    if (enabled) {
+      const token = await messaging().getToken();
+      console.log('📲 FCM Token:', token);
+      // TODO: Save token to backend or Firestore
+    }
 
-//     // ✅ Cross-platform: request Firebase Messaging permission
-//     const authStatus = await messaging().requestPermission();
-//     const enabled =
-//       authStatus === messaging.AuthorizationStatus.AUTHORIZED ||
-//       authStatus === messaging.AuthorizationStatus.PROVISIONAL;
+    // Notifee: create default channel for Android
+    if (Platform.OS === 'android') {
+      await notifee.createChannel({
+        id: 'default',
+        name: 'Default Channel',
+        importance: AndroidImportance.HIGH,
+      });
+    }
 
-//     if (enabled) {
-//       const token = await messaging().getToken();
-//       console.log('📲 FCM Token:', token);
-//       // TODO: Save token to backend/Firestore
-//     }
+    console.log('✅ Notifications initialized');
+  } catch (err) {
+    console.error('🔥 Notification Init Error:', err);
+  }
+};
 
-//     // ✅ Android: create a local notification channel
-//     if (Platform.OS === 'android') {
-//       await notifee.createChannel({
-//         id: 'default',
-//         name: 'Default Channel',
-//         importance: AndroidImportance.HIGH,
-//       });
-//       z;
-//     }
-//   } catch (err) {
-//     console.error('🔥 Notification Init Error:', err);
-//   }
-// };
+export const scheduleAppointmentNotifications = async (
+  userName = 'your nail artist',
+) => {
+  const now = Date.now();
 
-// export const requestNotificationPermission = async () => {
-//   if (Platform.OS === 'android' && Platform.Version >= 33) {
-//     const granted = await PermissionsAndroid.request(
-//       PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS,
-//     );
-//     console.log('🔐 Notification permission result:', granted);
-//     if (granted !== PermissionsAndroid.RESULTS.GRANTED) {
-//       console.warn('❌ Notification permission denied');
-//     }
-//   }
-// };
+  const triggers = [
+    {label: '30 sec', msFromNow: 30 * 1000},
+    {label: '1 min', msFromNow: 60 * 1000},
+    {label: '1.5 min', msFromNow: 90 * 1000},
+  ];
+
+  for (const {label, msFromNow} of triggers) {
+    await notifee.createTriggerNotification(
+      {
+        title: '💅 Upcoming Appointment',
+        body: `Reminder in ${label} with ${userName}`,
+        android: {channelId: 'default'},
+      },
+      {
+        type: TriggerType.TIMESTAMP,
+        timestamp: now + msFromNow,
+      },
+    );
+  }
+
+  console.log('✅ Appointment notifications scheduled');
+};
+
+export const listenToForegroundMessages = () => {
+  messaging().onMessage(async remoteMessage => {
+    console.log('📨 Foreground FCM:', remoteMessage);
+
+    await notifee.displayNotification({
+      title: remoteMessage.notification?.title || '📩 New Message',
+      body: remoteMessage.notification?.body || '',
+      android: {
+        channelId: 'default',
+      },
+    });
+  });
+};

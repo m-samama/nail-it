@@ -24,20 +24,25 @@ import SingleDesignScreen from './src/screens/SingleDesignScreen';
 import InstructionsScreen from './src/screens/InstructionsScreen';
 import {
   initializeNotifications,
-  requestNotificationPermission,
+  listenToForegroundMessages,
 } from './src/utils/notifications';
+import messaging from '@react-native-firebase/messaging';
+
 const Stack = createNativeStackNavigator();
 
 const App = () => {
   const {user, isContextReady} = useContext(UserContext);
-  // useEffect(() => {
-  //   initializeNotifications();
-  //   requestNotificationPermission();
-  // }, []);
+  useEffect(() => {
+    initializeNotifications();
+    listenToForegroundMessages();
+  }, []);
   if (!isContextReady) {
     return <Spinner />;
   }
-
+  messaging().setBackgroundMessageHandler(async remoteMessage => {
+    console.log('📨 Background FCM:', remoteMessage);
+    // Optionally trigger local notification here if needed
+  });
   return (
     <NavigationContainer>
       <Stack.Navigator screenOptions={{headerShown: false, animation: 'fade'}}>
