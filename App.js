@@ -34,7 +34,7 @@ const App = () => {
   const {user, isContextReady} = useContext(UserContext);
   useEffect(() => {
     initializeNotifications();
-    listenToForegroundMessages();
+    // listenToForegroundMessages();
   }, []);
   if (!isContextReady) {
     return <Spinner />;

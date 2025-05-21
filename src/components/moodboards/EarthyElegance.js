@@ -1,4 +1,4 @@
-// EarthyEleganceEditor.jsx - Fully functional with image upload, color picker, and save readiness
+// EarthyEleganceEditor.jsx - Fully functional with image upload, modal color picker, and save readiness
 
 import React from 'react';
 import {
@@ -107,15 +107,14 @@ const EarthyEleganceEditor = ({
           {displayDot(3, styles.dotBetweenBottom)}
         </View>
       </View>
-      {colorPickerIndex !== null && (
-        <View
-          style={{
-            marginTop: 20,
-            paddingHorizontal: 10,
-            marginBottom: 60, // ← adds buffer above bottom UI
-            paddingBottom: 20, // ← adds some breathing room
-            borderRadius: 16,
-          }}>
+
+      {/* Color Picker Modal */}
+      <Modal
+        transparent
+        animationType="fade"
+        visible={colorPickerIndex !== null}
+        onRequestClose={() => setColorPickerIndex(null)}>
+        <View style={styles.modalOverlay}>
           <ColorPicker
             color={colors[colorPickerIndex] || '#BDBDBD'}
             swatches={false}
@@ -126,22 +125,17 @@ const EarthyEleganceEditor = ({
             }}
             thumbSize={30}
             sliderSize={30}
-            noSnap={true}
+            noSnap
             row={false}
+            style={styles.picker}
           />
           <TouchableOpacity
             onPress={() => setColorPickerIndex(null)}
-            style={{
-              marginTop: 10,
-              padding: 10,
-              backgroundColor: '#000',
-              borderRadius: 8,
-              alignItems: 'center',
-            }}>
-            <Text style={{color: '#fff'}}>Done</Text>
+            style={styles.modalButton}>
+            <Text style={{color: '#fff', fontWeight: 'bold'}}>Done</Text>
           </TouchableOpacity>
         </View>
-      )}
+      </Modal>
     </View>
   );
 };
@@ -272,5 +266,23 @@ const styles = StyleSheet.create({
   dotBetweenBottom: {
     bottom: 20 + (COLUMN_WIDTH * 0.9) / 2 - 18,
     left: CARD_WIDTH / 2 - 18,
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.5)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  picker: {
+    height: 260,
+    width: CARD_WIDTH - 60,
+    backgroundColor: 'transparent',
+  },
+  modalButton: {
+    marginTop: 15,
+    backgroundColor: '#000',
+    paddingVertical: 10,
+    paddingHorizontal: 20,
+    borderRadius: 8,
   },
 });

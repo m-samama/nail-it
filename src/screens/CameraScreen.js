@@ -105,7 +105,7 @@ const CameraScreen = () => {
       <FlatList
         data={filters}
         keyExtractor={item => item.id}
-        numColumns={4} // Adjust based on screen width
+        numColumns={5} // Adjust based on screen width
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.flatListWrapper}
         renderItem={({item}) => (
@@ -270,19 +270,19 @@ const styles = StyleSheet.create({
   menuButtonLeft: {
     position: 'absolute',
     start: 20,
-    top: 20,
+    top: 15,
     alignItems: 'center',
   },
   menuButtonCenter: {
     position: 'absolute',
-    top: 20,
+    top: 15,
     alignSelf: 'center',
     alignItems: 'center',
   },
   menuButtonRight: {
     position: 'absolute',
     end: 20,
-    top: 20,
+    top: 15,
     alignItems: 'center',
   },
   menuText: {
@@ -298,7 +298,7 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   menuContent: {
-    marginTop: 60,
+    marginTop: 20,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -316,13 +316,12 @@ const styles = StyleSheet.create({
   filterItem: {
     alignItems: 'center',
     justifyContent: 'center',
-    width: 60, // match image width
-    marginVertical: 8,
+    width: 60,
     marginHorizontal: 10,
   },
   filterLabel: {
     color: 'white',
-    fontSize: 9,
+    fontSize: 12,
     textAlign: 'center',
     marginTop: 4,
     maxWidth: 60,
@@ -331,9 +330,11 @@ const styles = StyleSheet.create({
   },
 
   filterImage: {
-    width: 40, // smaller image
-    height: 40,
-    borderRadius: 6,
+    width: 60, // smaller image
+    height: 60,
+    borderRadius: 32,
+    borderWidth: 1.5,
+    borderColor: 'white',
   },
   flatListWrapper: {
     alignItems: 'center',
