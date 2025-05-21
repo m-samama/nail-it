@@ -152,7 +152,7 @@ const Header = ({isFollowing, onFollowToggle, previousScreen}) => {
         ]);
         setHeaderIcon(backIcon);
         break;
-      case 'MyMoodboards':
+      case 'SingleMoodboard':
         setHeaderText(t('Header.creative_time'));
         setHeaderStyle([
           generalStyles.title,
@@ -162,7 +162,7 @@ const Header = ({isFollowing, onFollowToggle, previousScreen}) => {
         setHeaderIcon(backIcon);
         break;
       // #C85D7C
-      case 'SingleMoodboard':
+      case 'MoodboardScreen':
         setHeaderText(t('Header.my_moodboards'));
         setHeaderStyle([
           generalStyles.title,

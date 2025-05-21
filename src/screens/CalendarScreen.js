@@ -16,6 +16,7 @@ import SearchBar from '../components/SearchBar';
 import {useTranslation} from 'react-i18next';
 import {getFlexDirection, getTextStyle} from '../utils/locale';
 import {scheduleAppointmentNotifications} from '../utils/notifications';
+import messaging from '@react-native-firebase/messaging';
 
 const CalendarScreen = ({route, navigation}) => {
   useSmartBack();
@@ -46,6 +47,37 @@ const CalendarScreen = ({route, navigation}) => {
     setNoUsersFound(false);
   };
 
+  // const handleUserSelect = async userId => {
+  //   try {
+  //     const selectedUser = await getUserById(userId);
+  //     if (!selectedUser) return;
+
+  //     const fcmToken = await messaging().getToken(); // ← grab current token
+  //     const appointmentDate = new Date(selectedDate);
+  //     const timestamp = appointmentDate.getTime();
+
+  //     await updateUserProfile(user.id, {
+  //       lastNailAppointment: selectedDate,
+  //       lastNailMaker: selectedUser,
+  //       fcmToken, // 👈 you’ll use this in the server to send push
+  //       appointmentTimestamp: timestamp, // 👈 for remote scheduler
+  //     });
+
+  //     setMaker(selectedUser);
+  //     setMakerModalVisible(false);
+  //     setReminderSet(true);
+  //     Alert.alert(
+  //       t('CalendarScreen.saved'),
+  //       `${t('CalendarScreen.appointment_set')} ${selectedUser.name}`,
+  //     );
+
+  //     // Local fallback / hybrid support
+  //     await scheduleAppointmentNotifications(selectedUser.name);
+  //   } catch (err) {
+  //     console.error('🔥 Error saving maker:', err);
+  //     Alert.alert('Error', 'Could not save nail artist.');
+  //   }
+  // };
   const handleUserSelect = async userId => {
     try {
       const selectedUser = await getUserById(userId);
@@ -64,14 +96,12 @@ const CalendarScreen = ({route, navigation}) => {
         `${t('CalendarScreen.appointment_set')} ${selectedUser.name}`,
       );
 
-      await scheduleAppointmentNotifications(selectedUser.name);
+      await scheduleAppointmentNotifications(selectedDate, selectedUser.name);
     } catch (err) {
       console.error('🔥 Error saving maker:', err);
-
       Alert.alert('Error', 'Could not save nail artist.');
     }
   };
-
   return (
     <>
       <Header previousScreen={previousScreen} />

@@ -1,4 +1,4 @@
-// EarthyEleganceEditor.jsx - Final pixel-perfect layout using absolute positioning
+// EarthyEleganceEditor.jsx - Fully functional with image upload, color picker, and save readiness
 
 import React from 'react';
 import {
@@ -8,35 +8,61 @@ import {
   TextInput,
   TouchableOpacity,
   StyleSheet,
-  Dimensions,
+  Modal,
 } from 'react-native';
+import {launchImageLibrary} from 'react-native-image-picker';
+import ColorPicker from 'react-native-wheel-color-picker';
 
-const {width} = Dimensions.get('window');
-const CARD_WIDTH = width - 40;
-const COLUMN_WIDTH = (CARD_WIDTH - 20) / 2;
+const CARD_WIDTH = 360;
+const COLUMN_WIDTH = (CARD_WIDTH - 30) / 2;
 
 const EarthyEleganceEditor = ({
   images = [],
-  onPickImage,
+  setImages,
   title,
   setTitle,
   colors = [],
-  onPickColor,
-  onRemoveColor,
+  setColors,
+  colorPickerIndex,
+  setColorPickerIndex,
 }) => {
   const placeholders = [
-    {uri: 'https://i.imgur.com/XmMCZfj.jpg'}, // top
-    {uri: 'https://i.imgur.com/OSFcoMu.jpg'}, // nails
-    {uri: 'https://i.imgur.com/Cw5ae5T.jpg'}, // skirt
-    {uri: 'https://i.imgur.com/suQkIey.jpg'}, // shoes
-    {uri: 'https://i.imgur.com/XYCZfBF.jpg'}, // bag
+    {
+      uri: 'https://images.unsplash.com/photo-1612441455374-2a0ebf9a4494?auto=format&fit=crop&w=500&q=80',
+    },
+    {
+      uri: 'https://images.unsplash.com/photo-1613082089667-1835dcfda3bd?auto=format&fit=crop&w=500&q=80',
+    },
+    {
+      uri: 'https://images.unsplash.com/photo-1555529771-35a38c4d1f1e?auto=format&fit=crop&w=500&q=80',
+    },
+    {
+      uri: 'https://images.unsplash.com/photo-1600185365483-26d7d0e7fc58?auto=format&fit=crop&w=500&q=80',
+    },
+    {
+      uri: 'https://images.unsplash.com/photo-1593032465170-72a5f3cfa4d6?auto=format&fit=crop&w=500&q=80',
+    },
   ];
+
+  const pickImage = index => {
+    launchImageLibrary({mediaType: 'photo'}, response => {
+      if (!response.didCancel && response.assets) {
+        const newImages = [...images];
+        newImages[index] = response.assets[0].uri;
+        setImages(newImages);
+      }
+    });
+  };
+
+  const openColorPicker = index => {
+    setColorPickerIndex(index);
+  };
 
   const displayImage = (index, style = {}) => {
     const source = images[index] ? {uri: images[index]} : placeholders[index];
     return (
       <TouchableOpacity
-        onPress={() => onPickImage(index)}
+        onPress={() => pickImage(index)}
         style={[styles.imageWrapper, style]}
         activeOpacity={0.9}>
         <Image source={source} style={styles.image} />
@@ -45,47 +71,77 @@ const EarthyEleganceEditor = ({
   };
 
   const displayDot = (index, style = {}) => {
-    if (!colors[index]) return null;
+    const color = colors[index] || '#BDBDBD';
     return (
       <TouchableOpacity
-        onPress={() => onPickColor(index)}
-        onLongPress={() => onRemoveColor(index)}
+        onPress={() => openColorPicker(index)}
         style={[styles.dotContainer, style]}
         activeOpacity={0.8}>
-        <View style={[styles.dot, {backgroundColor: colors[index]}]} />
+        <View style={[styles.dot, {backgroundColor: color}]} />
       </TouchableOpacity>
     );
   };
 
   return (
-    <View style={styles.card}>
-      <View style={styles.absoluteFill}>
-        {/* Editable Subtitle */}
-        <View style={styles.textBlock}>
-          <Text style={styles.title}>MOOD BOARD</Text>
-          <TextInput
-            value={title}
-            onChangeText={setTitle}
-            placeholder="Inspiration"
-            placeholderTextColor="#aaa"
-            style={styles.subtitleInput}
-          />
+    <View style={styles.cardContainer}>
+      <View style={styles.card}>
+        <View style={styles.absoluteFill}>
+          <View style={styles.textBlock}>
+            <TextInput
+              value={title}
+              onChangeText={setTitle}
+              maxLength={12}
+              placeholder="Mood Board"
+              placeholderTextColor="#aaa"
+              style={styles.subtitleInput}
+            />
+          </View>
+          {displayDot(0, styles.dotBelowTitle)}
+          {displayImage(0, styles.imgTopLeft)}
+          {displayDot(1, styles.dotBelowTopLeft)}
+          {displayImage(1, styles.imgTopRightTall)}
+          {displayImage(2, styles.imgMiddleLeft)}
+          {displayImage(3, styles.imgBottomLeft)}
+          {displayDot(2, styles.dotLeftOfTopRight)}
+          {displayImage(4, styles.imgBottomRight)}
+          {displayDot(3, styles.dotBetweenBottom)}
         </View>
-
-        {displayDot(0, styles.dotTopRight)}
-
-        {displayImage(0, styles.imgTop)}
-        {displayDot(1, styles.dotBelowTop)}
-
-        {displayImage(1, styles.imgNails)}
-        {displayImage(2, styles.imgSkirt)}
-        {displayDot(2, styles.dotBelowSkirt)}
-
-        {displayImage(3, styles.imgShoes)}
-        {displayDot(3, styles.dotBelowShoes)}
-
-        {displayImage(4, styles.imgBag)}
       </View>
+      {colorPickerIndex !== null && (
+        <View
+          style={{
+            marginTop: 20,
+            paddingHorizontal: 10,
+            marginBottom: 60, // ← adds buffer above bottom UI
+            paddingBottom: 20, // ← adds some breathing room
+            borderRadius: 16,
+          }}>
+          <ColorPicker
+            color={colors[colorPickerIndex] || '#BDBDBD'}
+            swatches={false}
+            onColorChangeComplete={color => {
+              const updated = [...colors];
+              updated[colorPickerIndex] = color;
+              setColors(updated);
+            }}
+            thumbSize={30}
+            sliderSize={30}
+            noSnap={true}
+            row={false}
+          />
+          <TouchableOpacity
+            onPress={() => setColorPickerIndex(null)}
+            style={{
+              marginTop: 10,
+              padding: 10,
+              backgroundColor: '#000',
+              borderRadius: 8,
+              alignItems: 'center',
+            }}>
+            <Text style={{color: '#fff'}}>Done</Text>
+          </TouchableOpacity>
+        </View>
+      )}
     </View>
   );
 };
@@ -93,112 +149,128 @@ const EarthyEleganceEditor = ({
 export default EarthyEleganceEditor;
 
 const styles = StyleSheet.create({
+  cardContainer: {
+    width: CARD_WIDTH,
+    alignSelf: 'center',
+  },
   card: {
     width: CARD_WIDTH,
-    height: CARD_WIDTH * 1.6,
+    height: CARD_WIDTH * 1.55,
     backgroundColor: '#F5F1EC',
     borderRadius: 16,
     overflow: 'hidden',
   },
   absoluteFill: {
-    ...StyleSheet.absoluteFillObject,
-    padding: 20,
+    position: 'absolute',
+    top: 0,
+    bottom: 0,
+    left: 0,
+    right: 0,
   },
   textBlock: {
     position: 'absolute',
-    top: 0,
+    top: 10,
     right: 0,
+    width: COLUMN_WIDTH,
+    zIndex: 10,
     alignItems: 'flex-end',
   },
-  title: {
-    fontSize: 16,
-    fontWeight: 'bold',
-    color: '#111',
-  },
   subtitleInput: {
-    fontSize: 20,
+    fontSize: 22,
+    fontWeight: '600',
     fontStyle: 'italic',
-    color: '#333',
+    color: '#444',
     padding: 0,
     marginTop: 2,
     borderBottomWidth: 1,
-    borderColor: '#ccc',
-    width: 180,
-    textAlign: 'right',
+    borderColor: '#F5F1EC',
+    width: '100%',
+    textAlign: 'left',
+    backgroundColor: '#F5F1EC',
+    borderRadius: 6,
+    paddingHorizontal: 6,
+    fontFamily: 'Playwrite DK Loopet Regular',
   },
   imageWrapper: {
     overflow: 'hidden',
     borderRadius: 12,
+    backgroundColor: '#ccc',
   },
   image: {
     width: '100%',
     height: '100%',
     resizeMode: 'cover',
   },
-  imgTop: {
+  imgTopLeft: {
     position: 'absolute',
-    top: 40,
-    left: 0,
+    top: 10,
+    left: 10,
     width: COLUMN_WIDTH,
     height: COLUMN_WIDTH,
   },
-  imgNails: {
+  imgTopRightTall: {
     position: 'absolute',
-    top: 40,
-    right: 0,
+    top: 80,
+    right: 10,
     width: COLUMN_WIDTH,
-    height: COLUMN_WIDTH * 1.3,
+    height: COLUMN_WIDTH * 1.7,
   },
-  imgSkirt: {
+  imgMiddleLeft: {
     position: 'absolute',
-    top: COLUMN_WIDTH + 50,
-    left: 0,
+    top: 10 + COLUMN_WIDTH + 20,
+    left: 10,
     width: COLUMN_WIDTH,
     height: COLUMN_WIDTH,
   },
-  imgShoes: {
+  imgBottomLeft: {
     position: 'absolute',
-    top: COLUMN_WIDTH * 2 + 60,
-    left: 0,
+    bottom: 20,
+    left: 10,
     width: COLUMN_WIDTH,
-    height: COLUMN_WIDTH,
+    height: COLUMN_WIDTH * 0.9,
   },
-  imgBag: {
+  imgBottomRight: {
     position: 'absolute',
-    bottom: 0,
-    right: 0,
+    bottom: 20,
+    right: 10,
     width: COLUMN_WIDTH,
-    height: COLUMN_WIDTH * 0.85,
+    height: COLUMN_WIDTH * 0.9,
   },
   dotContainer: {
     position: 'absolute',
-    width: 26,
-    height: 26,
-    borderRadius: 13,
+    width: 38,
+    height: 38,
+    borderRadius: 19,
     justifyContent: 'center',
     alignItems: 'center',
+    backgroundColor: '#fff',
+    zIndex: 20,
+    shadowColor: '#000',
+    shadowOpacity: 0.15,
+    shadowRadius: 4,
+    shadowOffset: {width: 0, height: 2},
   },
   dot: {
-    width: 18,
-    height: 18,
-    borderRadius: 9,
-    borderWidth: 2,
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    borderWidth: 1,
     borderColor: '#fff',
   },
-  dotTopRight: {
-    top: 5,
-    right: -5,
+  dotBelowTitle: {
+    top: 35,
+    right: 5,
   },
-  dotBelowTop: {
-    top: COLUMN_WIDTH * 0.9,
-    left: COLUMN_WIDTH / 2 - 13,
+  dotBelowTopLeft: {
+    top: COLUMN_WIDTH + 5,
+    left: COLUMN_WIDTH / 2 - 18,
   },
-  dotBelowSkirt: {
-    top: COLUMN_WIDTH * 2,
-    left: COLUMN_WIDTH / 2 - 13,
+  dotLeftOfTopRight: {
+    top: 270,
+    right: COLUMN_WIDTH - 10,
   },
-  dotBelowShoes: {
-    top: COLUMN_WIDTH * 3.1,
-    left: COLUMN_WIDTH / 2 - 13,
+  dotBetweenBottom: {
+    bottom: 20 + (COLUMN_WIDTH * 0.9) / 2 - 18,
+    left: CARD_WIDTH / 2 - 18,
   },
 });

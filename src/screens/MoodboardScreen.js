@@ -8,7 +8,6 @@ import {
   StatusBar,
   Alert,
 } from 'react-native';
-import {launchImageLibrary} from 'react-native-image-picker';
 import ViewShot from 'react-native-view-shot';
 import storage from '@react-native-firebase/storage';
 import firestore from '@react-native-firebase/firestore';
@@ -21,6 +20,7 @@ const MoodboardScreen = () => {
   const [selectedImages, setSelectedImages] = useState([]);
   const [title, setTitle] = useState('');
   const [colorSwatches, setColorSwatches] = useState([]);
+  const [colorPickerIndex, setColorPickerIndex] = useState(null);
   const {user} = useContext(UserContext);
   const viewShotRef = useRef();
   const [uploading, setUploading] = useState(false);
@@ -33,7 +33,7 @@ const MoodboardScreen = () => {
     setUploading(true);
     try {
       const uri = await viewShotRef.current.capture();
-      const filename = `moodboards/${auth().currentUser.id}/${Date.now()}.jpg`;
+      const filename = `moodboards/${auth().currentUser.uid}/${Date.now()}.jpg`;
       const ref = storage().ref(filename);
       await ref.putFile(uri);
       const downloadURL = await ref.getDownloadURL();
@@ -61,46 +61,23 @@ const MoodboardScreen = () => {
     }
   }, [selectedImages, colorSwatches, title, user]);
 
-  const pickImageAtIndex = index => {
-    launchImageLibrary({mediaType: 'photo'}, response => {
-      if (!response.didCancel && response.assets) {
-        const newImages = [...selectedImages];
-        newImages[index] = response.assets[0].uri;
-        setSelectedImages(newImages);
-      }
-    });
-  };
-
-  const pickColorAtIndex = index => {
-    const randomColor = '#' + Math.floor(Math.random() * 16777215).toString(16);
-    const updatedColors = [...colorSwatches];
-    updatedColors[index] = randomColor;
-    setColorSwatches(updatedColors);
-  };
-
-  const removeColorAtIndex = index => {
-    const updated = [...colorSwatches];
-    updated.splice(index, 1);
-    setColorSwatches(updated);
-  };
-
   return (
     <>
       <Header />
       <ScrollView contentContainerStyle={styles.container}>
         <StatusBar barStyle="dark-content" backgroundColor="#fff" />
-        <Text style={styles.title}>Create Your Moodboard</Text>
 
         <View style={styles.previewContainer}>
           <ViewShot ref={viewShotRef} options={{format: 'jpg', quality: 0.95}}>
             <EarthyElegance
               images={selectedImages}
+              setImages={setSelectedImages}
               title={title}
               setTitle={setTitle}
               colors={colorSwatches}
-              onPickImage={pickImageAtIndex}
-              onPickColor={pickColorAtIndex}
-              onRemoveColor={removeColorAtIndex}
+              setColors={setColorSwatches}
+              colorPickerIndex={colorPickerIndex}
+              setColorPickerIndex={setColorPickerIndex}
             />
           </ViewShot>
         </View>
@@ -129,12 +106,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
     flexGrow: 1,
     paddingTop: StatusBar.currentHeight || 30,
-  },
-  title: {
-    fontSize: 22,
-    fontWeight: 'bold',
-    marginBottom: 20,
-    textAlign: 'center',
   },
   previewContainer: {
     alignItems: 'center',

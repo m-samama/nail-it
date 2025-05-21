@@ -6,5 +6,9 @@
     "ios": {
       "disableRecaptcha": true
     }
+  },
+  "functions": {
+    "source": "functions",
+    "predeploy": []
   }
 }
