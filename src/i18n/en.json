@@ -25,7 +25,7 @@
   },
   "SearchBar": {
     "search_for_user": "Search for user",
-    "cant_find_this_user": "Cants find this user?",
+    "cant_find_this_user": "Can't find this user?",
     "invite_them_to_the_app": "Invite them to the app!",
     "search_for_tag": "Searching for something? ",
     "search": "Search",
@@ -35,7 +35,7 @@
   "SearchIcon": {
     "search_users": "Search Users",
     "enter_full_name": "Enter full name",
-    "cant_find_this_user": "Can’t find this user?",
+    "cant_find_this_user": "Can't find this user?",
     "invite_them_to_the_app": "Invite them to the app"
   },
   "UploadModal": {
@@ -63,12 +63,12 @@
     "loading_camera": "Loading Camera…",
     "color": "Color",
     "inspiration": "Inspirations",
-    "print": "Print",
+    "element": "Element",
     "no_active_tabs": "No {{type}} filters",
     "types": {
       "color": "Color",
       "inspiration": "Inspirations",
-      "print": "Print"
+      "element": "Element"
     },
     "visit_link": "Visit Link"
   },

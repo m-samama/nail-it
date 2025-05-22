@@ -185,7 +185,7 @@ const styles = StyleSheet.create({
     shadowOffset: {width: 0, height: 4},
   },
   header: {
-    flexDirection: getFlexDirection('row'),
+    flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: 16,
@@ -214,7 +214,7 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   userItem: {
-    flexDirection: getFlexDirection('row'),
+    flexDirection: 'row',
     alignItems: 'center',
     padding: 12,
     marginBottom: 10,

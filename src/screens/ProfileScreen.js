@@ -36,7 +36,7 @@ import paletteIcon from '../assets/icons/palette.png';
 import starIcon from '../assets/icons/star.png';
 import galleryAdd from '../assets/icons/galleryAdd2.png';
 import {useTranslation} from 'react-i18next';
-import {getFlexDirection, getTextStyle} from '../utils/locale';
+import {getTextStyle} from '../utils/locale';
 const screenWidth = Dimensions.get('window').width;
 const horizontalPadding = 20;
 
@@ -307,7 +307,7 @@ const ProfileScreen = ({navigation}) => {
                   style={[
                     styles.underline,
                     {
-                      right: underlinePosition,
+                      left: underlinePosition,
                       width: tabWidth,
                     },
                   ]}
@@ -451,7 +451,7 @@ const styles = StyleSheet.create({
   },
   nameBioContainer: {
     flex: 1,
-    ...(I18nManager.isRTL ? {marginStart: 70} : {marginStart: 70}),
+    marginStart: 70,
   },
   name: {
     fontSize: 22,
@@ -463,7 +463,7 @@ const styles = StyleSheet.create({
     marginTop: 5,
   },
   followContainer: {
-    flexDirection: getFlexDirection('row'),
+    flexDirection: 'row',
     justifyContent: 'center',
     marginBottom: 10,
   },
@@ -477,7 +477,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 15,
   },
   sectionHeader: {
-    flexDirection: getFlexDirection('row'),
+    flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
   },
@@ -508,7 +508,7 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   navContainer: {
-    flexDirection: getFlexDirection('row'),
+    flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'flex-end',
     position: 'relative',

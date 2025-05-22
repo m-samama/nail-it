@@ -20,7 +20,7 @@ import {
   InteractionManager,
   BackHandler,
 } from 'react-native';
-import {useFocusEffect} from '@react-navigation/native';
+import {useFocusEffect, useNavigation} from '@react-navigation/native';
 import {useTranslation} from 'react-i18next';
 import {UserContext} from '../context/UserContext';
 import {getDesigns} from '../utils/firestore';
@@ -30,12 +30,7 @@ import Spinner from '../components/Spinner';
 import SearchBar from '../components/SearchBar';
 import cameraIcon from '../assets/icons/camera.png';
 import heartIcon from '../assets/icons/heart.png';
-import {
-  getFlexDirection,
-  getFontFamily,
-  getTextStyle,
-  isRTL,
-} from '../utils/locale';
+import {getFontFamily, getTextStyle, isRTL} from '../utils/locale';
 import firestore from '@react-native-firebase/firestore';
 
 const screenWidth = Dimensions.get('window').width;
@@ -44,6 +39,7 @@ const tabWidth = (screenWidth - padding) / 2;
 
 const DesignCard = ({item, onPress}) => {
   const [isLoading, setIsLoading] = useState(true);
+  const navigation = useNavigation();
   return (
     <TouchableOpacity onPress={onPress} style={styles.designCard}>
       <View style={styles.imageWrapper}>
@@ -59,7 +55,12 @@ const DesignCard = ({item, onPress}) => {
           </View>
         )}
         <View style={styles.iconContainer}>
-          <AppIcon iconSource={cameraIcon} size={20} color={'#C85D7C'} />
+          <TouchableOpacity
+            onPress={() => {
+              navigation.navigate('ARScreen');
+            }}>
+            <AppIcon iconSource={cameraIcon} size={20} color={'#C85D7C'} />
+          </TouchableOpacity>
         </View>
         <View style={styles.iconContainer2}>
           <AppIcon iconSource={heartIcon} size={20} color={'#C85D7C'} />
@@ -239,7 +240,7 @@ const HomeScreen = ({navigation}) => {
                     styles.underline,
                     {
                       width: tabWidth - 20,
-                      [isRTL ? 'right' : 'left']: underlinePosition,
+                      [isRTL ? 'left' : 'right']: underlinePosition,
                       opacity: 1,
                     },
                   ]}

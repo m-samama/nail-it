@@ -113,7 +113,7 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   messageRow: {
-    flexDirection: getFlexDirection('row'),
+    flexDirection: 'row',
     marginBottom: 10,
     marginHorizontal: 12,
     alignItems: 'flex-end',
@@ -121,7 +121,7 @@ const styles = StyleSheet.create({
   },
   messageRowOwn: {
     alignSelf: 'flex-end',
-    flexDirection: getFlexDirection('row-reverse'),
+    flexDirection: 'row-reverse',
   },
   messageRowOther: {
     alignSelf: 'flex-start',

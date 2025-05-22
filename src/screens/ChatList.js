@@ -232,7 +232,7 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
   },
   chatButtons: {
-    flexDirection: getFlexDirection('row'),
+    flexDirection: 'row',
     gap: 8,
   },
   chatButton: {
@@ -246,7 +246,7 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
   },
   chatItem: {
-    flexDirection: getFlexDirection('row'),
+    flexDirection: 'row',
     alignItems: 'center',
     padding: 12,
     marginHorizontal: 16,
@@ -367,7 +367,7 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
   centerSection: {
-    flexDirection: getFlexDirection('row'),
+    flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
     flex: 1,

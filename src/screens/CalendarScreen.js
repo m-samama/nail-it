@@ -244,7 +244,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   modalHeader: {
-    flexDirection: getFlexDirection('row'),
+    flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: 10,

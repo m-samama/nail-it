@@ -52,7 +52,6 @@ import ProfessionalSchedulerRedirect from './ProfessionalSchedulerRedirect';
 import AppointmentRequestScreen from '../screens/AppointmentRequestScreen';
 import SingleMoodboardScreen from '../screens/SingleMoodboardScreen';
 import SearchIcon from '../components/SearchIcon';
-import {getFlexDirection} from '../utils/locale';
 import {useNavigation} from '@react-navigation/native';
 
 const Tab = createBottomTabNavigator();
@@ -242,10 +241,7 @@ const TabNavigator = () => {
                 return (
                   <View
                     style={{
-                      flexDirection:
-                        Platform.OS === 'ios' && I18nManager.isRTL
-                          ? 'row'
-                          : 'row-reverse',
+                      flexDirection: 'row',
                       alignItems: 'center',
                       justifyContent: 'center',
                     }}>
@@ -348,8 +344,7 @@ export default TabNavigator;
 
 const styles = StyleSheet.create({
   headerLeftLogoSet: {
-    flexDirection:
-      I18nManager.isRTL && Platform.OS === 'ios' ? 'row-reverse' : 'row',
+    flexDirection: 'row',
     alignItems: 'center',
     paddingStart: 8, // ✅ Minimal safe left padding
     marginStart: 0, // ✅ Remove any built-in margins
@@ -357,8 +352,7 @@ const styles = StyleSheet.create({
     // paddingBottom: 6,
   },
   headerRightIcons: {
-    flexDirection:
-      I18nManager.isRTL && Platform.OS === 'ios' ? 'row-reverse' : 'row',
+    flexDirection: 'row',
     alignItems: 'center',
     marginStart: 10,
     gap: 10,
@@ -377,7 +371,7 @@ const styles = StyleSheet.create({
   uploadButton: {
     position: 'absolute',
     top: -40,
-    [I18nManager.isRTL && Platform.OS === 'android' ? 'right' : 'left']: '50%',
+    left: '50%',
     transform: [{translateX: -35}],
     width: 70,
     height: 70,
@@ -400,7 +394,7 @@ const styles = StyleSheet.create({
   roundedIconWrapper: {
     backgroundColor: '#FF6B9F',
     borderRadius: 32,
-    padding: 10,
+    padding: 8,
     shadowColor: '#FF6B9F',
     shadowOffset: {width: 0, height: 2},
     shadowOpacity: 0.3,

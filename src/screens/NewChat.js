@@ -128,7 +128,7 @@ const styles = StyleSheet.create({
     paddingBottom: 20,
   },
   chatItem: {
-    flexDirection: getFlexDirection('row'),
+    flexDirection: 'row',
     alignItems: 'center',
     padding: 12,
     marginHorizontal: 16,
@@ -172,7 +172,7 @@ const styles = StyleSheet.create({
     borderRadius: 15,
     paddingHorizontal: 8,
     paddingVertical: 5,
-    flexDirection: getFlexDirection('row'),
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
   },

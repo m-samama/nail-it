@@ -268,7 +268,7 @@ const styles = StyleSheet.create({
     marginHorizontal: 20,
   },
   userItem: {
-    flexDirection: getFlexDirection('row'),
+    flexDirection: 'row',
     alignItems: 'center',
     padding: 14,
     marginHorizontal: 20,

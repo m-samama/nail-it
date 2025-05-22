@@ -239,7 +239,7 @@ const styles = StyleSheet.create({
   iconContainer: {
     position: 'absolute',
     bottom: 10,
-    flexDirection: getFlexDirection('row'),
+    flexDirection: 'row',
     justifyContent: 'space-around',
     width: '80%',
     alignSelf: 'center',

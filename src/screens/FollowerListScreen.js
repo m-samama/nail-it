@@ -203,7 +203,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
   },
   followerCard: {
-    flexDirection: getFlexDirection('row'),
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingVertical: 12,

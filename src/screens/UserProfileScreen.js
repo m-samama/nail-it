@@ -132,7 +132,7 @@ const UserProfileScreen = ({route, navigation}) => {
         ListHeaderComponent={
           <View>
             <View style={styles.profileHeader}>
-              <View style={styles.iconColumn}>
+              {/* <View style={styles.iconColumn}>
                 <TouchableOpacity
                   onPress={() => {
                     navigation.navigate('Home', {
@@ -149,7 +149,7 @@ const UserProfileScreen = ({route, navigation}) => {
                     size={20}
                   />
                 </TouchableOpacity>
-              </View>
+              </View> */}
 
               <View style={styles.avatarWrapper}>
                 {profileUser.profileImage ? (
@@ -266,7 +266,7 @@ const styles = StyleSheet.create({
   container: {flex: 1, backgroundColor: '#fff'},
   loadingContainer: {flex: 1, justifyContent: 'center', alignItems: 'center'},
   profileHeader: {
-    flexDirection: getFlexDirection('row'),
+    flexDirection: 'row',
     alignItems: 'center',
     marginVertical: 20,
     paddingHorizontal: 15,
@@ -282,7 +282,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     bottom: 0,
     end: -10,
-    flexDirection: getFlexDirection('row'),
+    flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: 'white',
     borderRadius: 12,
@@ -302,14 +302,14 @@ const styles = StyleSheet.create({
   name: {fontSize: 22, fontWeight: 'bold'},
   bio: {fontSize: 14, color: 'gray', marginTop: 5},
   followContainer: {
-    flexDirection: getFlexDirection('row'),
+    flexDirection: 'row',
     justifyContent: 'center',
     marginBottom: 10,
   },
   followText: {marginHorizontal: 15, fontSize: 14, fontWeight: 'bold'},
   tabsWrapper: {marginTop: 30, marginBottom: 20},
   navContainer: {
-    flexDirection: getFlexDirection('row'),
+    flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'flex-end',
     position: 'relative',

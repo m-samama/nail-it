@@ -105,7 +105,7 @@ const CameraScreen = () => {
       <FlatList
         data={filters}
         keyExtractor={item => item.id}
-        numColumns={5} // Adjust based on screen width
+        numColumns={5}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.flatListWrapper}
         renderItem={({item}) => (
@@ -121,14 +121,13 @@ const CameraScreen = () => {
               source={{uri: item.imageURL, cache: 'force-cache'}}
               style={styles.filterImage}
             />
-            {activeTab !== 'print' && (
-              <Text
-                style={[styles.filterLabel, getTextStyle()]}
-                numberOfLines={2}
-                ellipsizeMode="tail">
-                {item.name}
-              </Text>
-            )}
+
+            <Text
+              style={[styles.filterLabel, getTextStyle()]}
+              numberOfLines={2}
+              ellipsizeMode="tail">
+              {item.name}
+            </Text>
           </TouchableOpacity>
         )}
       />
@@ -201,11 +200,11 @@ const CameraScreen = () => {
 
         <TouchableOpacity
           style={styles.menuButtonRight}
-          onPress={e => toggleTab('print', e)}>
+          onPress={e => toggleTab('element', e)}>
           <Text style={[styles.menuText, getTextStyle()]}>
-            {t('CameraScreen.print')}
+            {t('CameraScreen.element')}
           </Text>
-          {activeTab === 'print' && <View style={styles.underline} />}
+          {activeTab === 'element' && <View style={styles.underline} />}
         </TouchableOpacity>
 
         {activeTab && (
@@ -240,7 +239,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 0,
     width: '100%',
-    flexDirection: getFlexDirection('row'),
+    flexDirection: 'row',
     justifyContent: 'center',
     gap: 15,
   },
@@ -317,7 +316,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     width: 60,
-    marginHorizontal: 10,
+    marginHorizontal: 5,
   },
   filterLabel: {
     color: 'white',
@@ -326,15 +325,21 @@ const styles = StyleSheet.create({
     marginTop: 4,
     maxWidth: 60,
     lineHeight: 11,
-    height: 35, // reserves space for 2 lines, even if only 1 line is used
+    height: 35,
   },
 
   filterImage: {
     width: 60,
     height: 60,
     borderRadius: 32,
-    borderWidth: 1.5,
-    borderColor: 'white',
+    borderWidth: 2,
+    borderColor: '#fff',
+    backgroundColor: '#fff',
+    shadowColor: '#000',
+    shadowOffset: {width: 0, height: 6},
+    shadowOpacity: 0.25,
+    shadowRadius: 10,
+    elevation: 12, // Android
   },
   flatListWrapper: {
     alignItems: 'center',

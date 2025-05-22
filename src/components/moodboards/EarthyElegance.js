@@ -12,7 +12,11 @@ import {
 } from 'react-native';
 import {launchImageLibrary} from 'react-native-image-picker';
 import ColorPicker from 'react-native-wheel-color-picker';
-
+import bagImg from '../../assets/images/bag.jpg';
+import nailImg from '../../assets/images/nails.jpg';
+import shirtImg from '../../assets/images/shirt.jpg';
+import shoesImg from '../../assets/images/shoes.jpg';
+import skirtImg from '../../assets/images/skirt.jpg';
 const CARD_WIDTH = 360;
 const COLUMN_WIDTH = (CARD_WIDTH - 30) / 2;
 
@@ -26,23 +30,7 @@ const EarthyEleganceEditor = ({
   colorPickerIndex,
   setColorPickerIndex,
 }) => {
-  const placeholders = [
-    {
-      uri: 'https://images.unsplash.com/photo-1612441455374-2a0ebf9a4494?auto=format&fit=crop&w=500&q=80',
-    },
-    {
-      uri: 'https://images.unsplash.com/photo-1613082089667-1835dcfda3bd?auto=format&fit=crop&w=500&q=80',
-    },
-    {
-      uri: 'https://images.unsplash.com/photo-1555529771-35a38c4d1f1e?auto=format&fit=crop&w=500&q=80',
-    },
-    {
-      uri: 'https://images.unsplash.com/photo-1600185365483-26d7d0e7fc58?auto=format&fit=crop&w=500&q=80',
-    },
-    {
-      uri: 'https://images.unsplash.com/photo-1593032465170-72a5f3cfa4d6?auto=format&fit=crop&w=500&q=80',
-    },
-  ];
+  const placeholders = [bagImg, nailImg, shirtImg, shoesImg, skirtImg];
 
   const pickImage = index => {
     launchImageLibrary({mediaType: 'photo'}, response => {
@@ -149,10 +137,14 @@ const styles = StyleSheet.create({
   },
   card: {
     width: CARD_WIDTH,
-    height: CARD_WIDTH * 1.55,
+    height: CARD_WIDTH * 1.5,
     backgroundColor: '#F5F1EC',
     borderRadius: 16,
     overflow: 'hidden',
+    shadowColor: '#000',
+    shadowOpacity: 0.3,
+    shadowRadius: 7,
+    elevation: 5,
   },
   absoluteFill: {
     position: 'absolute',
@@ -204,28 +196,28 @@ const styles = StyleSheet.create({
   },
   imgTopRightTall: {
     position: 'absolute',
-    top: 80,
+    top: 70,
     right: 10,
     width: COLUMN_WIDTH,
     height: COLUMN_WIDTH * 1.7,
   },
   imgMiddleLeft: {
     position: 'absolute',
-    top: 10 + COLUMN_WIDTH + 20,
+    top: COLUMN_WIDTH + 20,
     left: 10,
     width: COLUMN_WIDTH,
     height: COLUMN_WIDTH,
   },
   imgBottomLeft: {
     position: 'absolute',
-    bottom: 20,
+    bottom: 30,
     left: 10,
     width: COLUMN_WIDTH,
     height: COLUMN_WIDTH * 0.9,
   },
   imgBottomRight: {
     position: 'absolute',
-    bottom: 20,
+    bottom: 30,
     right: 10,
     width: COLUMN_WIDTH,
     height: COLUMN_WIDTH * 0.9,
@@ -260,11 +252,11 @@ const styles = StyleSheet.create({
     left: COLUMN_WIDTH / 2 - 18,
   },
   dotLeftOfTopRight: {
-    top: 270,
-    right: COLUMN_WIDTH - 10,
+    top: 260,
+    right: COLUMN_WIDTH - 5,
   },
   dotBetweenBottom: {
-    bottom: 20 + (COLUMN_WIDTH * 0.9) / 2 - 18,
+    bottom: 300 + (COLUMN_WIDTH * 0.9) / 2 - 18,
     left: CARD_WIDTH / 2 - 18,
   },
   modalOverlay: {

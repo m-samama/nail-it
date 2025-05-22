@@ -91,10 +91,7 @@ const ChatRoom = ({route}) => {
         <TouchableOpacity
           style={styles.backButton}
           onPress={() => navigation.goBack()}>
-          <Image
-            source={I18nManager.isRTL ? backRTLIcon : backIcon}
-            style={styles.backIcon}
-          />
+          <Image source={backIcon} style={styles.backIcon} />
         </TouchableOpacity>
 
         <TouchableOpacity style={styles.headerInfo} onPress={goToInfo}>
@@ -335,7 +332,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
   },
   header: {
-    flexDirection: getFlexDirection('row'),
+    flexDirection: 'row',
     alignItems: 'center',
     padding: 14,
     borderBottomWidth: 1,
@@ -344,7 +341,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   headerInfo: {
-    flexDirection: getFlexDirection('row'),
+    flexDirection: 'row',
     alignItems: 'center',
   },
   headerImage: {
@@ -462,7 +459,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
   },
   memberItem: {
-    flexDirection: getFlexDirection('row'),
+    flexDirection: 'row',
     alignItems: 'center',
     paddingVertical: 12,
     paddingHorizontal: 16,

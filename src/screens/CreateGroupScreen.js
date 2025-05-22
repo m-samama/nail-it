@@ -178,7 +178,7 @@ const styles = StyleSheet.create({
     paddingBottom: 20,
   },
   chatItem: {
-    flexDirection: getFlexDirection('row'),
+    flexDirection: 'row',
     alignItems: 'center',
     padding: 12,
     marginBottom: 10,

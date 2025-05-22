@@ -385,7 +385,7 @@ const styles = StyleSheet.create({
   },
   iconContainer: {
     flex: 0.3,
-    flexDirection: getFlexDirection('row'),
+    flexDirection: 'row',
     alignSelf: 'flex-start',
     justifyContent: 'space-evenly',
   },
