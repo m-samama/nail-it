@@ -311,18 +311,20 @@ const TabNavigator = () => {
                 component={View}
                 options={{
                   headerTransparent: true,
-                  tabBarButton: () => (
-                    <TouchableOpacity
-                      style={styles.uploadButton}
-                      onPress={() => setModalVisible(true)}
-                      activeOpacity={1}>
-                      <AppIcon
-                        iconSource={plusIcon}
-                        size={42}
-                        color={'white'}
-                      />
-                    </TouchableOpacity>
-                  ),
+                  tabBarButton: () => {
+                    {
+                      <TouchableOpacity
+                        style={styles.uploadButton}
+                        onPress={() => setModalVisible(true)}
+                        activeOpacity={1}>
+                        <AppIcon
+                          iconSource={plusIcon}
+                          size={42}
+                          color={'white'}
+                        />
+                      </TouchableOpacity>;
+                    }
+                  },
                 }}
               />
               <Tab.Screen name="Notifications" component={NotificationScreen} />
