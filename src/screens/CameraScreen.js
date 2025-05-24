@@ -23,7 +23,7 @@ import AdModal from '../components/AdModal';
 
 const screenHeight = Dimensions.get('window').height;
 const BASE_MENU_HEIGHT = Math.min(180, Math.max(100, screenHeight * 0.22));
-const EXPANDED_MENU_HEIGHT = BASE_MENU_HEIGHT + 120;
+const EXPANDED_MENU_HEIGHT = BASE_MENU_HEIGHT + 130;
 
 const CameraScreen = () => {
   const insets = useSafeAreaInsets();
@@ -35,6 +35,14 @@ const CameraScreen = () => {
   const [adModalVisible, setAdModalVisible] = useState(false);
   const [currentAd, setCurrentAd] = useState(null);
   const {t} = useTranslation();
+  const [brands, setBrands] = useState([
+    {id: '1', name: 'OPI'},
+    {id: '2', name: 'Essie'},
+    {id: '3', name: 'Sally Hansen'},
+    {id: '4', name: 'Chanel'},
+    {id: '5', name: 'Dior'},
+  ]);
+  const [activeBrand, setActiveBrand] = useState(null);
   const frameProcessor = useFrameProcessor(frame => {
     'worklet';
     const hands = detectHands(frame);
@@ -100,37 +108,69 @@ const CameraScreen = () => {
         </Text>
       );
     }
+    const renderBrands = () => (
+      <>
+        <FlatList
+          data={brands}
+          horizontal
+          keyExtractor={brand => brand.id}
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.brandsWrapper}
+          renderItem={({item}) => (
+            <TouchableOpacity
+              style={[
+                styles.brandPill,
+                activeBrand === item && styles.activeBrandPill,
+              ]}
+              onPress={() => {
+                setActiveBrand(item);
+              }}>
+              <Text
+                style={[
+                  styles.brandText,
+                  activeBrand === item && styles.activeBrandText,
+                ]}>
+                {item.name}
+              </Text>
+            </TouchableOpacity>
+          )}
+        />
+      </>
+    );
 
     return (
-      <FlatList
-        data={filters}
-        keyExtractor={item => item.id}
-        numColumns={5}
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.flatListWrapper}
-        renderItem={({item}) => (
-          <TouchableOpacity
-            style={styles.filterItem}
-            onPress={() => {
-              if (item.adUrl && item.adImage) {
-                setCurrentAd(item);
-                setAdModalVisible(true);
-              }
-            }}>
-            <Image
-              source={{uri: item.imageURL, cache: 'force-cache'}}
-              style={styles.filterImage}
-            />
+      <>
+        {activeTab === 'color' && renderBrands()}
+        <FlatList
+          data={filters}
+          keyExtractor={item => item.id}
+          numColumns={5}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={styles.flatListWrapper}
+          renderItem={({item}) => (
+            <TouchableOpacity
+              style={styles.filterItem}
+              onPress={() => {
+                if (item.adUrl && item.adImage) {
+                  setCurrentAd(item);
+                  setAdModalVisible(true);
+                }
+              }}>
+              <Image
+                source={{uri: item.imageURL, cache: 'force-cache'}}
+                style={styles.filterImage}
+              />
 
-            <Text
-              style={[styles.filterLabel, getTextStyle()]}
-              numberOfLines={2}
-              ellipsizeMode="tail">
-              {item.name}
-            </Text>
-          </TouchableOpacity>
-        )}
-      />
+              <Text
+                style={[styles.filterLabel, getTextStyle()]}
+                numberOfLines={2}
+                ellipsizeMode="tail">
+                {item.name}
+              </Text>
+            </TouchableOpacity>
+          )}
+        />
+      </>
     );
   };
 
@@ -297,7 +337,7 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   menuContent: {
-    marginTop: 20,
+    marginTop: 30,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -344,7 +384,7 @@ const styles = StyleSheet.create({
   flatListWrapper: {
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: 10,
+    marginTop: 20,
   },
   modalOverlay: {
     position: 'absolute',
@@ -401,5 +441,25 @@ const styles = StyleSheet.create({
     color: '#007bff',
     fontSize: 12,
     fontWeight: '600',
+  },
+  brandsWrapper: {height: '100%'},
+  brandPill: {
+    paddingHorizontal: 12,
+    borderRadius: 20,
+    marginRight: 8,
+    backgroundColor: 'white',
+    textAlign: 'center',
+    paddingVertical: 5,
+  },
+  brandText: {
+    color: 'black',
+    fontSize: 13,
+    paddingBottom: 5,
+  },
+  activeBrandPill: {
+    backgroundColor: '#C85D7C',
+  },
+  activeBrandText: {
+    color: 'white',
   },
 });

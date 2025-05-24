@@ -63,12 +63,12 @@
     "loading_camera": "Loading Camera…",
     "color": "Color",
     "inspiration": "Inspirations",
-    "element": "Element",
+    "element": "Elements",
     "no_active_tabs": "No {{type}} filters",
     "types": {
       "color": "Color",
       "inspiration": "Inspirations",
-      "element": "Element"
+      "element": "Elements"
     },
     "visit_link": "Visit Link"
   },
