@@ -10,18 +10,15 @@ import {
 import {Calendar} from 'react-native-calendars';
 import {UserContext} from '../context/UserContext';
 import {getUserById, getUserMaker, updateUserProfile} from '../utils/firestore';
-import {useSmartBack} from '../navigation/navigationHelpers';
 import Header from '../components/Header';
 import SearchBar from '../components/SearchBar';
 import {useTranslation} from 'react-i18next';
-import {getFlexDirection, getTextStyle} from '../utils/locale';
+import {getTextStyle} from '../utils/locale';
 import {scheduleAppointmentNotifications} from '../utils/notifications';
 import messaging from '@react-native-firebase/messaging';
 
 const CalendarScreen = ({route, navigation}) => {
-  useSmartBack();
   const {user} = useContext(UserContext);
-  const previousScreen = route?.params?.previousScreen;
   const {t} = useTranslation();
   const [selectedDate, setSelectedDate] = useState(
     user?.lastNailAppointment || null,
@@ -33,7 +30,7 @@ const CalendarScreen = ({route, navigation}) => {
 
   useEffect(() => {
     const fetchMaker = async () => {
-      const existingMaker = await getUserMaker(user.id);
+      const existingMaker = user.lastNailMaker;
       if (existingMaker) {
         setMaker(existingMaker);
       }
@@ -46,38 +43,6 @@ const CalendarScreen = ({route, navigation}) => {
     setMakerModalVisible(true);
     setNoUsersFound(false);
   };
-
-  // const handleUserSelect = async userId => {
-  //   try {
-  //     const selectedUser = await getUserById(userId);
-  //     if (!selectedUser) return;
-
-  //     const fcmToken = await messaging().getToken(); // ← grab current token
-  //     const appointmentDate = new Date(selectedDate);
-  //     const timestamp = appointmentDate.getTime();
-
-  //     await updateUserProfile(user.id, {
-  //       lastNailAppointment: selectedDate,
-  //       lastNailMaker: selectedUser,
-  //       fcmToken, // 👈 you’ll use this in the server to send push
-  //       appointmentTimestamp: timestamp, // 👈 for remote scheduler
-  //     });
-
-  //     setMaker(selectedUser);
-  //     setMakerModalVisible(false);
-  //     setReminderSet(true);
-  //     Alert.alert(
-  //       t('CalendarScreen.saved'),
-  //       `${t('CalendarScreen.appointment_set')} ${selectedUser.name}`,
-  //     );
-
-  //     // Local fallback / hybrid support
-  //     await scheduleAppointmentNotifications(selectedUser.name);
-  //   } catch (err) {
-  //     console.error('🔥 Error saving maker:', err);
-  //     Alert.alert('Error', 'Could not save nail artist.');
-  //   }
-  // };
   const handleUserSelect = async userId => {
     try {
       const selectedUser = await getUserById(userId);
@@ -104,7 +69,7 @@ const CalendarScreen = ({route, navigation}) => {
   };
   return (
     <>
-      <Header previousScreen={previousScreen} />
+      <Header />
       <View style={styles.container}>
         {selectedDate && (
           <Text style={[styles.lastDateText, getTextStyle()]}>
@@ -117,8 +82,7 @@ const CalendarScreen = ({route, navigation}) => {
             <Text
               style={[styles.maker, getTextStyle()]}
               onPress={() =>
-                navigation.navigate('Home', {
-                  screen: 'UserProfile',
+                navigation.navigate('UserProfile', {
                   params: {userId: maker.id},
                 })
               }>

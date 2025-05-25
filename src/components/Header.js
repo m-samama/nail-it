@@ -173,45 +173,20 @@ const Header = ({isFollowing, onFollowToggle, previousScreen}) => {
         break;
     }
   }, [currentScreen]);
-  const handleBack = () => {
-    if (
-      currentScreen === 'SingleDesign' ||
-      currentScreen === 'FollowersList' ||
-      currentScreen === 'SingleMoodboard' ||
-      currentScreen === 'Calendar' // 👈 Add this line
-    ) {
-      switch (previousScreen) {
-        case 'MyProfile':
-          nav.navigate('MyProfile');
-          return;
-        case 'Saved':
-          nav.navigate('Saved');
-          return;
-        default:
-          nav.goBack();
-          return;
-      }
-    } else {
-      nav.goBack();
-    }
-  };
+
   return (
     <SafeAreaView style={styles.safeContainer}>
       <View style={[styles.container]}>
         <View style={styles.headerContent}>
           {headerIcon && (
-            <TouchableOpacity style={styles.iconContainer} onPress={handleBack}>
+            <TouchableOpacity
+              style={styles.iconContainer}
+              onPress={() => nav.goBack()}>
               <AppIcon iconSource={headerIcon} color={'black'} size={28} />
             </TouchableOpacity>
           )}
           <Text style={[...headerStyle]}>{headerText}</Text>
-          {currentScreen === 'MyProfile' && (
-            <TouchableOpacity
-              style={styles.editIconContainer}
-              onPress={() => nav.navigate('EditProfile')}>
-              <AppIcon iconSource={editIcon} color={'#040404'} size={24} />
-            </TouchableOpacity>
-          )}
+
           {currentScreen === 'UserProfile' && (
             <TouchableOpacity
               style={[

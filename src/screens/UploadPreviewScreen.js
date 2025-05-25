@@ -32,6 +32,7 @@ const IMAGE_CONTAINER_HEIGHT = Math.min(
 
 const UploadPreviewScreen = ({navigation}) => {
   const {user} = useContext(UserContext);
+
   const {
     params: {imageUri},
   } = useRoute();

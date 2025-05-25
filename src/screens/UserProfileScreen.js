@@ -29,10 +29,10 @@ import {
 } from '../utils/firestore';
 import Header from '../components/Header';
 import AppIcon from '../components/AppIcon';
-import schedularIcon from '../assets/icons/schedular.png';
+// import schedularIcon from '../assets/icons/schedular.png';
 import starIcon from '../assets/icons/star.png';
 import {useTranslation} from 'react-i18next';
-import {getFlexDirection, getTextStyle} from '../utils/locale';
+import {getTextStyle} from '../utils/locale';
 const screenWidth = Dimensions.get('window').width;
 const horizontalPadding = 20;
 
@@ -132,25 +132,6 @@ const UserProfileScreen = ({route, navigation}) => {
         ListHeaderComponent={
           <View>
             <View style={styles.profileHeader}>
-              {/* <View style={styles.iconColumn}>
-                <TouchableOpacity
-                  onPress={() => {
-                    navigation.navigate('Home', {
-                      screen: 'AppointmentRequest',
-                      params: {
-                        previousScreen: 'UserProfile',
-                        proId: userId,
-                      },
-                    });
-                  }}>
-                  <AppIcon
-                    iconSource={schedularIcon}
-                    color={'black'}
-                    size={20}
-                  />
-                </TouchableOpacity>
-              </View> */}
-
               <View style={styles.avatarWrapper}>
                 {profileUser.profileImage ? (
                   <Image
@@ -181,9 +162,9 @@ const UserProfileScreen = ({route, navigation}) => {
             <View style={styles.followContainer}>
               <TouchableOpacity
                 onPress={() =>
-                  navigation.navigate('Home', {
-                    screen: 'FollowersList',
-                    params: {mode: 'followers', targetUserId: profileUser.id},
+                  navigation.navigate('FollowersList', {
+                    mode: 'followers',
+                    targetUserId: userId,
                   })
                 }>
                 <Text style={[styles.followText, getTextStyle()]}>
@@ -193,9 +174,9 @@ const UserProfileScreen = ({route, navigation}) => {
 
               <TouchableOpacity
                 onPress={() =>
-                  navigation.navigate('Home', {
-                    screen: 'FollowersList',
-                    params: {mode: 'following', targetUserId: profileUser.id},
+                  navigation.navigate('FollowersList', {
+                    mode: 'following',
+                    targetUserId: userId,
                   })
                 }>
                 <Text style={[styles.followText, getTextStyle()]}>
@@ -249,7 +230,6 @@ const UserProfileScreen = ({route, navigation}) => {
             onPress={() =>
               navigation.navigate('SingleDesign', {
                 design: item,
-                previousScreen: 'UserProfile',
               })
             }>
             <Image source={{uri: item.imageUrl}} style={styles.image} />

@@ -1,4 +1,4 @@
-import React, {useEffect, useState, useCallback} from 'react';
+import React, {useEffect, useState, useCallback, useContext} from 'react';
 import {
   View,
   Text,
@@ -20,6 +20,8 @@ import {getFiltersByType} from '../utils/firestore';
 import {useTranslation} from 'react-i18next';
 import {getFlexDirection, getTextStyle} from '../utils/locale';
 import AdModal from '../components/AdModal';
+import {ARContext} from '../context/ARContext';
+import {useFocusEffect} from '@react-navigation/native';
 
 const screenHeight = Dimensions.get('window').height;
 const BASE_MENU_HEIGHT = Math.min(180, Math.max(100, screenHeight * 0.22));
@@ -27,6 +29,7 @@ const EXPANDED_MENU_HEIGHT = BASE_MENU_HEIGHT + 130;
 
 const CameraScreen = () => {
   const insets = useSafeAreaInsets();
+  const {setIsOnARScreen} = useContext(ARContext);
   const [hasPermission, setHasPermission] = useState(false);
   const [selectedDevice, setSelectedDevice] = useState(null);
   const [activeTab, setActiveTab] = useState(null);
@@ -48,6 +51,13 @@ const CameraScreen = () => {
     const hands = detectHands(frame);
     runOnJS(setHands)(hands);
   }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      setIsOnARScreen(true);
+      return () => setIsOnARScreen(false); // reset when leaving ARScreen
+    }, []),
+  );
 
   useEffect(() => {
     const requestPermission = async () => {

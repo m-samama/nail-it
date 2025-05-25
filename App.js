@@ -1,50 +1,58 @@
-import './src/i18n/i18n'; // ✅ import your i18n config early
+// 🚨 STEP 1: REMOVE `SingleDesignScreen` from top-level stack
+// 🚨 STEP 2: Replace `TabNavigator` with new `MainTabs` which we'll define
+
+import './src/i18n/i18n';
 import {I18nextProvider} from 'react-i18next';
 import i18n from './src/i18n/i18n';
-import React, {useContext, useEffect, useState} from 'react';
+import React, {useContext} from 'react';
 import {NavigationContainer} from '@react-navigation/native';
 import {createNativeStackNavigator} from '@react-navigation/native-stack';
 import LoginScreen from './src/screens/LoginScreen';
 import SignUpScreen from './src/screens/SignUpScreen';
 import ForgotPasswordScreen from './src/screens/ForgotPasswordScreen';
 import WelcomeScreen from './src/screens/WelcomeScreen';
-import TabNavigator from './src/navigation/TabNavigator';
 import Spinner from './src/components/Spinner';
 import UserProvider, {UserContext} from './src/context/UserContext';
 import UserDetailsScreen from './src/screens/userDetailsScreen';
 import EditProfileScreen from './src/screens/EditProfileScreen';
-import {checkUserAuth} from './src/utils/auth';
 import ChatRoom from './src/screens/ChatRoom';
 import ChatList from './src/screens/ChatList';
 import NewChat from './src/screens/NewChat';
 import CreateGroupScreen from './src/screens/CreateGroupScreen';
 import EditGroupScreen from './src/screens/EditGroupScreen';
 import MoodboardScreen from './src/screens/MoodboardScreen';
-import SingleDesignScreen from './src/screens/SingleDesignScreen';
 import InstructionsScreen from './src/screens/InstructionsScreen';
-import {
-  initializeNotifications,
-  listenToForegroundMessages,
-} from './src/utils/notifications';
-import messaging from '@react-native-firebase/messaging';
+import {ARProvider} from './src/context/ARContext';
+import {ARContext} from './src/context/ARContext';
+import MainTabs from './src/navigation/MainTabs';
+import {navigationRef} from './src/navigation/navigationService';
+import UploadPreviewScreen from './src/screens/UploadPreviewScreen';
 
 const Stack = createNativeStackNavigator();
 
 const App = () => {
   const {user, isContextReady} = useContext(UserContext);
-  useEffect(() => {
-    initializeNotifications();
-    // listenToForegroundMessages();
-  }, []);
-  if (!isContextReady) {
-    return <Spinner />;
-  }
-  messaging().setBackgroundMessageHandler(async remoteMessage => {
-    console.log('📨 Background FCM:', remoteMessage);
-    // Optionally trigger local notification here if needed
-  });
+  const {setIsOnARScreen} = useContext(ARContext);
+
+  const getActiveRouteName = state => {
+    const route = state.routes[state.index];
+    if (route.state) {
+      return getActiveRouteName(route.state);
+    }
+    return route.name;
+  };
+
+  const handleNavStateChange = state => {
+    const current = getActiveRouteName(state);
+    setIsOnARScreen(current === 'ARScreen');
+  };
+
+  if (!isContextReady) return <Spinner />;
+
   return (
-    <NavigationContainer>
+    <NavigationContainer
+      ref={navigationRef}
+      onStateChange={handleNavStateChange}>
       <Stack.Navigator screenOptions={{headerShown: false, animation: 'fade'}}>
         {!user ? (
           <>
@@ -59,10 +67,8 @@ const App = () => {
           </>
         ) : (
           <>
-            <Stack.Screen name="Main" component={TabNavigator} />
+            <Stack.Screen name="Main" component={MainTabs} />
             <Stack.Screen name="Instructions" component={InstructionsScreen} />
-            <Stack.Screen name="SingleDesign" component={SingleDesignScreen} />
-            <Stack.Screen name="EditProfile" component={EditProfileScreen} />
             <Stack.Screen name="ChatRoom" component={ChatRoom} />
             <Stack.Screen name="ChatList" component={ChatList} />
             <Stack.Screen name="NewChat" component={NewChat} />
@@ -79,7 +85,9 @@ const App = () => {
 const RootApp = () => (
   <I18nextProvider i18n={i18n}>
     <UserProvider>
-      <App />
+      <ARProvider>
+        <App />
+      </ARProvider>
     </UserProvider>
   </I18nextProvider>
 );

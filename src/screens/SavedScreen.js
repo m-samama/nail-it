@@ -36,12 +36,8 @@ const SavedScreen = ({navigation}) => {
     ({item}) => (
       <TouchableOpacity
         onPress={() =>
-          navigation.navigate('Home', {
-            screen: 'SingleDesignRedirect',
-            params: {
-              design: item,
-              previousScreen: 'Saved',
-            },
+          navigation.navigate('SingleDesign', {
+            design: item,
           })
         }
         style={styles.designCard}>

@@ -35,13 +35,13 @@ const SearchBar = ({
 
     if (mode === 'tag') {
       // setQuery('');
-      setHasSearched(true);
       onSearch?.(searchText);
+      setHasSearched(true);
     }
   };
 
   const handleLiveUserSearch = async text => {
-    const searchText = text.trim().toLowerCase();
+    const searchText = text.trim();
     setQuery(text);
     setHasSearched(false);
 
@@ -53,17 +53,16 @@ const SearchBar = ({
     }
 
     try {
+      setHasSearched(true);
       const snapshot = await firestore()
         .collection('users')
         .where('name', '>=', searchText)
         .where('name', '<=', searchText + '\uf8ff')
         .get();
-
       const matches = snapshot.docs.map(doc => ({
         id: doc.id,
         ...doc.data(),
       }));
-
       setResults(matches);
       const isEmpty = matches.length === 0;
       setNoResults(isEmpty);
@@ -96,11 +95,11 @@ const SearchBar = ({
   return (
     <View style={styles.wrapper}>
       <View style={styles.inputWrapper}>
-        {hasSearched && mode === 'user' && (
-          <TouchableOpacity onPress={handleBack} style={styles.backButton}>
-            <Text style={{fontSize: 18, color: '#C85D7C'}}>✕</Text>
+        <View style={styles.tagIcon}>
+          <TouchableOpacity onPress={handleSearch} style={styles.searchIcon}>
+            <AppIcon iconSource={glassIcon} size={20} color={'#999'} />
           </TouchableOpacity>
-        )}
+        </View>
         <TextInput
           value={query}
           placeholder={
@@ -118,12 +117,10 @@ const SearchBar = ({
           placeholderTextColor="#999"
           returnKeyType="search"
         />
-        {mode === 'tag' && (
-          <View style={styles.tagIcon}>
-            <TouchableOpacity onPress={handleSearch} style={styles.searchIcon}>
-              <AppIcon iconSource={glassIcon} size={20} color={'#999'} />
-            </TouchableOpacity>
-          </View>
+        {hasSearched && (
+          <TouchableOpacity onPress={handleBack} style={styles.backButton}>
+            <Text style={{fontSize: 18, color: '#C85D7C'}}>✕</Text>
+          </TouchableOpacity>
         )}
       </View>
 
@@ -165,12 +162,6 @@ const SearchBar = ({
           }
         />
       )}
-
-      {/* {mode === 'tag' && hasSearched && results?.length === 0 && (
-        <Text style={[styles.noResultsText, getTextStyle()]}>
-          {t('SearchBar.no_results_for')} #{query.trim().toLowerCase()}
-        </Text>
-      )} */}
     </View>
   );
 };
@@ -200,10 +191,11 @@ const styles = StyleSheet.create({
     textAlign: I18nManager.isRTL ? 'right' : 'left',
   },
   searchIcon: {
-    marginStart: 8,
+    marginEnd: 8,
   },
   backButton: {
     marginEnd: 8,
+    textAlign: 'start',
   },
   resultItem: {
     flexDirection: 'row',

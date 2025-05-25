@@ -5,7 +5,6 @@ import React, {
   useCallback,
   useEffect,
   useMemo,
-  act,
 } from 'react';
 import {
   View,
@@ -16,7 +15,6 @@ import {
   FlatList,
   Animated,
   Dimensions,
-  I18nManager,
 } from 'react-native';
 import {useFocusEffect} from '@react-navigation/native';
 import {UserContext} from '../context/UserContext';
@@ -26,7 +24,6 @@ import {
   getUserById,
   getLikedDesigns,
   getViewedDesigns,
-  getUserMoodboards,
   getUserMoodboardsList,
 } from '../utils/firestore';
 import AppIcon from '../components/AppIcon';
@@ -163,24 +160,8 @@ const ProfileScreen = ({navigation}) => {
                   <AppIcon iconSource={paletteIcon} color={'black'} size={20} />
                 </TouchableOpacity>
                 <TouchableOpacity
-                  // onPress={() => {
-                  //   if (isProfessional) {
-                  //     navigation.navigate('Home', {
-                  //       screen: 'ProfessionalSchedulerRedirect',
-                  //       params: {previousScreen: 'MyProfile'},
-                  //     });
-                  //   } else {
-                  //     navigation.navigate('Home', {
-                  //       screen: 'CalendarRedirect',
-                  //       params: {previousScreen: 'MyProfile'},
-                  //     });
-                  //   }
-                  // }}
                   onPress={() => {
-                    navigation.navigate('Home', {
-                      screen: 'CalendarRedirect',
-                      params: {previousScreen: 'MyProfile'},
-                    });
+                    navigation.navigate('Calendar');
                   }}>
                   <AppIcon
                     iconSource={schedularIcon}
@@ -218,9 +199,8 @@ const ProfileScreen = ({navigation}) => {
             <View style={styles.followContainer}>
               <TouchableOpacity
                 onPress={() =>
-                  navigation.navigate('Home', {
-                    screen: 'FollowersListRedirect',
-                    params: {mode: 'followers', previousScreen: 'MyProfile'},
+                  navigation.navigate('FollowersList', {
+                    mode: 'followers',
                   })
                 }>
                 <Text style={[styles.followText, getTextStyle()]}>
@@ -229,9 +209,8 @@ const ProfileScreen = ({navigation}) => {
               </TouchableOpacity>
               <TouchableOpacity
                 onPress={() =>
-                  navigation.navigate('Home', {
-                    screen: 'FollowersListRedirect',
-                    params: {mode: 'following', previousScreen: 'MyProfile'},
+                  navigation.navigate('FollowersList', {
+                    mode: 'following',
                   })
                 }>
                 <Text style={[styles.followText, getTextStyle()]}>
@@ -247,9 +226,8 @@ const ProfileScreen = ({navigation}) => {
                 </Text>
                 <TouchableOpacity
                   onPress={() =>
-                    navigation.navigate('Home', {
-                      screen: 'FollowersListRedirect',
-                      params: {mode: 'groups', previousScreen: 'MyProfile'},
+                    navigation.navigate('FollowersList', {
+                      mode: 'groups',
                     })
                   }>
                   <Text style={[styles.showAll, getTextStyle()]}>

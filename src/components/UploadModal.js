@@ -88,7 +88,6 @@ const UploadModal = ({visible, onClose}) => {
         //   return;
         // }
         onClose(); // ✅ Close the modal before navigation
-
         navigation.navigate('Main', {
           screen: 'Home',
           params: {

@@ -32,12 +32,10 @@ import {timeAgo, downloadImage} from '../helpers';
 import generalStyles from '../assets/styles/generalStyles';
 import Spinner from '../components/Spinner';
 import firestore from '@react-native-firebase/firestore';
-import {useSmartBack} from '../navigation/navigationHelpers';
 import {useTranslation} from 'react-i18next';
-import {getFlexDirection, getTextStyle} from '../utils/locale';
+import {getTextStyle} from '../utils/locale';
 const SingleDesignScreen = ({route, navigation}) => {
-  const {design, previousScreen} = route.params || {};
-  useSmartBack();
+  const {design} = route.params || {};
   const {user} = useContext(UserContext);
   const [relatedDesigns, setRelatedDesigns] = useState([]);
   const [downloading, setDownloading] = useState(false);
@@ -180,7 +178,7 @@ const SingleDesignScreen = ({route, navigation}) => {
 
   return (
     <View style={styles.container}>
-      <Header previousScreen={previousScreen} />
+      <Header />
       <Modal transparent animationType="fade" visible={!!downloading}>
         <View style={styles.modalBackground}>
           <View style={styles.modalContent}>
