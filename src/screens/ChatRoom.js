@@ -15,7 +15,6 @@ import {
   View,
   Image,
   Modal,
-  I18nManager,
 } from 'react-native';
 import firestore from '@react-native-firebase/firestore';
 import {getUserById} from '../utils/firestore';
@@ -26,9 +25,8 @@ import MessageBubble from '../components/MessageBubble';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {useNavigation} from '@react-navigation/native';
 import backIcon from '../assets/icons/goBackIcon.png';
-import backRTLIcon from '../assets/icons/goBackRTLicon.png';
 import {useTranslation} from 'react-i18next';
-import {getFlexDirection, getTextStyle} from '../utils/locale';
+import {getTextStyle} from '../utils/locale';
 
 const ChatRoom = ({route}) => {
   const {chatId, chatName} = route.params;

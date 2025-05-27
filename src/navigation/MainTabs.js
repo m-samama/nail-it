@@ -32,6 +32,7 @@ import SavedStackNavigator from './SavedStackNavigator';
 import ProfileStackNavigator from './ProfileStackNavigator';
 import NotificationStackNavigator from './NotificationStackNavigator';
 import {navigateToARScreen} from './navigationService';
+import {captureHand} from '../helpers';
 
 const Tab = createBottomTabNavigator();
 
@@ -80,14 +81,8 @@ const MainTabs = () => {
           tabBarStyle: {
             backgroundColor: 'rgba(255,255,255,0.9)',
             paddingBottom: Platform.OS === 'ios' ? insets.bottom + 8 : 2,
-            height:
-              Platform.OS === 'ios'
-                ? isOnARScreen
-                  ? 20 + insets.bottom
-                  : 40 + insets.bottom
-                : isOnARScreen
-                ? 34
-                : 54,
+            height: Platform.OS === 'ios' ? 20 + insets.bottom : 34,
+
             position: 'absolute',
             borderTopWidth: 0,
             elevation: 0,
@@ -114,7 +109,7 @@ const MainTabs = () => {
               <TouchableOpacity
                 style={styles.uploadButton}
                 onPress={() =>
-                  isOnARScreen ? alert('pause') : setModalVisible(true)
+                  isOnARScreen ? captureHand : setModalVisible(true)
                 }>
                 <AppIcon
                   iconSource={isOnARScreen ? pauseIcon : plusIcon}

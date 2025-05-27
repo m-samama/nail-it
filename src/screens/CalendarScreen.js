@@ -83,7 +83,7 @@ const CalendarScreen = ({route, navigation}) => {
               style={[styles.maker, getTextStyle()]}
               onPress={() =>
                 navigation.navigate('UserProfile', {
-                  params: {userId: maker.id},
+                  userId: maker.id,
                 })
               }>
               {maker.name}

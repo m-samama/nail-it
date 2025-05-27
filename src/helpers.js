@@ -1,3 +1,6 @@
+/*********************
+ * GENERAL
+ *********************/
 import {Timestamp} from '@react-native-firebase/firestore';
 
 /**
@@ -39,4 +42,12 @@ export const timeAgo = timestamp => {
   if (diffHours < 24)
     return `${diffHours} hour${diffHours !== 1 ? 's' : ''} ago`;
   return `${diffDays} day${diffDays !== 1 ? 's' : ''} ago`;
+};
+
+/*********************
+ * AR tab-navigator
+ *********************/
+
+export const captureHand = () => {
+  console.log('yes');
 };

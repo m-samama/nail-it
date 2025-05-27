@@ -23,7 +23,7 @@ import {UserContext} from '../context/UserContext';
 import {createDesign} from '../utils/firestore';
 import Spinner from '../components/Spinner';
 import {useTranslation} from 'react-i18next';
-import {getFlexDirection, getTextStyle} from '../utils/locale';
+import {getTextStyle} from '../utils/locale';
 const screenHeight = Dimensions.get('window').height;
 const IMAGE_CONTAINER_HEIGHT = Math.min(
   600,

@@ -16,11 +16,10 @@ import {getUserById} from '../utils/firestore';
 import {SafeAreaView} from 'react-native';
 import {deleteChat} from '../utils/chatService';
 import backIcon from '../assets/icons/goBackIcon.png';
-import backRTLIcon from '../assets/icons/goBackRTLicon.png';
 import plusIcon from '../assets/icons/plusIcon.png';
 import AppIcon from '../components/AppIcon';
 import {useTranslation} from 'react-i18next';
-import {getFlexDirection, getTextStyle} from '../utils/locale';
+import {getTextStyle} from '../utils/locale';
 const ChatList = ({navigation}) => {
   const {user} = useContext(UserContext);
   const [chats, setChats] = useState([]);
@@ -131,10 +130,7 @@ const ChatList = ({navigation}) => {
         <TouchableOpacity
           onPress={() => navigation.navigate('Main')}
           style={styles.backButton}>
-          <Image
-            source={I18nManager.isRTL ? backRTLIcon : backIcon}
-            style={styles.backIcon}
-          />
+          <Image source={backIcon} style={styles.backIcon} />
         </TouchableOpacity>
 
         <View style={styles.centerSection}>

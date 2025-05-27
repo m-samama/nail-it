@@ -36,7 +36,7 @@ const InstructionsScreen = ({navigation}) => {
         const success = await updateUserHasSeenInstructions(user.id);
         if (success) {
           setUser(prevUser => ({...prevUser, hasSeenInstructions: true}));
-          navigation.replace('HomeMain');
+          navigation.replace('Main');
         }
       } catch (error) {
         console.log('Error updating Firestore:', error);

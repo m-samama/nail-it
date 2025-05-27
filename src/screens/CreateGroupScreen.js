@@ -21,7 +21,7 @@ import {createGroupChat} from '../utils/chatService';
 import Header from '../components/Header';
 import SearchBar from '../components/SearchBar'; // ✅ your new reusable search bar
 import {useTranslation} from 'react-i18next';
-import {getFlexDirection, getTextStyle} from '../utils/locale';
+import {getTextStyle} from '../utils/locale';
 const groupImages = [
   'https://firebasestorage.googleapis.com/v0/b/nail-it-76e64.firebasestorage.app/o/groupDefaults%2Fgroup1.png?alt=media&token=b14fda93-e953-46f1-9e75-e29953c586d4',
   'https://firebasestorage.googleapis.com/v0/b/nail-it-76e64.firebasestorage.app/o/groupDefaults%2Fgroup10.png?alt=media&token=02ffa2db-327c-44c3-a887-09ff487e75de',

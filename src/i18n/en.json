@@ -131,7 +131,7 @@
     "types": {
       "followers": "Followers",
       "following": "Following",
-      "communities": "Communities"
+      "groups": "Communities"
     }
   },
   "HomeScreen": {

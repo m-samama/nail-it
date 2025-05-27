@@ -11,14 +11,13 @@ import generalStyles from '../assets/styles/generalStyles';
 import {useNavigationState, useNavigation} from '@react-navigation/native';
 import AppIcon from './AppIcon';
 import backIcon from '../assets/icons/goBackIcon.png';
-import editIcon from '../assets/icons/editIcon.png';
 import {useTranslation} from 'react-i18next';
-import {getFlexDirection, getTextStyle} from '../utils/locale';
+import {getTextStyle} from '../utils/locale';
 const Header = ({isFollowing, onFollowToggle, previousScreen}) => {
   const {user} = useContext(UserContext);
   const nav = useNavigation();
   const [headerText, setHeaderText] = useState('');
-  const [headerStyle, setHeaderStyle] = useState([]); // ✅ Keeping headerStyle as state
+  const [headerStyle, setHeaderStyle] = useState([]);
   const [headerIcon, setHeaderIcon] = useState(null);
   const {t} = useTranslation();
   const currentScreen = useNavigationState(state => {

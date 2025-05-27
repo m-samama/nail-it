@@ -5,6 +5,7 @@ import SingleDesignScreen from '../screens/SingleDesignScreen';
 import UserProfileScreen from '../screens/UserProfileScreen';
 import FollowersListScreen from '../screens/FollowerListScreen';
 import SingleMoodboardScreen from '../screens/SingleMoodboardScreen';
+import CameraScreen from '../screens/CameraScreen';
 
 const Stack = createNativeStackNavigator();
 
@@ -18,6 +19,7 @@ const SavedStackNavigator = () => {
       <Stack.Screen name="UserProfile" component={UserProfileScreen} />
       <Stack.Screen name="FollowersList" component={FollowersListScreen} />
       <Stack.Screen name="SingleMoodboard" component={SingleMoodboardScreen} />
+      <Stack.Screen name="ARScreen" component={CameraScreen} />
     </Stack.Navigator>
   );
 };

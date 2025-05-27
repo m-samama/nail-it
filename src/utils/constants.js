@@ -15,4 +15,4 @@ export const COUNTRIES = [
   'United Kingdom',
 ];
 
-export const LANGUAGES = [{en: 'English'}, {he: 'Hebrew'}];
+export const LANGUAGES = [{en: 'English'}];

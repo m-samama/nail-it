@@ -337,10 +337,7 @@ const ProfileScreen = ({navigation}) => {
               <TouchableOpacity
                 style={[styles.designCard, index % 3 === 2 && {marginEnd: 0}]}
                 onPress={() =>
-                  navigation.navigate('Home', {
-                    screen: 'SingleMoodboard',
-                    params: {moodboard: item, previousScreen: 'MyProfile'},
-                  })
+                  navigation.navigate('SingleMoodboard', {moodboard: item})
                 }>
                 <Image source={{uri: item.imageUrl}} style={styles.image} />
               </TouchableOpacity>
@@ -352,9 +349,8 @@ const ProfileScreen = ({navigation}) => {
             <TouchableOpacity
               style={[styles.designCard, index % 3 === 2 && {marginEnd: 0}]}
               onPress={() =>
-                navigation.navigate('Home', {
-                  screen: 'SingleDesign',
-                  params: {design: item, previousScreen: 'MyProfile'},
+                navigation.navigate('SingleDesign', {
+                  design: item,
                 })
               }>
               <Image source={{uri: item.imageUrl}} style={styles.image} />

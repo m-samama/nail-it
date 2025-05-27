@@ -26,6 +26,7 @@ import {
   followUser,
   unfollowUser,
   getViewedDesigns,
+  getUserMoodboardsList,
 } from '../utils/firestore';
 import Header from '../components/Header';
 import AppIcon from '../components/AppIcon';
@@ -46,14 +47,25 @@ const UserProfileScreen = ({route, navigation}) => {
   const [likedDesigns, setLikedDesigns] = useState([]);
   const [savedDesigns, setSavedDesigns] = useState([]);
   const [viewedDesigns, setViewedDesigns] = useState([]);
-  const [activeTab, setActiveTab] = useState('My Designs');
+  const [activeTab, setActiveTab] = useState(t('ProfileScreen.my_art'));
   const [isFollowing, setIsFollowing] = useState(false);
-
+  const [userMoodboards, setUserMoodboards] = useState([]);
   const underlinePosition = useRef(new Animated.Value(0)).current;
-  const tabs = useMemo(
-    () => ['My Art', 'My Views', 'Favorites', 'My Designs'],
-    [],
-  );
+  const tabs = useMemo(() => {
+    const isPro = profileUser?.type === 'professional';
+    return isPro
+      ? [
+          t('ProfileScreen.my_art'),
+          t('ProfileScreen.my_views'),
+          t('ProfileScreen.my_designs'),
+          t('ProfileScreen.moodboards'),
+        ]
+      : [
+          t('ProfileScreen.my_views'),
+          t('ProfileScreen.my_designs'),
+          t('ProfileScreen.moodboards'),
+        ];
+  }, [profileUser?.type, t]);
   const tabWidth = (screenWidth - horizontalPadding * 2) / tabs.length;
 
   useEffect(() => {
@@ -69,11 +81,12 @@ const UserProfileScreen = ({route, navigation}) => {
       const fetchUserProfile = async () => {
         if (!userId) return;
         const userData = await getUserById(userId);
-        const [uploaded, liked, saved, viewed] = await Promise.all([
+        const [uploaded, liked, saved, viewed, moodboards] = await Promise.all([
           getUserUploadedDesigns(userId),
           getLikedDesigns(userId),
           getSavedDesigns(userId),
           getViewedDesigns(userId),
+          getUserMoodboardsList(userId),
         ]);
 
         setProfileUser(userData);
@@ -82,6 +95,7 @@ const UserProfileScreen = ({route, navigation}) => {
         setSavedDesigns(saved);
         setViewedDesigns(viewed);
         setIsFollowing(userData.nailCrewFollowers?.includes(currentUserId));
+        setUserMoodboards(moodboards);
       };
 
       fetchUserProfile();
@@ -100,17 +114,19 @@ const UserProfileScreen = ({route, navigation}) => {
   };
 
   const tabData = useMemo(() => {
-    switch (activeTab) {
-      case t('UserProfile.favorites'):
-        return likedDesigns;
-      case t('UserProfile.my_designs'):
-        return galleryDesigns;
-      case t('UserProfile.my_views'):
-        return viewedDesigns;
-      default:
-        return [];
-    }
-  }, [activeTab, likedDesigns, galleryDesigns, viewedDesigns, t]);
+    if (activeTab === t('ProfileScreen.my_designs')) return galleryDesigns;
+    if (activeTab === t('ProfileScreen.my_views')) return viewedDesigns;
+    if (activeTab === t('ProfileScreen.my_art')) return likedDesigns;
+    if (activeTab === t('ProfileScreen.moodboards')) return userMoodboards;
+    return [];
+  }, [
+    activeTab,
+    galleryDesigns,
+    viewedDesigns,
+    likedDesigns,
+    userMoodboards,
+    t,
+  ]);
 
   if (!profileUser) {
     return (
@@ -122,11 +138,7 @@ const UserProfileScreen = ({route, navigation}) => {
 
   return (
     <View style={styles.container}>
-      <Header
-        previousScreen="UserProfile"
-        isFollowing={isFollowing}
-        onFollowToggle={handleFollowToggle}
-      />
+      <Header isFollowing={isFollowing} onFollowToggle={handleFollowToggle} />
 
       <FlatList
         ListHeaderComponent={
@@ -205,7 +217,7 @@ const UserProfileScreen = ({route, navigation}) => {
                 <Animated.View
                   style={[
                     styles.underline,
-                    {start: underlinePosition, width: tabWidth},
+                    {left: underlinePosition, width: tabWidth},
                   ]}
                 />
               </View>
@@ -224,17 +236,31 @@ const UserProfileScreen = ({route, navigation}) => {
             </Text>
           </View>
         }
-        renderItem={({item, index}) => (
-          <TouchableOpacity
-            style={[styles.designCard, index % 3 === 2 && {marginEnd: 0}]}
-            onPress={() =>
-              navigation.navigate('SingleDesign', {
-                design: item,
-              })
-            }>
-            <Image source={{uri: item.imageUrl}} style={styles.image} />
-          </TouchableOpacity>
-        )}
+        renderItem={({item, index}) => {
+          if (activeTab === t('ProfileScreen.moodboards')) {
+            return (
+              <TouchableOpacity
+                style={[styles.designCard, index % 3 === 2 && {marginEnd: 0}]}
+                onPress={() =>
+                  navigation.navigate('SingleMoodboard', {moodboard: item})
+                }>
+                <Image source={{uri: item.imageUrl}} style={styles.image} />
+              </TouchableOpacity>
+            );
+          }
+
+          return (
+            <TouchableOpacity
+              style={[styles.designCard, index % 3 === 2 && {marginEnd: 0}]}
+              onPress={() =>
+                navigation.navigate('SingleDesign', {
+                  design: item,
+                })
+              }>
+              <Image source={{uri: item.imageUrl}} style={styles.image} />
+            </TouchableOpacity>
+          );
+        }}
       />
     </View>
   );

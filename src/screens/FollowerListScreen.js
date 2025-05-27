@@ -23,11 +23,9 @@ const FollowersListScreen = ({route, navigation}) => {
   const {mode = 'followers', targetUserId = loggedInUser.id} = route.params;
   const isOwnProfile = targetUserId === loggedInUser.id;
   const [listData, setListData] = useState([]);
-
   const fetchData = useCallback(async () => {
     try {
       const profileUser = await getUserById(targetUserId);
-      console.log(profileUser);
       const ids =
         mode === 'followers'
           ? profileUser.nailCrewFollowers || []
@@ -128,7 +126,9 @@ const FollowersListScreen = ({route, navigation}) => {
             style={styles.userInfoContainer}
             onPress={() => {
               if (item.id === loggedInUser.id) {
-                navigation.navigate('MyProfile'); // or 'Profile' depending on your stack
+                console.log(item.id);
+                console.log(loggedInUser.id);
+                navigation.navigate('MyProfile', {screen: 'Profile'});
               } else {
                 navigation.navigate('UserProfile', {
                   userId: item.id,
@@ -182,7 +182,7 @@ const FollowersListScreen = ({route, navigation}) => {
           <View style={{alignItems: 'center', marginTop: 40}}>
             <Text style={getTextStyle()}>
               {t('Followerslist.no_type_found', {
-                type: t(`types.${mode.toLowerCase()}`),
+                type: t('following', {ns: 'types'}),
               })}
             </Text>
           </View>

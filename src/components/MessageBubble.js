@@ -10,7 +10,7 @@ import {
 import {UserContext} from '../context/UserContext';
 import {deleteMessage} from '../utils/chatService';
 import {useTranslation} from 'react-i18next';
-import {getFlexDirection, getTextStyle} from '../utils/locale';
+import {getTextStyle} from '../utils/locale';
 const MessageBubble = ({
   message,
   isOwn,

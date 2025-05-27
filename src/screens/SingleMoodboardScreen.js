@@ -6,6 +6,7 @@ import {
   ImageBackground,
   TouchableOpacity,
   Dimensions,
+  Image,
 } from 'react-native';
 import {UserContext} from '../context/UserContext';
 import Header from '../components/Header';
@@ -13,17 +14,14 @@ import Header from '../components/Header';
 const screenWidth = Dimensions.get('window').width;
 
 const SingleMoodboardScreen = ({route, navigation}) => {
-  const {moodboard, previousScreen} = route.params || {};
+  const {moodboard} = route.params || {};
+  console.log(moodboard);
   const {user} = useContext(UserContext);
   return (
     <View style={styles.container}>
-      <Header previousScreen={previousScreen} />
+      <Header />
       <View style={styles.imageContainer}>
-        <ImageBackground
-          source={{uri: moodboard.imageUrl}}
-          style={styles.image}
-          resizeMode="contain"
-        />
+        <Image source={{uri: moodboard.imageUrl}} style={styles.image} />
       </View>
 
       <View style={styles.infoContainer}>
@@ -34,8 +32,10 @@ const SingleMoodboardScreen = ({route, navigation}) => {
           <TouchableOpacity
             onPress={() =>
               navigation.navigate(
-                moodboard.creatorId === user.id ? 'MyProfile' : 'UserProfile',
-                {userId: moodboard.creatorId},
+                moodboard.userId === user.id ? 'MyProfile' : 'UserProfile',
+                moodboard.userId === user.id
+                  ? {screen: 'Profile'}
+                  : {userId: moodboard.userId},
               )
             }>
             <Text style={styles.creatorText}>
@@ -65,25 +65,13 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     backgroundColor: '#fff',
     marginTop: 10,
+    overflow: 'hidden',
   },
-
   image: {
-    flex: 1,
     width: '100%',
-    height: undefined, // <- important!
-  },
-  mainIconContainer: {
-    position: 'absolute',
-    bottom: 20,
-    end: 0,
-    backgroundColor: '#C85D7C',
-    paddingEnd: 10,
-    paddingStart: 10,
-    paddingVertical: 10,
-    borderTopStartRadius: 20,
-    borderBottomStartRadius: 20,
-    zIndex: 999,
-    elevation: 10,
+    height: '100%',
+    backgroundColor: '#fff',
+    resizeMode: 'contain',
   },
   infoContainer: {
     padding: 20,

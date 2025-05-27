@@ -8,8 +8,6 @@ import {
   Dimensions,
   Pressable,
   Image,
-  ScrollView,
-  Linking,
   FlatList,
 } from 'react-native';
 import {Camera, useCameraDevices} from 'react-native-vision-camera';
@@ -18,7 +16,7 @@ import {runOnJS} from 'react-native-reanimated';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {getFiltersByType} from '../utils/firestore';
 import {useTranslation} from 'react-i18next';
-import {getFlexDirection, getTextStyle} from '../utils/locale';
+import {getTextStyle} from '../utils/locale';
 import AdModal from '../components/AdModal';
 import {ARContext} from '../context/ARContext';
 import {useFocusEffect} from '@react-navigation/native';

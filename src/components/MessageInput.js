@@ -6,14 +6,13 @@ import {
   TouchableOpacity,
   Text,
   ActivityIndicator,
-  I18nManager,
 } from 'react-native';
 import {UserContext} from '../context/UserContext';
 import {sendMessage} from '../utils/chatService';
 import {launchImageLibrary} from 'react-native-image-picker';
 import {uploadFile} from '../utils/storage';
 import {useTranslation} from 'react-i18next';
-import {getFlexDirection, getTextStyle} from '../utils/locale';
+import {getTextStyle} from '../utils/locale';
 const MessageInput = ({chatId}) => {
   const {user} = useContext(UserContext);
   const [text, setText] = useState('');
@@ -82,10 +81,7 @@ const MessageInput = ({chatId}) => {
         />
       ) : (
         <TouchableOpacity onPress={handleSend} disabled={!text.trim()}>
-          <Text
-            style={[styles.sendButton, I18nManager.isRTL ? styles.RTL : null]}>
-            ➤
-          </Text>
+          <Text style={[styles.sendButton]}>➤</Text>
         </TouchableOpacity>
       )}
     </View>

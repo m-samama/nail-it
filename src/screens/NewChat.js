@@ -20,7 +20,7 @@ import {createOrGetSingleChat} from '../utils/chatService';
 import Header from '../components/Header';
 import SearchBar from '../components/SearchBar';
 import {useTranslation} from 'react-i18next';
-import {getFlexDirection, getTextStyle} from '../utils/locale';
+import {getTextStyle} from '../utils/locale';
 const NewChat = ({navigation}) => {
   const {user} = useContext(UserContext);
   const [users, setUsers] = useState([]);

@@ -69,16 +69,18 @@ const MoodboardScreen = () => {
 
         <View style={styles.previewContainer}>
           <ViewShot ref={viewShotRef} options={{format: 'jpg', quality: 0.95}}>
-            <EarthyElegance
-              images={selectedImages}
-              setImages={setSelectedImages}
-              title={title}
-              setTitle={setTitle}
-              colors={colorSwatches}
-              setColors={setColorSwatches}
-              colorPickerIndex={colorPickerIndex}
-              setColorPickerIndex={setColorPickerIndex}
-            />
+            <View style={styles.solidWhiteWrapper}>
+              <EarthyElegance
+                images={selectedImages}
+                setImages={setSelectedImages}
+                title={title}
+                setTitle={setTitle}
+                colors={colorSwatches}
+                setColors={setColorSwatches}
+                colorPickerIndex={colorPickerIndex}
+                setColorPickerIndex={setColorPickerIndex}
+              />
+            </View>
           </ViewShot>
         </View>
 
@@ -121,5 +123,11 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontSize: 16,
     fontWeight: 'bold',
+  },
+  solidWhiteWrapper: {
+    backgroundColor: '#fff', // 👈 solid white base
+    padding: 0,
+    margin: 0,
+    borderRadius: 0,
   },
 });

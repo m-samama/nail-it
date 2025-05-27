@@ -240,7 +240,7 @@ const HomeScreen = ({navigation}) => {
                     styles.underline,
                     {
                       width: tabWidth - 20,
-                      [isRTL ? 'left' : 'right']: underlinePosition,
+                      left: underlinePosition,
                       opacity: 1,
                     },
                   ]}

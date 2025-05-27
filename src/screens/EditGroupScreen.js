@@ -26,7 +26,7 @@ import Spinner from '../components/Spinner';
 import Header from '../components/Header';
 import SearchBar from '../components/SearchBar'; // ✅ Reuse existing
 import {useTranslation} from 'react-i18next';
-import {getFlexDirection, getTextStyle} from '../utils/locale';
+import {getTextStyle} from '../utils/locale';
 const EditGroupScreen = () => {
   const {user} = useContext(UserContext);
   const navigation = useNavigation();
