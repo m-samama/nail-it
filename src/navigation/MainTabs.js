@@ -21,6 +21,7 @@ import profileIcon from '../assets/icons/profile.png';
 import savedIcon from '../assets/icons/heart.png';
 import plusIcon from '../assets/icons/plusIcon.png';
 import pauseIcon from '../assets/icons/pause.png';
+import playIcon from '../assets/icons/play.png';
 import notificationIcon from '../assets/icons/notification.png';
 import cameraIcon from '../assets/icons/camera.png';
 import logo from '../assets/icons/logo.png';
@@ -39,7 +40,8 @@ const Tab = createBottomTabNavigator();
 const MainTabs = () => {
   const insets = useSafeAreaInsets();
   const [modalVisible, setModalVisible] = useState(false);
-  const {isOnARScreen, cameraRef} = useContext(ARContext);
+  const {isOnARScreen, isPaused, requestPause, requestResume} =
+    useContext(ARContext);
 
   const headerLeft = () => (
     <View style={styles.headerLeftLogoSet}>
@@ -107,18 +109,25 @@ const MainTabs = () => {
           options={{
             tabBarButton: () => (
               <TouchableOpacity
-                style={styles.uploadButton}
-                onPress={async () => {
+                style={[styles.uploadButton, isPaused ? styles.resumeIcon : '']}
+                onPress={() => {
                   if (isOnARScreen) {
-                    await captureHand(cameraRef);
+                    isPaused ? requestResume() : requestPause();
                   } else {
                     setModalVisible(true);
                   }
                 }}>
                 <AppIcon
-                  iconSource={isOnARScreen ? pauseIcon : plusIcon}
+                  iconSource={
+                    isOnARScreen
+                      ? isPaused
+                        ? playIcon // 👈 Show play when paused
+                        : pauseIcon // 👈 Show pause when running
+                      : plusIcon
+                  }
                   size={isOnARScreen ? 32 : 42}
                   color={'white'}
+                  style={styles.resumeIcon}
                 />
               </TouchableOpacity>
             ),
@@ -186,6 +195,9 @@ const styles = StyleSheet.create({
     shadowRadius: 4,
     elevation: 4,
     marginEnd: 4,
+  },
+  resumeIcon: {
+    paddingStart: 2,
   },
 });
 

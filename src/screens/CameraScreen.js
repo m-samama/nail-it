@@ -27,14 +27,21 @@ import AdModal from '../components/AdModal';
 import {ARContext} from '../context/ARContext';
 import {useFocusEffect} from '@react-navigation/native';
 import ViewShot from 'react-native-view-shot';
-
 const screenHeight = Dimensions.get('window').height;
 const BASE_MENU_HEIGHT = Math.min(180, Math.max(100, screenHeight * 0.22));
 const EXPANDED_MENU_HEIGHT = BASE_MENU_HEIGHT + 130;
 
 const CameraScreen = () => {
   const insets = useSafeAreaInsets();
-  const {setIsOnARScreen} = useContext(ARContext);
+  const {
+    isPaused,
+    setIsPaused,
+    setIsOnARScreen,
+    pauseCallbackRef,
+    resumeCallbackRef,
+  } = useContext(ARContext);
+  const cameraRef = useRef(null);
+  const viewShotRef = useRef(null);
   const [hasPermission, setHasPermission] = useState(false);
   const [selectedDevice, setSelectedDevice] = useState(null);
   const [activeTab, setActiveTab] = useState(null);
@@ -43,8 +50,6 @@ const CameraScreen = () => {
   const [adModalVisible, setAdModalVisible] = useState(false);
   const [currentAd, setCurrentAd] = useState(null);
   const {t} = useTranslation();
-  const {cameraRef} = useContext(ARContext);
-
   const [brands, setBrands] = useState([
     {id: '1', name: 'OPI'},
     {id: '2', name: 'Essie'},
@@ -53,6 +58,28 @@ const CameraScreen = () => {
     {id: '5', name: 'Dior'},
   ]);
   const [activeBrand, setActiveBrand] = useState(null);
+  const [frozenFrameUri, setFrozenFrameUri] = useState(null);
+
+  const handlePause = async () => {
+    if (!viewShotRef.current?.capture) return;
+    try {
+      console.log('⏸️ Pausing... waiting for frame...');
+      await new Promise(res => setTimeout(res, 100)); // Let frame draw
+      const uri = await viewShotRef.current.capture();
+      console.log('📸 Frozen frame URI:', uri);
+      setFrozenFrameUri('https://picsum.photos/800/600');
+      setIsPaused(true);
+    } catch (err) {
+      console.error('❌ Error freezing frame:', err);
+    }
+  };
+
+  const handleResume = () => {
+    console.log('resume');
+    setFrozenFrameUri(null);
+    setIsPaused(false);
+  };
+
   const frameProcessor = useFrameProcessor(frame => {
     'worklet';
     const hands = detectHands(frame);
@@ -79,6 +106,16 @@ const CameraScreen = () => {
       setSelectedDevice(devices[0]);
     }
   }, [devices]);
+
+  useEffect(() => {
+    pauseCallbackRef.current = handlePause;
+    resumeCallbackRef.current = handleResume;
+
+    return () => {
+      pauseCallbackRef.current = null;
+      resumeCallbackRef.current = null;
+    };
+  }, []);
 
   const switchToWide = () => {
     if (Platform.OS === 'ios' && devices[5]) {
@@ -211,16 +248,33 @@ const CameraScreen = () => {
         onPress={() => {
           if (activeTab) setActiveTab(null);
         }}>
-        <ViewShot
-          ref={cameraRef}
-          options={{format: 'jpg', quality: 0.9, result: 'tmpfile'}}
-          style={StyleSheet.absoluteFill}>
-          <Camera
-            style={StyleSheet.absoluteFill}
-            device={selectedDevice}
-            isActive={true}
-          />
-        </ViewShot>
+        {isPaused && frozenFrameUri ? (
+          <>
+            {console.log('✅ Rendering frozen frame')}
+            <Image
+              source={{uri: frozenFrameUri}}
+              style={[StyleSheet.absoluteFill, {backgroundColor: 'black'}]}
+              resizeMode="cover"
+              onLoad={() => console.log('✅ Image loaded')}
+              onError={e => {
+                console.error('🧨 Image load failed', e.nativeEvent);
+              }}
+            />
+          </>
+        ) : (
+          <ViewShot
+            ref={viewShotRef}
+            options={{format: 'jpg', quality: 0.9, result: 'data-uri'}}
+            style={StyleSheet.absoluteFill}>
+            <Camera
+              ref={cameraRef}
+              style={StyleSheet.absoluteFill}
+              device={selectedDevice}
+              isActive={!isPaused}
+              photo={false}
+            />
+          </ViewShot>
+        )}
       </Pressable>
 
       {Platform.OS === 'ios' && devices[5] && (
