@@ -39,7 +39,7 @@ const Tab = createBottomTabNavigator();
 const MainTabs = () => {
   const insets = useSafeAreaInsets();
   const [modalVisible, setModalVisible] = useState(false);
-  const {isOnARScreen} = useContext(ARContext);
+  const {isOnARScreen, cameraRef} = useContext(ARContext);
 
   const headerLeft = () => (
     <View style={styles.headerLeftLogoSet}>
@@ -108,9 +108,13 @@ const MainTabs = () => {
             tabBarButton: () => (
               <TouchableOpacity
                 style={styles.uploadButton}
-                onPress={() =>
-                  isOnARScreen ? captureHand : setModalVisible(true)
-                }>
+                onPress={async () => {
+                  if (isOnARScreen) {
+                    await captureHand(cameraRef);
+                  } else {
+                    setModalVisible(true);
+                  }
+                }}>
                 <AppIcon
                   iconSource={isOnARScreen ? pauseIcon : plusIcon}
                   size={isOnARScreen ? 32 : 42}

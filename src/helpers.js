@@ -1,7 +1,13 @@
 /*********************
+ * Imports
+ *********************/
+
+import {Timestamp} from '@react-native-firebase/firestore';
+import {captureRef} from 'react-native-view-shot';
+import {ARContext} from '../context/ARContext';
+/*********************
  * GENERAL
  *********************/
-import {Timestamp} from '@react-native-firebase/firestore';
 
 /**
  * Capitalize the first letter of a string.
@@ -48,6 +54,20 @@ export const timeAgo = timestamp => {
  * AR tab-navigator
  *********************/
 
-export const captureHand = () => {
-  console.log('yes');
+export const captureHand = async cameraRef => {
+  if (!cameraRef?.current) {
+    console.warn('No camera ref available!');
+    return;
+  }
+
+  try {
+    const uri = await captureRef(cameraRef, {
+      format: 'jpg',
+      quality: 0.9,
+    });
+    console.log('📸 Captured URI:', uri);
+    // Do something with the URI here (save, show, send)
+  } catch (err) {
+    console.error('❌ Failed to capture frame:', err);
+  }
 };

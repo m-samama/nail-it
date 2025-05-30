@@ -1,4 +1,10 @@
-import React, {useEffect, useState, useCallback, useContext} from 'react';
+import React, {
+  useEffect,
+  useState,
+  useCallback,
+  useContext,
+  useRef,
+} from 'react';
 import {
   View,
   Text,
@@ -20,6 +26,7 @@ import {getTextStyle} from '../utils/locale';
 import AdModal from '../components/AdModal';
 import {ARContext} from '../context/ARContext';
 import {useFocusEffect} from '@react-navigation/native';
+import ViewShot from 'react-native-view-shot';
 
 const screenHeight = Dimensions.get('window').height;
 const BASE_MENU_HEIGHT = Math.min(180, Math.max(100, screenHeight * 0.22));
@@ -36,6 +43,8 @@ const CameraScreen = () => {
   const [adModalVisible, setAdModalVisible] = useState(false);
   const [currentAd, setCurrentAd] = useState(null);
   const {t} = useTranslation();
+  const {cameraRef} = useContext(ARContext);
+
   const [brands, setBrands] = useState([
     {id: '1', name: 'OPI'},
     {id: '2', name: 'Essie'},
@@ -202,11 +211,16 @@ const CameraScreen = () => {
         onPress={() => {
           if (activeTab) setActiveTab(null);
         }}>
-        <Camera
-          style={StyleSheet.absoluteFill}
-          device={selectedDevice}
-          isActive={true}
-        />
+        <ViewShot
+          ref={cameraRef}
+          options={{format: 'jpg', quality: 0.9, result: 'tmpfile'}}
+          style={StyleSheet.absoluteFill}>
+          <Camera
+            style={StyleSheet.absoluteFill}
+            device={selectedDevice}
+            isActive={true}
+          />
+        </ViewShot>
       </Pressable>
 
       {Platform.OS === 'ios' && devices[5] && (
