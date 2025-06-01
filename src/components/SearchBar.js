@@ -30,7 +30,7 @@ const SearchBar = ({
   const {t} = useTranslation();
 
   const handleSearch = () => {
-    const searchText = query.trim().toLowerCase();
+    const searchText = query.trim().toLowerCase().replace(/\s+/g, '');
     if (!searchText) return;
 
     if (mode === 'tag') {

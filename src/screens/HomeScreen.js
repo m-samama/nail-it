@@ -106,8 +106,7 @@ const HomeScreen = ({navigation}) => {
     setRefreshing(true);
     try {
       const designList = await getDesigns();
-      const publicDesigns = designList.filter(design => !design.private);
-      setDesigns(publicDesigns);
+      setDesigns(designList);
     } catch (error) {
       console.error('Error refreshing designs:', error);
     }
@@ -136,8 +135,7 @@ const HomeScreen = ({navigation}) => {
       setLoading(true);
       try {
         const designList = await getDesigns();
-        const publicDesigns = designList.filter(design => !design.private);
-        setDesigns(publicDesigns);
+        setDesigns(designList);
       } catch (error) {
         console.error('Error fetching designs:', error);
       }
@@ -198,9 +196,10 @@ const HomeScreen = ({navigation}) => {
                     .where('tags', 'array-contains', tag.toLowerCase())
                     .get();
 
-                  const results = snapshot.docs
-                    .map(doc => ({id: doc.id, ...doc.data()}))
-                    .filter(d => !d.private);
+                  const results = snapshot.docs.map(doc => ({
+                    id: doc.id,
+                    ...doc.data(),
+                  }));
 
                   setSearchResults(results);
                 } catch (err) {

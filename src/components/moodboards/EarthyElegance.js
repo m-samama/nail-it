@@ -4,19 +4,16 @@ import React from 'react';
 import {
   View,
   Text,
-  Image,
   TextInput,
   TouchableOpacity,
   StyleSheet,
   Modal,
+  Image,
 } from 'react-native';
 import {launchImageLibrary} from 'react-native-image-picker';
 import ColorPicker from 'react-native-wheel-color-picker';
-import bagImg from '../../assets/images/bag.jpg';
-import nailImg from '../../assets/images/nails.jpg';
-import shirtImg from '../../assets/images/shirt.jpg';
-import shoesImg from '../../assets/images/shoes.jpg';
-import skirtImg from '../../assets/images/skirt.jpg';
+import galleryAdd from '../../assets/icons/galleryAdd2.png';
+import AppIcon from '../AppIcon';
 const CARD_WIDTH = 360;
 const COLUMN_WIDTH = (CARD_WIDTH - 30) / 2;
 
@@ -30,7 +27,7 @@ const EarthyEleganceEditor = ({
   colorPickerIndex,
   setColorPickerIndex,
 }) => {
-  const placeholders = [bagImg, nailImg, shirtImg, shoesImg, skirtImg];
+  const placeholders = ['Bag', 'Nails', 'Clothes', 'Shoes', 'Clothes'];
 
   const pickImage = index => {
     launchImageLibrary({mediaType: 'photo'}, response => {
@@ -47,17 +44,30 @@ const EarthyEleganceEditor = ({
   };
 
   const displayImage = (index, style = {}) => {
-    const source = images[index] ? {uri: images[index]} : placeholders[index];
+    const hasImage = !!images[index];
+    const label = placeholders[index];
+
     return (
       <TouchableOpacity
         onPress={() => pickImage(index)}
-        style={[styles.imageWrapper, style]}
+        style={[styles.imageWrapper, style, styles.addContainer]}
         activeOpacity={0.9}>
-        <Image source={source} style={styles.image} />
+        {hasImage ? (
+          <Image source={{uri: images[index]}} style={styles.image} />
+        ) : (
+          <>
+            <Text style={styles.placeholderText}>{label}</Text>
+            <AppIcon
+              iconSource={galleryAdd}
+              color={'black'}
+              size={50}
+              style={styles.placeholderIcon}
+            />
+          </>
+        )}
       </TouchableOpacity>
     );
   };
-
   const displayDot = (index, style = {}) => {
     const color = colors[index] || '#BDBDBD';
     return (
@@ -276,5 +286,22 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     paddingHorizontal: 20,
     borderRadius: 8,
+  },
+  emptyContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingTop: 50,
+  },
+  placeholderText: {fontSize: 20},
+  placeholderIcon: {
+    justifyContent: 'center',
+    alignItems: 'center',
+    textAlign: 'center',
+  },
+  addContainer: {
+    flexDirection: 'column-reverse',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });

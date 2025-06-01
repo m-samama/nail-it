@@ -15,6 +15,7 @@ import {
   Pressable,
   Image,
   FlatList,
+  PermissionsAndroid,
 } from 'react-native';
 import {Camera, useCameraDevices} from 'react-native-vision-camera';
 import {useFrameProcessor} from 'react-native-vision-camera';
@@ -27,6 +28,7 @@ import AdModal from '../components/AdModal';
 import {ARContext} from '../context/ARContext';
 import {useFocusEffect} from '@react-navigation/native';
 import ViewShot from 'react-native-view-shot';
+import UploadModal from '../components/UploadFrameModal'; // It is the uploadFrameModal though named otherwise
 const screenHeight = Dimensions.get('window').height;
 const BASE_MENU_HEIGHT = Math.min(180, Math.max(100, screenHeight * 0.22));
 const EXPANDED_MENU_HEIGHT = BASE_MENU_HEIGHT + 130;
@@ -48,6 +50,7 @@ const CameraScreen = () => {
   const devices = useCameraDevices();
   const [filters, setFilters] = useState([]);
   const [adModalVisible, setAdModalVisible] = useState(false);
+  const [uploadModalVisible, setUploadModalVisible] = useState(false);
   const [currentAd, setCurrentAd] = useState(null);
   const {t} = useTranslation();
   const [brands, setBrands] = useState([
@@ -67,7 +70,7 @@ const CameraScreen = () => {
       await new Promise(res => setTimeout(res, 100)); // Let frame draw
       const uri = await viewShotRef.current.capture();
       console.log('📸 Frozen frame URI:', uri);
-      setFrozenFrameUri('https://picsum.photos/800/600');
+      setFrozenFrameUri(uri);
       setIsPaused(true);
     } catch (err) {
       console.error('❌ Error freezing frame:', err);
@@ -75,16 +78,10 @@ const CameraScreen = () => {
   };
 
   const handleResume = () => {
-    console.log('resume');
     setFrozenFrameUri(null);
     setIsPaused(false);
+    setUploadModalVisible(false);
   };
-
-  const frameProcessor = useFrameProcessor(frame => {
-    'worklet';
-    const hands = detectHands(frame);
-    runOnJS(setHands)(hands);
-  }, []);
 
   useFocusEffect(
     useCallback(() => {
@@ -95,17 +92,41 @@ const CameraScreen = () => {
 
   useEffect(() => {
     const requestPermission = async () => {
-      const status = await Camera.requestCameraPermission();
-      setHasPermission(status === 'authorized' || status === 'granted');
+      let granted = false;
+
+      if (Platform.OS === 'android') {
+        const result = await PermissionsAndroid.request(
+          PermissionsAndroid.PERMISSIONS.CAMERA,
+          {
+            title: 'Camera Permission',
+            message: 'This app needs camera access to function properly.',
+            buttonPositive: 'OK',
+            buttonNegative: 'Cancel',
+          },
+        );
+        granted = result === PermissionsAndroid.RESULTS.GRANTED;
+      } else {
+        const status = await Camera.requestCameraPermission();
+        granted = status === 'authorized';
+      }
+
+      setHasPermission(granted);
     };
+
     requestPermission();
   }, []);
 
-  useEffect(() => {
-    if (devices && devices.length > 0 && !selectedDevice) {
-      setSelectedDevice(devices[0]);
-    }
-  }, [devices]);
+  useFocusEffect(
+    useCallback(() => {
+      if (hasPermission && devices?.length > 0) {
+        setSelectedDevice(devices[0]);
+      }
+
+      return () => {
+        setSelectedDevice(null);
+      };
+    }, [hasPermission, devices]),
+  );
 
   useEffect(() => {
     pauseCallbackRef.current = handlePause;
@@ -243,6 +264,11 @@ const CameraScreen = () => {
 
   return (
     <View style={{flex: 1}}>
+      <UploadModal
+        visible={uploadModalVisible}
+        onClose={() => setUploadModalVisible(false)}
+        imageUri={frozenFrameUri}
+      />
       <Pressable
         style={StyleSheet.absoluteFill}
         onPress={() => {
@@ -260,6 +286,14 @@ const CameraScreen = () => {
                 console.error('🧨 Image load failed', e.nativeEvent);
               }}
             />
+            <TouchableOpacity
+              onPress={() => setUploadModalVisible(true)}
+              style={styles.uploadButton}>
+              <Image
+                source={require('../assets/icons/plusIcon.png')}
+                style={styles.uploadIcon}
+              />
+            </TouchableOpacity>
           </>
         ) : (
           <ViewShot
@@ -537,5 +571,22 @@ const styles = StyleSheet.create({
   },
   activeBrandText: {
     color: 'white',
+  },
+  uploadButton: {
+    position: 'absolute',
+    bottom: BASE_MENU_HEIGHT + 30,
+    // EXPANDED_MENU_HEIGHT + 30, // just above the menu
+    right: 20,
+    backgroundColor: '#C85D7C',
+    padding: 12,
+    borderRadius: 30,
+    zIndex: 1000,
+    elevation: 12,
+  },
+
+  uploadIcon: {
+    width: 24,
+    height: 24,
+    tintColor: 'white',
   },
 });

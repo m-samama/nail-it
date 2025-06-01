@@ -1,4 +1,4 @@
-import React, {useContext, useState} from 'react';
+import React, {useContext, useState, useCallback} from 'react';
 import {
   View,
   TouchableOpacity,
@@ -8,7 +8,6 @@ import {
 } from 'react-native';
 import {createBottomTabNavigator} from '@react-navigation/bottom-tabs';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
-import {useNavigation} from '@react-navigation/native';
 import AppIcon from '../components/AppIcon';
 import UploadModal from '../components/UploadModal';
 import {ARContext} from '../context/ARContext';
@@ -43,23 +42,29 @@ const MainTabs = () => {
   const {isOnARScreen, isPaused, requestPause, requestResume} =
     useContext(ARContext);
 
-  const headerLeft = () => (
-    <View style={styles.headerLeftLogoSet}>
-      <Image source={logo} style={styles.logo} />
-      <Image source={logoTxt} style={styles.logoText} />
-    </View>
+  const headerLeft = useCallback(
+    () => (
+      <View style={styles.headerLeftLogoSet}>
+        <Image source={logo} style={styles.logo} />
+        <Image source={logoTxt} style={styles.logoText} />
+      </View>
+    ),
+    [],
   );
 
-  const headerRight = () => (
-    <View style={styles.headerRightIcons}>
-      <SearchIcon />
-      <HeaderMessageIcon />
-      <View style={styles.roundedIconWrapper}>
-        <TouchableOpacity onPress={() => navigateToARScreen()}>
-          <AppIcon size={24} iconSource={cameraIcon} color={'white'} />
-        </TouchableOpacity>
+  const headerRight = useCallback(
+    () => (
+      <View style={styles.headerRightIcons}>
+        <SearchIcon />
+        <HeaderMessageIcon />
+        <View style={styles.roundedIconWrapper}>
+          <TouchableOpacity onPress={navigateToARScreen}>
+            <AppIcon size={24} iconSource={cameraIcon} color={'white'} />
+          </TouchableOpacity>
+        </View>
       </View>
-    </View>
+    ),
+    [],
   );
 
   return (
@@ -91,12 +96,14 @@ const MainTabs = () => {
             shadowOpacity: 0,
           },
           tabBarIcon: ({focused}) => {
-            let iconSource;
-            if (route.name === 'Home') iconSource = homeIcon;
-            else if (route.name === 'Saved') iconSource = savedIcon;
-            else if (route.name === 'MyProfile') iconSource = profileIcon;
-            else if (route.name === 'Notifications')
-              iconSource = notificationIcon;
+            const icons = {
+              Home: homeIcon,
+              Saved: savedIcon,
+              Upload: plusIcon,
+              Notifications: notificationIcon,
+              MyProfile: profileIcon,
+            };
+            const iconSource = icons[route.name];
             const activeColor = focused ? 'black' : '#C85D7C';
             return <AppIcon iconSource={iconSource} color={activeColor} />;
           },
@@ -118,15 +125,12 @@ const MainTabs = () => {
                   }
                 }}>
                 <AppIcon
+                  key={isOnARScreen ? (isPaused ? 'play' : 'pause') : 'plus'}
                   iconSource={
-                    isOnARScreen
-                      ? isPaused
-                        ? playIcon // 👈 Show play when paused
-                        : pauseIcon // 👈 Show pause when running
-                      : plusIcon
+                    isOnARScreen ? (isPaused ? playIcon : pauseIcon) : plusIcon
                   }
                   size={isOnARScreen ? 32 : 42}
-                  color={'white'}
+                  color="white"
                   style={styles.resumeIcon}
                 />
               </TouchableOpacity>

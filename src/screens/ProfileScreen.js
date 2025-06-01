@@ -335,7 +335,10 @@ const ProfileScreen = ({navigation}) => {
 
             return (
               <TouchableOpacity
-                style={[styles.designCard, index % 3 === 2 && {marginEnd: 0}]}
+                style={[
+                  styles.designCardMood,
+                  index % 3 === 2 && {marginEnd: 0},
+                ]}
                 onPress={() =>
                   navigation.navigate('SingleMoodboard', {moodboard: item})
                 }>
@@ -518,10 +521,17 @@ const styles = StyleSheet.create({
     marginBottom: 10,
     marginEnd: 10,
   },
+  designCardMood: {
+    width: '32%',
+    aspectRatio: 0.64, // narrower and taller
+    marginBottom: 10,
+    marginEnd: 10,
+  },
   cardPlaceholder: {
     backgroundColor: '#C85D7C',
     justifyContent: 'center',
     alignItems: 'center',
+    aspectRatio: 0.64,
   },
   image: {
     width: '100%',

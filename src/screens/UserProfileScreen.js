@@ -240,7 +240,10 @@ const UserProfileScreen = ({route, navigation}) => {
           if (activeTab === t('ProfileScreen.moodboards')) {
             return (
               <TouchableOpacity
-                style={[styles.designCard, index % 3 === 2 && {marginEnd: 0}]}
+                style={[
+                  styles.designCardMood,
+                  index % 3 === 2 && {marginEnd: 0},
+                ]}
                 onPress={() =>
                   navigation.navigate('SingleMoodboard', {moodboard: item})
                 }>
@@ -334,6 +337,12 @@ const styles = StyleSheet.create({
   },
   row: {justifyContent: 'flex-start', paddingHorizontal: 5, paddingBottom: 5},
   designCard: {width: '32%', aspectRatio: 1, marginBottom: 10, marginEnd: 10},
+  designCardMood: {
+    width: '32%',
+    aspectRatio: 0.64, // narrower and taller
+    marginBottom: 10,
+    marginEnd: 10,
+  },
   image: {width: '100%', height: '100%', borderRadius: 10},
   emptyContainer: {
     flex: 1,

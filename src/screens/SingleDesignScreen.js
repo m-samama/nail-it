@@ -33,6 +33,9 @@ import Spinner from '../components/Spinner';
 import firestore from '@react-native-firebase/firestore';
 import {useTranslation} from 'react-i18next';
 import {getTextStyle} from '../utils/locale';
+import {Dimensions} from 'react-native';
+const screenHeight = Dimensions.get('window').height;
+
 const SingleDesignScreen = ({route, navigation}) => {
   const {design} = route.params || {};
   const {user} = useContext(UserContext);
@@ -334,7 +337,7 @@ const styles = StyleSheet.create({
   image: {
     width: '100%',
     resizeMode: 'cover',
-    height: 300,
+    height: screenHeight * 0.5,
   },
   infoContainer: {
     flexDirection: 'row',

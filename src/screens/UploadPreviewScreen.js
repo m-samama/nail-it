@@ -39,14 +39,12 @@ const UploadPreviewScreen = ({navigation}) => {
   const [downloading, setDownloading] = useState(false);
   const [modalVisible, setModalVisible] = useState(false);
   const [designTitle, setDesignTitle] = useState('');
-  const [uploadType, setUploadType] = useState(null);
   const [uploading, setUploading] = useState(false);
   const [tagsInput, setTagsInput] = useState('');
   const insets = useSafeAreaInsets();
   const {t} = useTranslation();
 
-  const triggerUpload = type => {
-    setUploadType(type);
+  const triggerUpload = () => {
     setModalVisible(true);
   };
 
@@ -59,7 +57,6 @@ const UploadPreviewScreen = ({navigation}) => {
     try {
       setModalVisible(false);
       setUploading(true);
-      const isPrivate = uploadType === 'private';
       const userId = user.id;
 
       const uploadedImageUrl = await uploadImageToStorage(imageUri, userId);
@@ -70,12 +67,12 @@ const UploadPreviewScreen = ({navigation}) => {
         creatorId: userId,
         creatorName: user.name,
         creatorCountry: user.country || 'Unknown',
-        private: isPrivate,
         tags: Array.from(
           new Set(
             tagsInput
-              .split(',')
-              .map(tag => tag.trim().toLowerCase())
+              .trim()
+              .split(/\s+/) // split by any number of spaces
+              .map(tag => tag.toLowerCase())
               .filter(tag => tag.length > 0),
           ),
         ),
@@ -85,11 +82,9 @@ const UploadPreviewScreen = ({navigation}) => {
 
       if (newDesign) {
         alert(
-          `${t('UploadPreview.design')} ${
-            isPrivate
-              ? t('UploadPreview.saved_to_profile')
-              : t('UploadPreview.shared_to_inspirations')
-          } ${t('UploadPreview.succesfully')}`,
+          `${t('UploadPreview.design')} ${t(
+            'UploadPreview.shared_to_inspirations',
+          )} ${t('UploadPreview.succesfully')}`,
         );
         setDesignTitle('');
         navigation.reset({
@@ -97,7 +92,6 @@ const UploadPreviewScreen = ({navigation}) => {
           routes: [
             {
               name: 'Main',
-              params: {screen: isPrivate ? 'MyProfile' : undefined},
             },
           ],
         });
@@ -113,7 +107,7 @@ const UploadPreviewScreen = ({navigation}) => {
   };
 
   const ActionButton = useCallback(
-    ({label, type}) => (
+    ({label}) => (
       <TouchableOpacity
         style={[
           generalStyles.button,
@@ -121,7 +115,7 @@ const UploadPreviewScreen = ({navigation}) => {
           generalStyles.marginBtmSM,
           generalStyles.smallerButton,
         ]}
-        onPress={() => triggerUpload(type)}>
+        onPress={() => triggerUpload()}>
         <Text style={[generalStyles.buttonText, getTextStyle()]}>{label}</Text>
       </TouchableOpacity>
     ),
@@ -171,10 +165,6 @@ const UploadPreviewScreen = ({navigation}) => {
         <ActionButton
           label={t('UploadPreview.share_to_inspirations')}
           type="public"
-        />
-        <ActionButton
-          label={t('UploadPreview.save_to_my_profile_only')}
-          type="private"
         />
       </View>
 

@@ -1,27 +1,29 @@
 import {Image, StyleSheet} from 'react-native';
+import React, {useMemo} from 'react';
 
-const AppIcon = ({
-  iconSource,
-  color,
-  social = false,
-  size = null,
-  designIcon = false,
-  saved = false,
-}) => {
-  return (
-    <Image
-      source={iconSource}
-      style={[
-        styles.icon,
-        {tintColor: color},
-        size && {width: size, height: size},
-        social && {marginStart: 15},
-        designIcon && {opacity: 0.8},
-      ]}
-      resizeMode="contain"
-    />
-  );
-};
+const AppIcon = React.memo(
+  ({
+    iconSource,
+    color = '#000',
+    size = 24,
+    social = false,
+    designIcon = false,
+  }) => {
+    const iconStyle = useMemo(
+      () => ({
+        width: size,
+        height: size,
+        resizeMode: 'contain',
+        tintColor: color,
+        ...(social && {marginStart: 15}),
+        ...(designIcon && {opacity: 0.8}),
+      }),
+      [size, color, social, designIcon],
+    );
+
+    return <Image source={iconSource} style={iconStyle} />;
+  },
+);
 
 export default AppIcon;
 
