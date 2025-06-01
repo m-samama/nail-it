@@ -29,6 +29,7 @@ import {ARContext} from '../context/ARContext';
 import {useFocusEffect} from '@react-navigation/native';
 import ViewShot from 'react-native-view-shot';
 import UploadModal from '../components/UploadFrameModal'; // It is the uploadFrameModal though named otherwise
+
 const screenHeight = Dimensions.get('window').height;
 const BASE_MENU_HEIGHT = Math.min(180, Math.max(100, screenHeight * 0.22));
 const EXPANDED_MENU_HEIGHT = BASE_MENU_HEIGHT + 130;
@@ -107,7 +108,7 @@ const CameraScreen = () => {
         granted = result === PermissionsAndroid.RESULTS.GRANTED;
       } else {
         const status = await Camera.requestCameraPermission();
-        granted = status === 'authorized';
+        granted = status === 'granted';
       }
 
       setHasPermission(granted);
@@ -116,17 +117,15 @@ const CameraScreen = () => {
     requestPermission();
   }, []);
 
-  useFocusEffect(
-    useCallback(() => {
-      if (hasPermission && devices?.length > 0) {
-        setSelectedDevice(devices[0]);
-      }
-
-      return () => {
-        setSelectedDevice(null);
-      };
-    }, [hasPermission, devices]),
-  );
+  useEffect(() => {
+    if (hasPermission !== true) return; // Don't run until explicitly granted
+    if (devices[0]) {
+      console.log('✅ Camera device ready:', devices[0].name);
+      setSelectedDevice(devices[0]);
+    } else {
+      console.error('❌ No back camera found.');
+    }
+  }, [hasPermission, devices]);
 
   useEffect(() => {
     pauseCallbackRef.current = handlePause;
@@ -574,8 +573,8 @@ const styles = StyleSheet.create({
   },
   uploadButton: {
     position: 'absolute',
-    bottom: BASE_MENU_HEIGHT + 30,
-    // EXPANDED_MENU_HEIGHT + 30, // just above the menu
+    bottom: EXPANDED_MENU_HEIGHT + 30,
+    // BASE_MENU_HEIGHT + 30,
     right: 20,
     backgroundColor: '#C85D7C',
     padding: 12,

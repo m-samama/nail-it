@@ -45,7 +45,24 @@ const ChatRoom = ({route}) => {
     const unsubscribe = listenToMessages(chatId, setMessages);
     return () => unsubscribe();
   }, [chatId]);
+  useEffect(() => {
+    if (!chatId || !user?.id) return;
 
+    const resetUnread = async () => {
+      try {
+        await firestore()
+          .collection('chats')
+          .doc(chatId)
+          .update({
+            [`unreadCounts.${user.id}`]: 0,
+          });
+      } catch (err) {
+        console.error('❌ Failed to reset unread count:', err);
+      }
+    };
+
+    resetUnread();
+  }, [chatId, user?.id]);
   useEffect(() => {
     if (!chatId || !user?.id) return;
 

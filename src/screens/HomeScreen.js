@@ -83,7 +83,6 @@ const HomeScreen = ({navigation}) => {
   const underlinePosition = useRef(new Animated.Value(0)).current;
   const hasCheckedInstructions = useRef(false);
   const {t} = useTranslation();
-
   useFocusEffect(
     useCallback(() => {
       const onBackPress = () => true; // disable Android back

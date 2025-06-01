@@ -73,7 +73,7 @@ export const sendMessage = async ({
   emoji,
   imageUrl,
   type = 'text',
-  profileImage = '', // ⬅️ Add this
+  profileImage = '',
 }) => {
   const message = {
     senderId,
@@ -81,14 +81,26 @@ export const sendMessage = async ({
     emoji: emoji || '',
     imageUrl: imageUrl || '',
     type,
-    profileImage, // ⬅️ Add this
+    profileImage,
     timestamp: firestore.FieldValue.serverTimestamp(),
   };
 
-  const messageRef = chatsRef.doc(chatId).collection('messages').doc();
+  const chatDocRef = chatsRef.doc(chatId);
+  const chatDocSnap = await chatDocRef.get();
+  const chatData = chatDocSnap.data();
+  const recipients = chatData?.members?.filter(id => id !== senderId) || [];
+
+  const messageRef = chatDocRef.collection('messages').doc();
   await messageRef.set(message);
 
-  await chatsRef.doc(chatId).update({
+  // Prepare unreadCounts increment
+  const unreadUpdate = {};
+  recipients.forEach(uid => {
+    unreadUpdate[`unreadCounts.${uid}`] = firestore.FieldValue.increment(1);
+  });
+
+  await chatDocRef.update({
+    ...unreadUpdate,
     lastMessage: {
       text: text || emoji || '📷 Image',
       timestamp: firestore.FieldValue.serverTimestamp(),

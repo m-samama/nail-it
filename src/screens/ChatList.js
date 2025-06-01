@@ -67,7 +67,7 @@ const ChatList = ({navigation}) => {
             lastMessage:
               data.lastMessage?.text || t('ChatList.no_messages_yet'),
             photoURL,
-            unreadCount: data.unreadCount || 0,
+            unreadCount: data.unreadCounts?.[user.id] || 0,
           };
         });
 

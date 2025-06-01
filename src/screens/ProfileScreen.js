@@ -34,6 +34,7 @@ import starIcon from '../assets/icons/star.png';
 import galleryAdd from '../assets/icons/galleryAdd2.png';
 import {useTranslation} from 'react-i18next';
 import {getTextStyle} from '../utils/locale';
+
 const screenWidth = Dimensions.get('window').width;
 const horizontalPadding = 20;
 

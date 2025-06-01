@@ -185,7 +185,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#F5F1EC',
     borderRadius: 6,
     paddingHorizontal: 6,
-    fontFamily: 'Playwrite DK Loopet Regular',
+    fontFamily: 'GreatVibes-Regular',
   },
   imageWrapper: {
     overflow: 'hidden',
