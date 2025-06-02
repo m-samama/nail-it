@@ -16,6 +16,7 @@ import {
   Image,
   FlatList,
   PermissionsAndroid,
+  ActivityIndicator,
 } from 'react-native';
 import {Camera, useCameraDevices} from 'react-native-vision-camera';
 import {useFrameProcessor} from 'react-native-vision-camera';
@@ -27,7 +28,6 @@ import {getTextStyle} from '../utils/locale';
 import AdModal from '../components/AdModal';
 import {ARContext} from '../context/ARContext';
 import {useFocusEffect} from '@react-navigation/native';
-import ViewShot from 'react-native-view-shot';
 import UploadModal from '../components/UploadFrameModal'; // It is the uploadFrameModal though named otherwise
 
 const screenHeight = Dimensions.get('window').height;
@@ -63,27 +63,61 @@ const CameraScreen = () => {
   ]);
   const [activeBrand, setActiveBrand] = useState(null);
   const [frozenFrameUri, setFrozenFrameUri] = useState(null);
+  const [canCapture, setCanCapture] = useState(false);
+  const [cameraReady, setCameraReady] = useState(false);
 
   const handlePause = async () => {
-    if (!viewShotRef.current?.capture) return;
+    if (!cameraRef.current) return;
+
     try {
-      console.log('⏸️ Pausing... waiting for frame...');
-      await new Promise(res => setTimeout(res, 100)); // Let frame draw
-      const uri = await viewShotRef.current.capture();
-      console.log('📸 Frozen frame URI:', uri);
-      setFrozenFrameUri(uri);
+      console.log('⏸️ Pausing... taking native photo...');
+      const photo = await cameraRef.current.takePhoto({
+        flash: 'off',
+      });
+
+      const uri =
+        Platform.OS === 'android' ? 'file://' + photo.path : photo.path;
+
       setIsPaused(true);
+      setFrozenFrameUri(null); // clear it first
+      Image.prefetch(uri)
+        .then(() => {
+          setFrozenFrameUri(uri);
+          console.log('✅ Prefetched image set');
+        })
+        .catch(err => {
+          console.warn('⚠️ Prefetch failed', err);
+          setFrozenFrameUri(uri); // fallback
+        });
     } catch (err) {
       console.error('❌ Error freezing frame:', err);
     }
   };
 
   const handleResume = () => {
-    setFrozenFrameUri(null);
+    console.log('▶️ Resuming camera...');
+    setCameraReady(false);
     setIsPaused(false);
-    setUploadModalVisible(false);
+    const waitUntilCameraReady = () => {
+      if (cameraReady) {
+        console.log('🎥 Camera live, hiding frozen frame');
+        setFrozenFrameUri(null); // Hide freeze only after camera shows image
+        setUploadModalVisible(false);
+      } else {
+        setTimeout(waitUntilCameraReady, 50); // check every 50ms
+      }
+    };
+
+    waitUntilCameraReady();
   };
 
+  useEffect(() => {
+    if (!isPaused) {
+      // Wait for next paint to be sure camera has drawn
+      const timer = setTimeout(() => setCanCapture(true), 300);
+      return () => clearTimeout(timer);
+    }
+  }, [isPaused]);
   useFocusEffect(
     useCallback(() => {
       setIsOnARScreen(true);
@@ -275,19 +309,38 @@ const CameraScreen = () => {
         }}>
         {isPaused && frozenFrameUri ? (
           <>
-            {console.log('✅ Rendering frozen frame')}
-            <Image
-              source={{uri: frozenFrameUri}}
-              style={[StyleSheet.absoluteFill, {backgroundColor: 'black'}]}
-              resizeMode="cover"
-              onLoad={() => console.log('✅ Image loaded')}
-              onError={e => {
-                console.error('🧨 Image load failed', e.nativeEvent);
-              }}
-            />
+            {!frozenFrameUri ? (
+              <View
+                style={[
+                  StyleSheet.absoluteFill,
+                  {
+                    backgroundColor: 'black',
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                  },
+                ]}>
+                <ActivityIndicator color="white" size="large" />
+              </View>
+            ) : (
+              <Image
+                source={{uri: frozenFrameUri}}
+                style={[StyleSheet.absoluteFill, {backgroundColor: 'black'}]}
+                resizeMode="cover"
+                onLoad={() => console.log('✅ Image loaded')}
+                onError={e =>
+                  console.error('🧨 Image load failed', e.nativeEvent)
+                }
+              />
+            )}
             <TouchableOpacity
               onPress={() => setUploadModalVisible(true)}
-              style={styles.uploadButton}>
+              style={[
+                styles.uploadButton,
+                {
+                  bottom:
+                    (activeTab ? EXPANDED_MENU_HEIGHT : BASE_MENU_HEIGHT) + 30,
+                },
+              ]}>
               <Image
                 source={require('../assets/icons/plusIcon.png')}
                 style={styles.uploadIcon}
@@ -295,18 +348,38 @@ const CameraScreen = () => {
             </TouchableOpacity>
           </>
         ) : (
-          <ViewShot
-            ref={viewShotRef}
-            options={{format: 'jpg', quality: 0.9, result: 'data-uri'}}
-            style={StyleSheet.absoluteFill}>
+          // <ViewShot
+          //   ref={viewShotRef}
+          //   options={{format: 'jpg', quality: 0.9, result: 'data-uri'}}
+          //   style={StyleSheet.absoluteFill}>
+          <>
             <Camera
               ref={cameraRef}
               style={StyleSheet.absoluteFill}
               device={selectedDevice}
               isActive={!isPaused}
-              photo={false}
+              photo={true}
+              onInitialized={() => {
+                console.log('🎥 Camera initialized');
+                setCameraReady(true);
+
+                // Only now hide the frozen image
+                setTimeout(() => {
+                  setFrozenFrameUri(null);
+                  setUploadModalVisible(false);
+                }, 50); // slight delay to make sure camera feed is shown
+              }}
+              onError={e => {
+                console.error('🚨 Camera init error', e);
+              }}
             />
-          </ViewShot>
+            {!cameraReady && (
+              <View style={styles.loadingOverlay}>
+                <ActivityIndicator color="white" size="large" />
+              </View>
+            )}
+          </>
+          // </ViewShot>
         )}
       </Pressable>
 
@@ -573,8 +646,7 @@ const styles = StyleSheet.create({
   },
   uploadButton: {
     position: 'absolute',
-    bottom: EXPANDED_MENU_HEIGHT + 30,
-    // BASE_MENU_HEIGHT + 30,
+
     right: 20,
     backgroundColor: '#C85D7C',
     padding: 12,
@@ -587,5 +659,12 @@ const styles = StyleSheet.create({
     width: 24,
     height: 24,
     tintColor: 'white',
+  },
+  loadingOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'black',
+    justifyContent: 'center',
+    alignItems: 'center',
+    zIndex: 10,
   },
 });

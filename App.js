@@ -4,7 +4,7 @@
 import './src/i18n/i18n';
 import {I18nextProvider} from 'react-i18next';
 import i18n from './src/i18n/i18n';
-import React, {useContext} from 'react';
+import React, {useContext, useEffect, useState} from 'react';
 import {NavigationContainer} from '@react-navigation/native';
 import {createNativeStackNavigator} from '@react-navigation/native-stack';
 import LoginScreen from './src/screens/LoginScreen';
@@ -27,13 +27,24 @@ import {ARContext} from './src/context/ARContext';
 import MainTabs from './src/navigation/MainTabs';
 import {navigationRef} from './src/navigation/navigationService';
 import UploadPreviewScreen from './src/screens/UploadPreviewScreen';
+import {preloadAssets} from './src/utils/preloadAssets';
 
 const Stack = createNativeStackNavigator();
 
 const App = () => {
   const {user, isContextReady} = useContext(UserContext);
   const {setIsOnARScreen} = useContext(ARContext);
+  const [assetsReady, setAssetsReady] = useState(false);
+  useEffect(() => {
+    const init = async () => {
+      await preloadAssets(); // 🔥 Preload icons
+      console.log('fetched assets');
+      setAssetsReady(true);
+    };
+    init();
+  }, []);
 
+  if (!isContextReady || !assetsReady) return <Spinner />;
   const getActiveRouteName = state => {
     const route = state.routes[state.index];
     if (route.state) {

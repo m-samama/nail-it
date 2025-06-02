@@ -1,5 +1,5 @@
 import React, {useState, useContext, useCallback, useMemo} from 'react';
-import firestore from '@react-native-firebase/firestore';
+
 import {
   View,
   Text,
@@ -12,11 +12,6 @@ import {
 } from 'react-native';
 import {useRoute} from '@react-navigation/native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
-import AppIcon from '../components/AppIcon';
-import downloadIcon from '../assets/icons/downloadIcon.png';
-import facebookIcon from '../assets/icons/facebook.png';
-import whatsappIcon from '../assets/icons/whatsapp.png';
-import instagramIcon from '../assets/icons/insta.png';
 import generalStyles from '../assets/styles/generalStyles';
 import {uploadImageToStorage} from '../utils/storage';
 import {UserContext} from '../context/UserContext';
@@ -107,7 +102,7 @@ const UploadPreviewScreen = ({navigation}) => {
   };
 
   const ActionButton = useCallback(
-    ({label}) => (
+    ({label, cancel = false}) => (
       <TouchableOpacity
         style={[
           generalStyles.button,
@@ -115,7 +110,7 @@ const UploadPreviewScreen = ({navigation}) => {
           generalStyles.marginBtmSM,
           generalStyles.smallerButton,
         ]}
-        onPress={() => triggerUpload()}>
+        onPress={() => (cancel ? navigation.goBack() : triggerUpload())}>
         <Text style={[generalStyles.buttonText, getTextStyle()]}>{label}</Text>
       </TouchableOpacity>
     ),
@@ -142,22 +137,6 @@ const UploadPreviewScreen = ({navigation}) => {
       <View
         style={[styles.imageContainer, {maxHeight: IMAGE_CONTAINER_HEIGHT}]}>
         <Image source={{uri: imageUri}} style={styles.image} />
-        <View style={styles.iconContainer}>
-          {[whatsappIcon, facebookIcon, instagramIcon, downloadIcon].map(
-            (icon, i) => (
-              <TouchableOpacity
-                key={i}
-                style={styles.iconButton}
-                onPress={() => alert('Action')}>
-                <AppIcon
-                  iconSource={icon}
-                  size={20}
-                  color={icon === downloadIcon ? 'white' : undefined}
-                />
-              </TouchableOpacity>
-            ),
-          )}
-        </View>
       </View>
 
       <View
@@ -166,6 +145,7 @@ const UploadPreviewScreen = ({navigation}) => {
           label={t('UploadPreview.share_to_inspirations')}
           type="public"
         />
+        <ActionButton label={t('UploadPreview.cancel')} cancel={true} />
       </View>
 
       <Modal

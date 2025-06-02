@@ -1,10 +1,17 @@
-import React, {useContext, useState, useCallback} from 'react';
+import React, {
+  useContext,
+  useState,
+  useCallback,
+  useRef,
+  useEffect,
+} from 'react';
 import {
   View,
   TouchableOpacity,
   Platform,
   StyleSheet,
   Image,
+  Animated,
 } from 'react-native';
 import {createBottomTabNavigator} from '@react-navigation/bottom-tabs';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
@@ -32,16 +39,30 @@ import SavedStackNavigator from './SavedStackNavigator';
 import ProfileStackNavigator from './ProfileStackNavigator';
 import NotificationStackNavigator from './NotificationStackNavigator';
 import {navigateToARScreen} from './navigationService';
-import {captureHand} from '../helpers';
 
 const Tab = createBottomTabNavigator();
 
 const MainTabs = () => {
   const insets = useSafeAreaInsets();
   const [modalVisible, setModalVisible] = useState(false);
+  const iconAnim = useRef(new Animated.Value(1)).current;
   const {isOnARScreen, isPaused, requestPause, requestResume} =
     useContext(ARContext);
-
+  const scaleAnim = useRef(new Animated.Value(1)).current;
+  const animateIcon = () => {
+    Animated.sequence([
+      Animated.timing(scaleAnim, {
+        toValue: 0.5,
+        duration: 80,
+        useNativeDriver: true,
+      }),
+      Animated.timing(scaleAnim, {
+        toValue: 1,
+        duration: 120,
+        useNativeDriver: true,
+      }),
+    ]).start();
+  };
   const headerLeft = useCallback(
     () => (
       <View style={styles.headerLeftLogoSet}>
@@ -118,21 +139,28 @@ const MainTabs = () => {
               <TouchableOpacity
                 style={[styles.uploadButton, isPaused ? styles.resumeIcon : '']}
                 onPress={() => {
+                  animateIcon();
                   if (isOnARScreen) {
                     isPaused ? requestResume() : requestPause();
                   } else {
                     setModalVisible(true);
                   }
                 }}>
-                <AppIcon
-                  key={isOnARScreen ? (isPaused ? 'play' : 'pause') : 'plus'}
-                  iconSource={
-                    isOnARScreen ? (isPaused ? playIcon : pauseIcon) : plusIcon
-                  }
-                  size={isOnARScreen ? 32 : 42}
-                  color="white"
-                  style={styles.resumeIcon}
-                />
+                <Animated.View style={{transform: [{scale: scaleAnim}]}}>
+                  <AppIcon
+                    key={isOnARScreen ? (isPaused ? 'play' : 'pause') : 'plus'}
+                    iconSource={
+                      isOnARScreen
+                        ? isPaused
+                          ? playIcon
+                          : pauseIcon
+                        : plusIcon
+                    }
+                    size={isOnARScreen ? 32 : 42}
+                    color="white"
+                    // style={!isOnARScreen ? '' : styles.resumeIcon}
+                  />
+                </Animated.View>
               </TouchableOpacity>
             ),
           }}
