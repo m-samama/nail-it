@@ -87,13 +87,43 @@ const LoginScreen = ({navigation}) => {
   const handleGoogleLogin = async () => {
     setLoading(true);
     try {
-      await loginWithGoogle(setUser, navigation); // ✅ Pass navigation
+      const {firebaseUser, userDoc} = await loginWithGoogle();
+
+      if (!userDoc) {
+        // First time login → redirect to UserDetailsScreen
+        navigation.navigate('UserDetails', {
+          name: firebaseUser.displayName || '',
+          email: firebaseUser.email,
+          password: null, // or skip password handling
+          isSocial: true, // flag for logic difference
+        });
+        return;
+      }
+
+      const lang = userDoc?.language || 'en';
+      i18n.changeLanguage(lang);
+
+      const shouldBeRTL = lang === 'he';
+      if (I18nManager.isRTL !== shouldBeRTL) {
+        I18nManager.forceRTL(shouldBeRTL);
+        I18nManager.allowRTL(shouldBeRTL);
+        console.warn(
+          `App needs reload to apply ${shouldBeRTL ? 'RTL' : 'LTR'} layout.`,
+        );
+      }
+
+      setUser({
+        id: firebaseUser.uid,
+        email: firebaseUser.email,
+        ...userDoc,
+      });
+
+      Alert.alert('Success', 'Logged in successfully!');
     } catch (error) {
       Alert.alert('Error', error.message || 'Google login failed');
     }
     setLoading(false);
   };
-
   return (
     <KeyboardAwareScrollView
       contentContainerStyle={{flexGrow: 1, justifyContent: 'center'}}

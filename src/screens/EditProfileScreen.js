@@ -92,31 +92,31 @@ const EditProfileScreen = ({navigation}) => {
     const updates = {
       name,
       country,
-      language: lang,
+      // language: lang,
       bio,
       profileImage: updatedProfileImage,
     };
 
-    const languageChanged = lang !== user.language;
+    // const languageChanged = lang !== user.language;
 
     const result = await updateUserProfile(user.id, updates);
     if (result.success) {
       setUser(prevUser => ({...prevUser, ...updates}));
 
-      if (languageChanged) {
-        await i18n.changeLanguage(lang); // 🧠 Do this FIRST
+      // if (languageChanged) {
+      //   await i18n.changeLanguage(lang); // 🧠 Do this FIRST
 
-        const isRTL = lang === 'he';
-        if (I18nManager.isRTL !== isRTL) {
-          I18nManager.allowRTL(isRTL);
-          I18nManager.forceRTL(isRTL);
-        }
+      //   const isRTL = lang === 'he';
+      //   if (I18nManager.isRTL !== isRTL) {
+      //     I18nManager.allowRTL(isRTL);
+      //     I18nManager.forceRTL(isRTL);
+      //   }
 
-        // 🧨 Full restart of the JS bundle and layout
-        setTimeout(() => {
-          RNRestart.Restart();
-        }, 100);
-      }
+      //   // 🧨 Full restart of the JS bundle and layout
+      //   setTimeout(() => {
+      //     RNRestart.Restart();
+      //   }, 100);
+      // }
 
       Alert.alert(
         t('EditProfile.profile_updated'),
@@ -176,7 +176,7 @@ const EditProfileScreen = ({navigation}) => {
                 closeOnBlur={true}
               />
             </View>
-            <Text style={[styles.label, getTextStyle()]}>Language</Text>
+            {/* <Text style={[styles.label, getTextStyle()]}>Language</Text>
             <View style={styles.dropdownWrapper}>
               <DropDownPicker
                 open={langOpen}
@@ -193,7 +193,7 @@ const EditProfileScreen = ({navigation}) => {
                 closeOnBackPressed={true}
                 closeOnBlur={true}
               />
-            </View>
+            </View> */}
             <Text style={[styles.label, getTextStyle()]}>Bio</Text>
             <View style={styles.textAreaContainer}>
               <TextInput

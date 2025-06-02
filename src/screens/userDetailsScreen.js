@@ -7,21 +7,15 @@ import {
   TouchableWithoutFeedback,
   TextInput,
 } from 'react-native';
-import {createUserWithEmailAndPassword} from 'firebase/auth';
 import {auth} from '../firebase';
-import {
-  createUserDocument,
-  createUsername,
-  isUsernameTaken,
-} from '../utils/firestore';
 import {COUNTRIES, LANGUAGES} from '../utils/constants';
 import {UserContext} from '../context/UserContext';
 import generalStyles from '../assets/styles/generalStyles';
 import DropDownPicker from 'react-native-dropdown-picker';
-import {getFlexDirection} from '../utils/locale';
+import firestore from '@react-native-firebase/firestore';
 
 const UserDetailsScreen = ({route, navigation}) => {
-  const {name, email, password} = route.params;
+  const {name, email, password = null, isSocial = false} = route.params;
   const [type, setType] = useState('personal');
   const [country, setCountry] = useState('');
   const [language, setLanguage] = useState('');
@@ -44,52 +38,75 @@ const UserDetailsScreen = ({route, navigation}) => {
     }),
   );
   const handleSignUp = async () => {
-    if (!username || !country || !language) {
+    if (!username || !country) {
       alert('All fields required');
       return;
     }
+
     const trimmedUsername = username.trim().toLowerCase();
-    try {
-      const userCredential = await auth().createUserWithEmailAndPassword(
-        email,
-        password,
+    const isValidUsername = /^[a-z0-9_]+$/.test(trimmedUsername);
+
+    if (!isValidUsername) {
+      alert(
+        'Username can only contain lowercase English letters, numbers, and underscores.',
       );
-      const userId = userCredential.user.uid;
-      const taken = await isUsernameTaken(trimmedUsername);
-      if (taken) {
-        alert('Username already taken');
-        return;
-      }
-      await auth().currentUser.reload();
+      return;
+    }
 
-      const created = await createUsername(trimmedUsername, userId);
-      if (!created) {
-        alert('Failed to reserve username');
-        return;
+    const usernameSnap = await firestore()
+      .collection('usernames')
+      .doc(trimmedUsername)
+      .get();
+
+    if (usernameSnap.exists()) {
+      alert('Username already taken');
+      return;
+    }
+
+    try {
+      let userId;
+
+      if (isSocial) {
+        const currentUser = auth().currentUser;
+        if (!currentUser) throw new Error('No authenticated user found');
+        userId = currentUser.uid;
+      } else {
+        const userCredential = await auth().createUserWithEmailAndPassword(
+          email,
+          password,
+        );
+        userId = userCredential.user.uid;
       }
 
-      await createUserDocument(userId, {
+      const userData = {
         name,
         type,
         country,
-        language,
-        username: trimmedUsername,
+        // language,
+        userName: trimmedUsername,
         hasSeenInstructions: false,
-      });
+      };
 
-      alert('Signed up successfully!');
+      const batch = firestore().batch();
+      const userRef = firestore().collection('users').doc(userId);
+      const usernameRef = firestore()
+        .collection('usernames')
+        .doc(trimmedUsername);
+
+      batch.set(userRef, userData);
+      batch.set(usernameRef, {uid: userId});
+      await batch.commit();
+
       setUser({
         id: userId,
         email,
-        name,
-        type,
-        country,
-        language,
-        username: username.trim(),
-        hasSeenInstructions: false,
+        ...userData,
       });
+
+      alert('Signed up successfully!');
     } catch (error) {
-      alert(error.message);
+      console.error('🔥 Sign-up error:', error);
+      alert(error.message || 'Sign-up failed');
     }
   };
 
@@ -204,15 +221,16 @@ const UserDetailsScreen = ({route, navigation}) => {
           closeOnBackPressed={true}
           closeOnBlur={true}
         />
-        <Text
+        {/* We will later return here when languages are more than one  */}
+        {/* <Text
           style={[
             generalStyles.title,
             generalStyles.titleSection,
             generalStyles.marginBtmSM,
           ]}>
           Language
-        </Text>
-        <DropDownPicker
+        </Text> */}
+        {/* <DropDownPicker
           open={languageOpen}
           value={language}
           items={languages}
@@ -232,7 +250,7 @@ const UserDetailsScreen = ({route, navigation}) => {
           closeOnBackPressed={true}
           closeOnBlur={true}
           dropDownDirection="BOTTOM"
-        />
+        /> */}
         <TouchableOpacity
           style={[
             generalStyles.button,
@@ -258,7 +276,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 40,
   },
   optionContainer: {
-    flexDirection: getFlexDirection('row'),
+    flexDirection: 'row',
     justifyContent: 'space-between',
     gap: 10,
   },

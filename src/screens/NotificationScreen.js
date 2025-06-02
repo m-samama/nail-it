@@ -6,10 +6,17 @@ import {useNavigation} from '@react-navigation/native';
 import generalStyles from '../assets/styles/generalStyles';
 import {auth} from '../firebase';
 import {getDesigns, updateDesignTags} from '../utils/firestore';
+
+import {GoogleSignin} from '@react-native-google-signin/google-signin';
+
 const NotificationScreen = () => {
   const navigation = useNavigation();
   const [refreshing, setRefreshing] = useState(false);
-
+  const fullSignOut = async () => {
+    await GoogleSignin.revokeAccess(); // <- important
+    await GoogleSignin.signOut();
+    await auth().signOut();
+  };
   const onRefresh = useCallback(() => {
     if (refreshing) return;
 
@@ -27,7 +34,8 @@ const NotificationScreen = () => {
 
   const handleLogout = async () => {
     try {
-      await auth().signOut();
+      await fullSignOut();
+      // await auth().signOut();
       console.log('User logged out successfully!');
     } catch (error) {
       console.error('Logout failed:', error);
