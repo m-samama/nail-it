@@ -15,7 +15,13 @@ import DropDownPicker from 'react-native-dropdown-picker';
 import firestore from '@react-native-firebase/firestore';
 
 const UserDetailsScreen = ({route, navigation}) => {
-  const {name, email, password = null, isSocial = false} = route.params;
+  const {
+    name,
+    email,
+    password = null,
+    isSocial = false,
+    profileImage = false,
+  } = route.params;
   const [type, setType] = useState('personal');
   const [country, setCountry] = useState('');
   const [language, setLanguage] = useState('');
@@ -85,6 +91,7 @@ const UserDetailsScreen = ({route, navigation}) => {
         // language,
         userName: trimmedUsername,
         hasSeenInstructions: false,
+        profileImage: profileImage,
       };
 
       const batch = firestore().batch();
@@ -138,26 +145,6 @@ const UserDetailsScreen = ({route, navigation}) => {
               generalStyles.button,
               generalStyles.smallestButton,
               styles.option,
-              type === 'professional' && styles.optionSelected,
-            ]}
-            onPress={() => {
-              setType('professional');
-              setCountryOpen(false);
-              setLanguageOpen(false);
-            }}>
-            <Text
-              style={[
-                styles.optionText,
-                type === 'professional' && styles.optionTextSelected,
-              ]}>
-              Professional
-            </Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={[
-              generalStyles.button,
-              generalStyles.smallestButton,
-              styles.option,
               type === 'personal' && styles.optionSelected,
             ]}
             onPress={() => {
@@ -171,6 +158,26 @@ const UserDetailsScreen = ({route, navigation}) => {
                 type === 'personal' && styles.optionTextSelected,
               ]}>
               Personal User
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={[
+              generalStyles.button,
+              generalStyles.smallestButton,
+              styles.option,
+              type === 'professional' && styles.optionSelected,
+            ]}
+            onPress={() => {
+              setType('professional');
+              setCountryOpen(false);
+              setLanguageOpen(false);
+            }}>
+            <Text
+              style={[
+                styles.optionText,
+                type === 'professional' && styles.optionTextSelected,
+              ]}>
+              Professional
             </Text>
           </TouchableOpacity>
         </View>

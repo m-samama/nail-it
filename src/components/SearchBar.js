@@ -13,7 +13,7 @@ import {
 } from 'react-native';
 import firestore from '@react-native-firebase/firestore';
 import {useTranslation} from 'react-i18next';
-import {getFlexDirection, getTextStyle} from '../utils/locale';
+import {getTextStyle} from '../utils/locale';
 import AppIcon from './AppIcon';
 import glassIcon from '../assets/icons/search.png';
 const SearchBar = ({
@@ -41,7 +41,7 @@ const SearchBar = ({
   };
 
   const handleLiveUserSearch = async text => {
-    const searchText = text.trim();
+    const searchText = text.trim().toLowerCase().replace(/\s+/g, '');
     setQuery(text);
     setHasSearched(false);
 
@@ -56,13 +56,15 @@ const SearchBar = ({
       setHasSearched(true);
       const snapshot = await firestore()
         .collection('users')
-        .where('name', '>=', searchText)
-        .where('name', '<=', searchText + '\uf8ff')
+        .where('userName', '>=', searchText)
+        .where('userName', '<=', searchText + '\uf8ff')
         .get();
+
       const matches = snapshot.docs.map(doc => ({
         id: doc.id,
         ...doc.data(),
       }));
+
       setResults(matches);
       const isEmpty = matches.length === 0;
       setNoResults(isEmpty);
@@ -142,8 +144,8 @@ const SearchBar = ({
                 <Text style={[styles.nameText, getTextStyle()]}>
                   {item.name}
                 </Text>
-                <Text style={[styles.typeText, getTextStyle()]}>
-                  {item.type === 'professional' ? 'Pro Account' : 'Personal'}
+                <Text style={[styles.userHandle, getTextStyle()]}>
+                  @{item.userName}
                 </Text>
               </View>
             </TouchableOpacity>
@@ -237,6 +239,10 @@ const styles = StyleSheet.create({
     color: '#999',
   },
   tagIcon: {},
+  userHandle: {
+    fontSize: 13,
+    color: '#888',
+  },
 });
 
 export default SearchBar;

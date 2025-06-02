@@ -11,21 +11,23 @@ export const createOrGetSingleChat = async (uid1, uid2) => {
   const chatDoc = chatsRef.doc(chatId);
 
   try {
-    const snapshot = await chatDoc.get();
-
-    if (!snapshot.exists) {
-      await chatDoc.set({
+    await chatDoc.set(
+      {
         isGroup: false,
         members: [uid1, uid2],
         createdAt: firestore.FieldValue.serverTimestamp(),
         updatedAt: firestore.FieldValue.serverTimestamp(),
         lastMessage: {},
-      });
-    } else {
-    }
+      },
+      {merge: false},
+    ); // overwrite if exists, safe with deterministic ID
 
     return chatId;
   } catch (error) {
+    if (error.code === 'already-exists') {
+      return chatId;
+    }
+
     console.error('❌ Failed to create or get chat:', error);
     return null;
   }
@@ -112,15 +114,24 @@ export const sendMessage = async ({
 /**
  * Listen for real-time updates to messages in a chat
  */
-export const listenToMessages = (chatId, onUpdate) => {
+export const listenToMessages = (chatId, onUpdate, onError) => {
   return chatsRef
     .doc(chatId)
     .collection('messages')
     .orderBy('timestamp', 'asc')
-    .onSnapshot(snapshot => {
-      const messages = snapshot.docs.map(doc => ({id: doc.id, ...doc.data()}));
-      onUpdate(messages);
-    });
+    .onSnapshot(
+      snapshot => {
+        const messages = snapshot.docs.map(doc => ({
+          id: doc.id,
+          ...doc.data(),
+        }));
+        onUpdate(messages);
+      },
+      error => {
+        console.error('🔥 Firestore snapshot error:', error);
+        onError?.(error);
+      },
+    );
 };
 
 export const deleteMessage = async (chatId, messageId) => {

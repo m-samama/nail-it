@@ -40,31 +40,30 @@ const ChatRoom = ({route}) => {
   const [selectedImage, setSelectedImage] = useState(null);
   const {t} = useTranslation();
   const isOwnMessage = useCallback(senderId => senderId === user.id, [user.id]);
-
   useEffect(() => {
     const unsubscribe = listenToMessages(chatId, setMessages);
     return () => unsubscribe();
   }, [chatId]);
-  useEffect(() => {
-    if (!chatId || !user?.id) return;
+  // useEffect(() => {
+  //   if (!chatId || !user?.id) return;
 
-    const resetUnread = async () => {
-      try {
-        await firestore()
-          .collection('chats')
-          .doc(chatId)
-          .update({
-            [`unreadCounts.${user.id}`]: 0,
-          });
-      } catch (err) {
-        console.error('❌ Failed to reset unread count:', err);
-      }
-    };
+  //   const resetUnread = async () => {
+  //     try {
+  //       await firestore()
+  //         .collection('chats')
+  //         .doc(chatId)
+  //         .update({
+  //           [`unreadCounts.${user.id}`]: 0,
+  //         });
+  //     } catch (err) {
+  //       console.error('❌ Failed to reset unread count:', err);
+  //     }
+  //   };
 
-    resetUnread();
-  }, [chatId, user?.id]);
+  //   resetUnread();
+  // }, [chatId, user?.id]);
   useEffect(() => {
-    if (!chatId || !user?.id) return;
+    if (!chatId || !user.id) return;
 
     const unsubscribe = firestore()
       .collection('chats')
@@ -91,13 +90,13 @@ const ChatRoom = ({route}) => {
   }, [chatId, user?.id]);
 
   const goToInfo = () => setShowModal(true);
-
+  const isGroupChat = !!chat?.isGroup;
   const renderHeader = useMemo(() => {
-    const imageSource = chat.isGroup
+    const imageSource = isGroupChat
       ? {uri: chat.groupImage || 'https://via.placeholder.com/40'}
       : {uri: otherUser?.profileImage || 'https://via.placeholder.com/40'};
 
-    const title = chat.isGroup
+    const title = isGroupChat
       ? chat.groupName || 'Community'
       : otherUser?.name || '...';
 
@@ -153,7 +152,7 @@ const ChatRoom = ({route}) => {
           onPressOut={() => setShowModal(false)}>
           <View style={styles.modalContainer}>
             <TouchableOpacity activeOpacity={1} style={styles.modalContent}>
-              {chat.isGroup ? (
+              {isGroupChat ? (
                 <>
                   <TouchableOpacity
                     onPress={() => setShowModal(false)}
@@ -307,7 +306,7 @@ const ChatRoom = ({route}) => {
               message={item}
               isOwn={isOwnMessage(item.senderId)}
               chatId={chatId}
-              isGroup={chat.isGroup}
+              isGroup={isGroupChat}
               adminId={chat.admin}
               onImagePress={uri => setSelectedImage(uri)}
             />

@@ -1,6 +1,6 @@
 import {Text, StyleSheet, TouchableOpacity} from 'react-native';
 import Header from '../components/Header';
-import React, {useState, useCallback, useEffect} from 'react';
+import React, {useState, useCallback, useEffect, useContext} from 'react';
 import {ScrollView, RefreshControl} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import generalStyles from '../assets/styles/generalStyles';
@@ -8,14 +8,17 @@ import {auth} from '../firebase';
 import {getDesigns, updateDesignTags} from '../utils/firestore';
 
 import {GoogleSignin} from '@react-native-google-signin/google-signin';
+import {UserContext} from '../context/UserContext';
 
 const NotificationScreen = () => {
   const navigation = useNavigation();
   const [refreshing, setRefreshing] = useState(false);
+  const {setUser} = useContext(UserContext);
   const fullSignOut = async () => {
     await GoogleSignin.revokeAccess(); // <- important
     await GoogleSignin.signOut();
     await auth().signOut();
+    setUser(null);
   };
   const onRefresh = useCallback(() => {
     if (refreshing) return;

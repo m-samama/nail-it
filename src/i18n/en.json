@@ -34,7 +34,7 @@
   },
   "SearchIcon": {
     "search_users": "Search Users",
-    "enter_full_name": "Enter full name",
+    "enter_full_name": "Enter Username",
     "cant_find_this_user": "Can't find this user?",
     "invite_them_to_the_app": "Invite them to the app"
   },

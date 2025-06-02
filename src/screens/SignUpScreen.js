@@ -5,8 +5,6 @@ import {
   TextInput,
   StyleSheet,
   TouchableOpacity,
-  KeyboardAvoidingView,
-  Platform,
   TouchableWithoutFeedback,
   Keyboard,
   Linking,
@@ -16,7 +14,6 @@ import passwordIcon from '../assets/icons/password.png';
 import hashIcon from '../assets/icons/hashtag.png';
 import AppIcon from '../components/AppIcon';
 import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
-import {getFlexDirection} from '../utils/locale';
 import backIcon from '../assets/icons/backIcon.png';
 import {useNavigation} from '@react-navigation/native';
 const SignUpScreen = ({navigation}) => {

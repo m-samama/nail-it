@@ -1,6 +1,3 @@
-// 🚨 STEP 1: REMOVE `SingleDesignScreen` from top-level stack
-// 🚨 STEP 2: Replace `TabNavigator` with new `MainTabs` which we'll define
-
 import './src/i18n/i18n';
 import {I18nextProvider} from 'react-i18next';
 import i18n from './src/i18n/i18n';
@@ -14,7 +11,6 @@ import WelcomeScreen from './src/screens/WelcomeScreen';
 import Spinner from './src/components/Spinner';
 import UserProvider, {UserContext} from './src/context/UserContext';
 import UserDetailsScreen from './src/screens/userDetailsScreen';
-import EditProfileScreen from './src/screens/EditProfileScreen';
 import ChatRoom from './src/screens/ChatRoom';
 import ChatList from './src/screens/ChatList';
 import NewChat from './src/screens/NewChat';
@@ -27,7 +23,6 @@ import {ARContext} from './src/context/ARContext';
 import MainTabs from './src/navigation/MainTabs';
 import {navigationRef} from './src/navigation/navigationService';
 import UploadPreviewScreen from './src/screens/UploadPreviewScreen';
-import {preloadAssets} from './src/utils/preloadAssets';
 import SplashScreen from './src/screens/SplashScreen';
 
 const Stack = createNativeStackNavigator();

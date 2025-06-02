@@ -88,13 +88,14 @@ const LoginScreen = ({navigation}) => {
     setLoading(true);
     try {
       const {firebaseUser, userDoc} = await loginWithGoogle();
-
       if (!userDoc) {
+        console.log('entered ');
+        setUser(null);
         // First time login → redirect to UserDetailsScreen
         navigation.navigate('UserDetails', {
           name: firebaseUser.displayName || '',
           email: firebaseUser.email,
-          password: null, // or skip password handling
+          profileImage: firebaseUser.photoURL,
           isSocial: true, // flag for logic difference
         });
         return;
@@ -112,11 +113,11 @@ const LoginScreen = ({navigation}) => {
         );
       }
 
-      setUser({
-        id: firebaseUser.uid,
-        email: firebaseUser.email,
-        ...userDoc,
-      });
+      // setUser({
+      //   id: firebaseUser.uid,
+      //   email: firebaseUser.email,
+      //   ...userDoc,
+      // });
 
       Alert.alert('Success', 'Logged in successfully!');
     } catch (error) {
@@ -124,6 +125,7 @@ const LoginScreen = ({navigation}) => {
     }
     setLoading(false);
   };
+
   return (
     <KeyboardAwareScrollView
       contentContainerStyle={{flexGrow: 1, justifyContent: 'center'}}

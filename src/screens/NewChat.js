@@ -83,6 +83,7 @@ const NewChat = ({navigation}) => {
     <SafeAreaView style={styles.container}>
       <Header />
       <SearchBar
+        mode={'user'}
         onUserSelect={async userId => {
           const selectedUser = await getUserById(userId);
           if (!selectedUser) return;

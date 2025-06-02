@@ -1,30 +1,32 @@
-import {auth, firestore} from '../firebase';
-import {getUserDocument, createUserDocument, getUserById} from './firestore';
+import {auth} from '../firebase';
+import {getUserDocument, getUserById} from './firestore';
 import {GoogleSignin} from '../firebase';
 import i18n from '../i18n/i18n';
 import {I18nManager} from 'react-native';
+import firestore from '@react-native-firebase/firestore';
 
 export const checkUserAuth = (setUser, setIsLoading) => {
   const unsubscribe = auth().onAuthStateChanged(async currentUser => {
     if (currentUser) {
       try {
         const docData = await getUserDocument(currentUser.uid);
-        const lang = docData?.language || 'en';
 
-        // Set language in i18n
+        if (!docData) {
+          setUser(null); // 🔥 prevent app from thinking user is onboarded
+          setIsLoading(false);
+          return;
+        }
+
+        // Proceed only if doc exists
+        const lang = docData.language || 'en';
         i18n.changeLanguage(lang);
 
-        // Enable or disable RTL based on language
         const shouldBeRTL = lang === 'he';
         if (I18nManager.isRTL !== shouldBeRTL) {
           I18nManager.forceRTL(shouldBeRTL);
           I18nManager.allowRTL(shouldBeRTL);
-
-          // ✅ Forcing layout direction change requires app reload
           console.warn(
-            `App needs reload to apply ${
-              shouldBeRTL ? 'RTL' : 'LTR'
-            } layout. Restart manually.`,
+            `App needs reload to apply ${shouldBeRTL ? 'RTL' : 'LTR'} layout.`,
           );
         }
 
@@ -34,16 +36,16 @@ export const checkUserAuth = (setUser, setIsLoading) => {
           ...docData,
         });
       } catch (error) {
+        console.warn('🔥 Auth error:', error);
         i18n.changeLanguage('en');
         I18nManager.forceRTL(false);
-        setUser(currentUser);
+        setUser(null);
       }
     } else {
       i18n.changeLanguage('en');
       I18nManager.forceRTL(false);
       setUser(null);
     }
-
     setIsLoading(false);
   });
 
@@ -61,10 +63,14 @@ export const loginWithGoogle = async () => {
     const signInResponse = await auth().signInWithCredential(googleCredential);
     const {user} = signInResponse;
 
-    // Check if Firestore user document exists
-    const userDoc = await getUserById(user.uid);
+    // ✅ FIXED — use Firestore directly
+    const userDocSnap = await firestore()
+      .collection('users')
+      .doc(user.uid)
+      .get();
+    const userDoc = userDocSnap.exists ? userDocSnap.data() : null;
 
-    return {firebaseUser: user, userDoc}; // Send both
+    return {firebaseUser: user, userDoc};
   } catch (error) {
     console.error('❌ Google Sign-in Error:', JSON.stringify(error, null, 2));
     throw new Error(
@@ -81,6 +87,11 @@ export const initUserAuth = async () => {
       if (currentUser) {
         try {
           const docData = await getUserDocument(currentUser.uid);
+          console.log(`auth: ${docData}`);
+          if (!docData) {
+            resolve(null); // 🔥 critical
+            return;
+          }
           const lang = docData?.language || 'en';
 
           i18n.changeLanguage(lang);

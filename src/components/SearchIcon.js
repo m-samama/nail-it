@@ -23,7 +23,7 @@ const SearchIcon = ({onUserSelect = null}) => {
   const navigation = useNavigation();
   const {t} = useTranslation();
   const handleSearch = async input => {
-    const searchText = input?.trim();
+    const searchText = input?.trim().toLowerCase();
     setQuery(input);
 
     if (!searchText) {
@@ -35,8 +35,8 @@ const SearchIcon = ({onUserSelect = null}) => {
     try {
       const snapshot = await firestore()
         .collection('users')
-        .where('name', '>=', searchText)
-        .where('name', '<=', searchText + '\uf8ff')
+        .where('userName', '>=', searchText)
+        .where('userName', '<=', searchText + '\uf8ff')
         .get();
 
       const matches = snapshot.docs.map(doc => ({
@@ -124,14 +124,14 @@ const SearchIcon = ({onUserSelect = null}) => {
                     style={styles.userImage}
                   />
                   <View style={[styles.userInfo, getTextStyle()]}>
-                    <Text style={[styles.userName, getTextStyle()]}>
-                      {item.name}
-                    </Text>
-                    <Text style={[styles.userType, getTextStyle()]}>
-                      {item.type === 'professional'
-                        ? 'Pro Account'
-                        : 'Personal'}
-                    </Text>
+                    <View style={{flexDirection: 'column'}}>
+                      <Text style={[styles.userName, getTextStyle()]}>
+                        {item.name}
+                      </Text>
+                      <Text style={[styles.userHandle, getTextStyle()]}>
+                        @{item.userName}
+                      </Text>
+                    </View>
                   </View>
                 </TouchableOpacity>
               )}
@@ -252,6 +252,10 @@ const styles = StyleSheet.create({
   inviteLink: {
     color: '#f06292',
     fontWeight: 'bold',
+  },
+  userHandle: {
+    fontSize: 13,
+    color: '#888',
   },
 });
 
