@@ -75,27 +75,29 @@ export const getUserById = async userId => {
 
 export const isUsernameTaken = async username => {
   try {
-    const ref = db.collection('usernames').doc(username.trim());
+    const ref = db.collection('usernames').doc(username.trim().toLowerCase());
     const doc = await ref.get();
     return doc.exists;
   } catch (error) {
     console.error('🔥 isUsernameTaken error:', error);
-    return false; // Fail open
+    return false; // fail open to avoid blocking signups
   }
 };
 
 export const createUsername = async (username, userId) => {
   try {
-    const ref = db.collection('usernames').doc(username.trim());
-    try {
-      await ref.create({userId});
-      console.log('success');
-      return true;
-    } catch (error) {
-      console.log(error);
+    const ref = db.collection('usernames').doc(username.trim().toLowerCase());
+
+    const doc = await ref.get();
+    if (doc.exists) {
+      console.warn('⚠️ Username already exists');
+      return false;
     }
+
+    await ref.set({uid: userId}); // use .set, not .create
+    return true;
   } catch (error) {
-    console.log(error);
+    console.error('🔥 createUsername error:', error);
     return false;
   }
 };

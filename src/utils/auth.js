@@ -96,3 +96,49 @@ export const loginWithGoogle = async setUser => {
     );
   }
 };
+
+export const initUserAuth = async () => {
+  return new Promise(resolve => {
+    const unsubscribe = auth().onAuthStateChanged(async currentUser => {
+      unsubscribe(); // we only want to run this once in splash
+
+      if (currentUser) {
+        try {
+          const docData = await getUserDocument(currentUser.uid);
+          const lang = docData?.language || 'en';
+
+          i18n.changeLanguage(lang);
+          const shouldBeRTL = lang === 'he';
+          if (I18nManager.isRTL !== shouldBeRTL) {
+            I18nManager.forceRTL(shouldBeRTL);
+            I18nManager.allowRTL(shouldBeRTL);
+
+            console.warn(
+              `App needs reload to apply ${
+                shouldBeRTL ? 'RTL' : 'LTR'
+              } layout.`,
+            );
+          }
+
+          resolve({
+            uid: currentUser.uid,
+            email: currentUser.email,
+            ...docData,
+          });
+        } catch (err) {
+          console.warn('🔥 Error fetching user doc:', err);
+          i18n.changeLanguage('en');
+          I18nManager.forceRTL(false);
+          resolve({
+            uid: currentUser.uid,
+            email: currentUser.email,
+          });
+        }
+      } else {
+        i18n.changeLanguage('en');
+        I18nManager.forceRTL(false);
+        resolve(null);
+      }
+    });
+  });
+};

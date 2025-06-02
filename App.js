@@ -28,23 +28,14 @@ import MainTabs from './src/navigation/MainTabs';
 import {navigationRef} from './src/navigation/navigationService';
 import UploadPreviewScreen from './src/screens/UploadPreviewScreen';
 import {preloadAssets} from './src/utils/preloadAssets';
+import SplashScreen from './src/screens/SplashScreen';
 
 const Stack = createNativeStackNavigator();
 
 const App = () => {
   const {user, isContextReady} = useContext(UserContext);
   const {setIsOnARScreen} = useContext(ARContext);
-  const [assetsReady, setAssetsReady] = useState(false);
-  useEffect(() => {
-    const init = async () => {
-      await preloadAssets(); // 🔥 Preload icons
-      console.log('fetched assets');
-      setAssetsReady(true);
-    };
-    init();
-  }, []);
 
-  if (!isContextReady || !assetsReady) return <Spinner />;
   const getActiveRouteName = state => {
     const route = state.routes[state.index];
     if (route.state) {
@@ -65,7 +56,10 @@ const App = () => {
       ref={navigationRef}
       onStateChange={handleNavStateChange}>
       <Stack.Navigator screenOptions={{headerShown: false, animation: 'fade'}}>
-        {!user ? (
+        {!isContextReady ? (
+          // 🔥 Show splash screen while bootstrapping
+          <Stack.Screen name="Splash" component={SplashScreen} />
+        ) : !user ? (
           <>
             <Stack.Screen name="Welcome" component={WelcomeScreen} />
             <Stack.Screen name="Login" component={LoginScreen} />
@@ -86,6 +80,10 @@ const App = () => {
             <Stack.Screen name="CreateGroup" component={CreateGroupScreen} />
             <Stack.Screen name="EditGroup" component={EditGroupScreen} />
             <Stack.Screen name="MoodboardScreen" component={MoodboardScreen} />
+            <Stack.Screen
+              name="UploadPreview"
+              component={UploadPreviewScreen}
+            />
           </>
         )}
       </Stack.Navigator>

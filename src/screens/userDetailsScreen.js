@@ -48,23 +48,21 @@ const UserDetailsScreen = ({route, navigation}) => {
       alert('All fields required');
       return;
     }
-
-    const taken = await isUsernameTaken(username.trim());
-    if (taken) {
-      alert('Username already taken');
-      return;
-    }
-
+    const trimmedUsername = username.trim().toLowerCase();
     try {
       const userCredential = await auth().createUserWithEmailAndPassword(
         email,
         password,
       );
       const userId = userCredential.user.uid;
-
+      const taken = await isUsernameTaken(trimmedUsername);
+      if (taken) {
+        alert('Username already taken');
+        return;
+      }
       await auth().currentUser.reload();
 
-      const created = await createUsername(username.trim(), userId);
+      const created = await createUsername(trimmedUsername, userId);
       if (!created) {
         alert('Failed to reserve username');
         return;
@@ -75,7 +73,7 @@ const UserDetailsScreen = ({route, navigation}) => {
         type,
         country,
         language,
-        username: username.trim(),
+        username: trimmedUsername,
         hasSeenInstructions: false,
       });
 

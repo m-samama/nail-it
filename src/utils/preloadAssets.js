@@ -1,3 +1,4 @@
+// src/utils/preloadAssets.js
 import {Image} from 'react-native';
 
 const icons = [
@@ -11,17 +12,6 @@ const icons = [
   require('../assets/icons/camera.png'),
   require('../assets/icons/logo.png'),
   require('../assets/icons/logotxtblk.png'),
-  // Add others here as needed
 ];
 
-export const preloadAssets = async () => {
-  try {
-    const prefetches = icons.map(img =>
-      Image.prefetch(Image.resolveAssetSource(img).uri),
-    );
-    await Promise.all(prefetches);
-    console.log('✅ Icons preloaded');
-  } catch (err) {
-    console.warn('⚠️ Asset preload failed:', err);
-  }
-};
+export const preloadIcons = () => icons;
