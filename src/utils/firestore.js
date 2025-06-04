@@ -214,7 +214,11 @@ export const toggleLikeDesign = async (designId, userId) => {
       ? data.likedBy.filter(id => id !== userId)
       : [...(data.likedBy || []), userId];
 
-    await ref.update({likes: newLikes, likedBy: updatedLikedBy});
+    await ref.update({
+      likes: newLikes,
+      likedBy: updatedLikedBy,
+      lastLikedBy: alreadyLiked ? null : userId,
+    });
     return !alreadyLiked;
   } catch (error) {
     console.error('Error toggling like:', error);

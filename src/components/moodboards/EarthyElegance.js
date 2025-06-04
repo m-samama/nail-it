@@ -1,6 +1,4 @@
-// EarthyEleganceEditor.jsx - Fully functional with image upload, modal color picker, and save readiness
-
-import React from 'react';
+import React, {useState} from 'react';
 import {
   View,
   Text,
@@ -13,7 +11,9 @@ import {
 import {launchImageLibrary} from 'react-native-image-picker';
 import ColorPicker from 'react-native-wheel-color-picker';
 import galleryAdd from '../../assets/icons/galleryAdd2.png';
+import editIcon from '../../assets/icons/editIcon.png';
 import AppIcon from '../AppIcon';
+
 const CARD_WIDTH = 360;
 const COLUMN_WIDTH = (CARD_WIDTH - 30) / 2;
 
@@ -26,6 +26,7 @@ const EarthyEleganceEditor = ({
   setColors,
   colorPickerIndex,
   setColorPickerIndex,
+  error,
 }) => {
   const placeholders = [
     'Accessories',
@@ -34,7 +35,7 @@ const EarthyEleganceEditor = ({
     'Shoes',
     'Accessories',
   ];
-
+  const [uploadModalVisible, setUploadModalVisible] = useState(false);
   const pickImage = index => {
     launchImageLibrary({mediaType: 'photo'}, response => {
       if (!response.didCancel && response.assets) {
@@ -56,7 +57,12 @@ const EarthyEleganceEditor = ({
     return (
       <TouchableOpacity
         onPress={() => pickImage(index)}
-        style={[styles.imageWrapper, style, styles.addContainer]}
+        style={[
+          styles.imageWrapper,
+          style,
+          styles.addContainer,
+          !images[index] && error?.includes('images') && styles.inputError,
+        ]}
         activeOpacity={0.9}>
         {hasImage ? (
           <Image source={{uri: images[index]}} style={styles.image} />
@@ -91,14 +97,26 @@ const EarthyEleganceEditor = ({
       <View style={styles.card}>
         <View style={styles.absoluteFill}>
           <View style={styles.textBlock}>
-            <TextInput
-              value={title}
-              onChangeText={setTitle}
-              maxLength={12}
-              placeholder="Mood Board"
-              placeholderTextColor="#aaa"
-              style={styles.subtitleInput}
-            />
+            <View
+              style={[
+                styles.titleInputWrapper,
+                !title.trim() &&
+                  error?.includes('title') &&
+                  styles.underlineError,
+              ]}>
+              <View
+                style={[styles.iconWrapper, title.length > 0 && {opacity: 0}]}>
+                <AppIcon iconSource={editIcon} size={22} color="#aaa" />
+              </View>
+              <TextInput
+                value={title}
+                onChangeText={setTitle}
+                maxLength={15}
+                placeholder="Title"
+                placeholderTextColor="#aaa"
+                style={[styles.subtitleInput]}
+              />
+            </View>
           </View>
           {displayDot(0, styles.dotBelowTitle)}
           {displayImage(0, styles.imgTopLeft)}
@@ -120,7 +138,11 @@ const EarthyEleganceEditor = ({
         onRequestClose={() => setColorPickerIndex(null)}>
         <View style={styles.modalOverlay}>
           <ColorPicker
-            color={colors[colorPickerIndex] || '#BDBDBD'}
+            color={
+              colorPickerIndex !== null && colors[colorPickerIndex]
+                ? colors[colorPickerIndex]
+                : '#BDBDBD'
+            }
             swatches={false}
             onColorChangeComplete={color => {
               const updated = [...colors];
@@ -175,24 +197,10 @@ const styles = StyleSheet.create({
     right: 0,
     width: COLUMN_WIDTH,
     zIndex: 10,
-    alignItems: 'flex-end',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  subtitleInput: {
-    fontSize: 22,
-    fontWeight: '600',
-    fontStyle: 'italic',
-    color: '#444',
-    padding: 0,
-    marginTop: 2,
-    borderBottomWidth: 1,
-    borderColor: '#F5F1EC',
-    width: '100%',
-    textAlign: 'left',
-    backgroundColor: '#F5F1EC',
-    borderRadius: 6,
-    paddingHorizontal: 6,
-    fontFamily: 'GreatVibes-Regular',
-  },
+
   imageWrapper: {
     overflow: 'hidden',
     borderRadius: 12,
@@ -240,8 +248,8 @@ const styles = StyleSheet.create({
   },
   dotContainer: {
     position: 'absolute',
-    width: 38,
-    height: 38,
+    width: 24,
+    height: 24,
     borderRadius: 19,
     justifyContent: 'center',
     alignItems: 'center',
@@ -253,27 +261,31 @@ const styles = StyleSheet.create({
     shadowOffset: {width: 0, height: 2},
   },
   dot: {
-    width: 28,
-    height: 28,
+    width: 22,
+    height: 22,
     borderRadius: 14,
     borderWidth: 1,
     borderColor: '#fff',
   },
   dotBelowTitle: {
-    top: 35,
-    right: 5,
+    top: 0,
+    right: '50%',
+    transform: [{translateX: 12}],
   },
   dotBelowTopLeft: {
-    top: COLUMN_WIDTH + 5,
-    left: COLUMN_WIDTH / 2 - 18,
+    top: COLUMN_WIDTH + 3,
+    right: '50%',
+    transform: [{translateX: 12}],
   },
   dotLeftOfTopRight: {
-    top: 260,
-    right: COLUMN_WIDTH - 5,
+    top: COLUMN_WIDTH + 178,
+    right: '50%',
+    transform: [{translateX: 12}],
   },
   dotBetweenBottom: {
-    bottom: 300 + (COLUMN_WIDTH * 0.9) / 2 - 18,
-    left: CARD_WIDTH / 2 - 18,
+    top: COLUMN_WIDTH + 330,
+    right: '50%',
+    transform: [{translateX: 12}],
   },
   modalOverlay: {
     flex: 1,
@@ -309,5 +321,40 @@ const styles = StyleSheet.create({
     flexDirection: 'column-reverse',
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  titleInputWrapper: {
+    width: '100%',
+    backgroundColor: '#F5F1EC',
+    borderRadius: 6,
+    flexDirection: 'row',
+    alignItems: 'center',
+    // paddingHorizontal: 6,
+  },
+
+  iconWrapper: {
+    width: 22, // 👈 fixed width, same as icon size
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 6,
+  },
+
+  subtitleInput: {
+    flex: 1,
+    fontSize: 22,
+    fontWeight: '600',
+    fontStyle: 'italic',
+    color: '#444',
+    fontFamily: 'GreatVibes-Regular',
+    paddingHorizontal: 1,
+    // paddingStart: 6,
+  },
+  inputError: {
+    borderWidth: 1,
+    borderColor: 'red',
+    borderRadius: 12,
+  },
+  underlineError: {
+    borderBottomWidth: 1,
+    borderBottomColor: 'red',
   },
 });

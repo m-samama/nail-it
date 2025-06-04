@@ -24,7 +24,9 @@ import MainTabs from './src/navigation/MainTabs';
 import {navigationRef} from './src/navigation/navigationService';
 import UploadPreviewScreen from './src/screens/UploadPreviewScreen';
 import SplashScreen from './src/screens/SplashScreen';
-
+import {requestNotificationPermission} from './src/utils/notifications';
+import messaging from '@react-native-firebase/messaging';
+import notifee from '@notifee/react-native';
 const Stack = createNativeStackNavigator();
 
 const App = () => {
@@ -43,6 +45,50 @@ const App = () => {
     const current = getActiveRouteName(state);
     setIsOnARScreen(current === 'ARScreen');
   };
+  useEffect(() => {
+    requestNotificationPermission();
+  }, []);
+  useEffect(() => {
+    // Opened from background
+    const unsubscribe = messaging().onNotificationOpenedApp(remoteMessage => {
+      if (remoteMessage?.data?.type === 'like') {
+        const designId = remoteMessage.data.designId;
+        if (designId) {
+          navigationRef.current?.navigate('SingleDesignRedirect', {
+            designId,
+          });
+        }
+      }
+    });
+
+    // Opened from quit state
+    messaging()
+      .getInitialNotification()
+      .then(remoteMessage => {
+        if (remoteMessage?.data?.type === 'like') {
+          const designId = remoteMessage.data.designId;
+          if (designId) {
+            navigationRef.current?.navigate('SingleDesign', {designId});
+          }
+        }
+      });
+
+    return unsubscribe;
+  }, []);
+  useEffect(() => {
+    const unsubscribe = messaging().onMessage(async remoteMessage => {
+      console.log('📨 Foreground FCM:', remoteMessage);
+      await notifee.displayNotification({
+        title: remoteMessage.notification?.title,
+        body: remoteMessage.notification?.body,
+        android: {
+          channelId: 'default',
+        },
+      });
+    });
+
+    return unsubscribe;
+  }, []);
 
   if (!isContextReady) return <Spinner />;
 

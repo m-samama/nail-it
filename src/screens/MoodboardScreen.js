@@ -17,6 +17,7 @@ import Header from '../components/Header';
 import {UserContext} from '../context/UserContext';
 
 const MoodboardScreen = () => {
+  const [error, setError] = useState(null);
   const [selectedImages, setSelectedImages] = useState([]);
   const [title, setTitle] = useState('');
   const [colorSwatches, setColorSwatches] = useState([]);
@@ -27,9 +28,17 @@ const MoodboardScreen = () => {
 
   const saveMoodboard = useCallback(async () => {
     if (!auth().currentUser || !user) return Alert.alert('Please log in');
-    if (selectedImages.length < 5 || !title)
-      return Alert.alert('Add 5 images and a title');
+    if (!title.trim()) {
+      setError('Please enter a title.');
+      return;
+    }
 
+    if (selectedImages.filter(Boolean).length < 5) {
+      setError('Please select 5 images.');
+      return;
+    }
+
+    setError(null); // clear previous error
     setUploading(true);
     try {
       const uri = await viewShotRef.current.capture();
@@ -66,8 +75,8 @@ const MoodboardScreen = () => {
       <Header />
       <ScrollView contentContainerStyle={styles.container}>
         <StatusBar barStyle="dark-content" backgroundColor="#fff" />
-
         <View style={styles.previewContainer}>
+          {error && <Text style={styles.errorText}>{error}</Text>}
           <ViewShot ref={viewShotRef} options={{format: 'jpg', quality: 0.95}}>
             <View style={styles.solidWhiteWrapper}>
               <EarthyElegance
@@ -79,21 +88,20 @@ const MoodboardScreen = () => {
                 setColors={setColorSwatches}
                 colorPickerIndex={colorPickerIndex}
                 setColorPickerIndex={setColorPickerIndex}
+                error={error}
               />
             </View>
           </ViewShot>
         </View>
 
-        {selectedImages.length === 5 && title && (
-          <TouchableOpacity
-            style={[styles.saveButton, uploading && {opacity: 0.6}]}
-            onPress={saveMoodboard}
-            disabled={uploading}>
-            <Text style={styles.saveText}>
-              {uploading ? 'Saving...' : 'Save to Profile'}
-            </Text>
-          </TouchableOpacity>
-        )}
+        <TouchableOpacity
+          style={[styles.saveButton, uploading && {opacity: 0.6}]}
+          onPress={saveMoodboard}
+          disabled={uploading}>
+          <Text style={styles.saveText}>
+            {uploading ? 'Saving...' : 'Save to Profile'}
+          </Text>
+        </TouchableOpacity>
       </ScrollView>
     </>
   );
@@ -129,5 +137,12 @@ const styles = StyleSheet.create({
     padding: 0,
     margin: 0,
     borderRadius: 0,
+  },
+  errorText: {
+    color: 'red',
+    fontSize: 14,
+    marginBottom: 8,
+    textAlign: 'center',
+    fontWeight: 700,
   },
 });

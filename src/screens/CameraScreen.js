@@ -551,7 +551,7 @@ const styles = StyleSheet.create({
   },
   filterLabel: {
     color: 'white',
-    fontSize: 8,
+    fontSize: 12,
     textAlign: 'center',
     marginTop: 4,
     maxWidth: 60,
@@ -577,7 +577,7 @@ const styles = StyleSheet.create({
   flatListWrapper: {
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: 20,
+    marginTop: 10,
   },
   modalOverlay: {
     position: 'absolute',

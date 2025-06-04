@@ -152,7 +152,7 @@ const generalStyles = StyleSheet.create({
     fontSize: 28,
   },
   titleHeaderSmall: {fontSize: 24},
-  titleHeaderSmallest: {fontSize: 14},
+  titleHeaderSmallest: {fontSize: 20, marginStart: 10, fontWeight: 400},
   instructions: {
     fontSize: 26,
     fontWeight: 300,

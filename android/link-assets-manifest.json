@@ -1,4 +1,29 @@
 {
   "migIndex": 1,
-  "data": []
+  "data": [
+    {
+      "path": "src/assets/fonts/GreatVibes-Regular.ttf",
+      "sha1": "9b472a4e6d606f46bcaa915d4b8ce59e10e2624a"
+    },
+    {
+      "path": "src/assets/fonts/NotoSans-Bold.ttf",
+      "sha1": "f8cf24af38582b20f908f462d6c270c4f39157ca"
+    },
+    {
+      "path": "src/assets/fonts/NotoSans-Italic.ttf",
+      "sha1": "716d03e49a77df00cd0b6af541a90410369e9d7d"
+    },
+    {
+      "path": "src/assets/fonts/NotoSans-Regular.ttf",
+      "sha1": "f04a504e2078d6c01b3bf453c0d18c4f77c2133b"
+    },
+    {
+      "path": "src/assets/fonts/NotoSans-Thin.ttf",
+      "sha1": "ce3d640fa3969d374838791a596daacdf07f559b"
+    },
+    {
+      "path": "src/assets/fonts/PlaywriteDKLoopet-Regular.ttf",
+      "sha1": "999aa4cba326ec5d01cd4e1efdeb91eb38e48bd9"
+    }
+  ]
 }

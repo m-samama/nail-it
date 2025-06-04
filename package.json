@@ -39,6 +39,7 @@
     "i18next": "^25.1.2",
     "i18next-browser-languagedetector": "^8.1.0",
     "i18next-http-backend": "^3.0.2",
+    "notifee": "^0.0.1",
     "onnxruntime-react-native": "^1.21.0",
     "react": "19.0.0",
     "react-i18next": "^15.5.1",

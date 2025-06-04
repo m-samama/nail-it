@@ -37,13 +37,13 @@ import {Dimensions} from 'react-native';
 const screenHeight = Dimensions.get('window').height;
 
 const SingleDesignScreen = ({route, navigation}) => {
-  const {design} = route.params || {};
+  const {design: initialDesign, designId} = route.params || {};
   const {user} = useContext(UserContext);
   const [relatedDesigns, setRelatedDesigns] = useState([]);
   const [downloading, setDownloading] = useState(false);
   const [isLiked, setIsLiked] = useState(false);
-  const [likesCount, setLikesCount] = useState(design.likes);
-  const [currentDesign, setCurrentDesign] = useState(design);
+  const [currentDesign, setCurrentDesign] = useState(initialDesign || null);
+  const [likesCount, setLikesCount] = useState(initialDesign?.likes || 0);
   const {t} = useTranslation();
   const lastTap = useRef(null);
   const heartScale = useRef(new Animated.Value(0)).current;
@@ -84,55 +84,75 @@ const SingleDesignScreen = ({route, navigation}) => {
   };
 
   useEffect(() => {
-    const prefetchImage = Image.prefetch(design.imageUrl);
+    const loadDesignIfNeeded = async () => {
+      let designToUse = initialDesign;
 
-    const saveViewedDesign = async () => {
-      try {
-        const userId = user.id;
-        const viewedRef = firestore()
-          .collection('users')
-          .doc(userId)
-          .collection('viewedDesigns')
-          .doc(design.id);
-        const doc = await viewedRef.get();
-        if (!doc.exists) {
-          await viewedRef.set({
-            designId: design.id,
-            viewedAt: firestore.FieldValue.serverTimestamp(),
-          });
+      if (!designToUse && designId) {
+        try {
+          const fetched = await getDesignById(designId);
+          if (fetched) {
+            setCurrentDesign(fetched);
+            setLikesCount(fetched.likes);
+            designToUse = fetched;
+          }
+        } catch (err) {
+          console.error('Failed to fetch design by ID:', err);
         }
-      } catch (err) {
-        console.error('Error saving viewed design:', err);
       }
-    };
 
-    const fetchUpdatedDesign = async () => {
-      try {
-        const updated = await getDesignById(design.id);
-        if (updated) {
-          setCurrentDesign(updated);
-          setIsLiked(updated.likedBy?.includes(user.id));
-          setLikesCount(updated.likes);
+      if (!designToUse) return;
+
+      Image.prefetch(designToUse.imageUrl);
+
+      const saveViewedDesign = async () => {
+        try {
+          const userId = user.id;
+          const viewedRef = firestore()
+            .collection('users')
+            .doc(userId)
+            .collection('viewedDesigns')
+            .doc(designToUse.id);
+          const doc = await viewedRef.get();
+          if (!doc.exists) {
+            await viewedRef.set({
+              designId: designToUse.id,
+              viewedAt: firestore.FieldValue.serverTimestamp(),
+            });
+          }
+        } catch (err) {
+          console.error('Error saving viewed design:', err);
         }
-      } catch (error) {
-        console.error('Error fetching updated design:', error);
-      }
+      };
+
+      const fetchUpdatedDesign = async () => {
+        try {
+          const updated = await getDesignById(designToUse.id);
+          if (updated) {
+            setCurrentDesign(updated);
+            setIsLiked(updated.likedBy?.includes(user.id));
+            setLikesCount(updated.likes);
+          }
+        } catch (error) {
+          console.error('Error fetching updated design:', error);
+        }
+      };
+
+      const fetchRelatedDesigns = async () => {
+        const all = await getDesigns();
+        const filtered = all.filter(
+          item => item.id !== designToUse.id && !item.private,
+        );
+        setRelatedDesigns(filtered.slice(0, 6));
+        filtered.slice(0, 6).forEach(d => Image.prefetch(d.imageUrl));
+      };
+
+      await fetchUpdatedDesign();
+      await fetchRelatedDesigns();
+      await saveViewedDesign();
     };
 
-    const fetchRelatedDesigns = async () => {
-      const all = await getDesigns();
-      const filtered = all.filter(
-        item => item.id !== design.id && !item.private,
-      );
-      setRelatedDesigns(filtered.slice(0, 6));
-      filtered.slice(0, 6).forEach(d => Image.prefetch(d.imageUrl));
-    };
-
-    fetchUpdatedDesign();
-    fetchRelatedDesigns();
-    saveViewedDesign();
-    return () => prefetchImage.cancel && prefetchImage.cancel();
-  }, []);
+    loadDesignIfNeeded();
+  }, [designId, initialDesign]);
 
   const shareDesign = async design => {
     try {
