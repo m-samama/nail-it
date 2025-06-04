@@ -109,7 +109,7 @@ const UserDetailsScreen = ({route, navigation}) => {
         email,
         ...userData,
       });
-
+      navigation.navigate('Instructions');
       alert('Signed up successfully!');
     } catch (error) {
       console.error('🔥 Sign-up error:', error);

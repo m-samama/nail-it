@@ -116,7 +116,7 @@ const HomeScreen = ({navigation}) => {
     if (!hasCheckedInstructions.current && user && !user.hasSeenInstructions) {
       hasCheckedInstructions.current = true;
       setTimeout(() => {
-        navigation.replace('Instructions');
+        navigation.navigate('Instructions');
       }, 100);
     }
   }, [user]);

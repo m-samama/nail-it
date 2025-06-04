@@ -15,8 +15,8 @@ const NotificationScreen = () => {
   const [refreshing, setRefreshing] = useState(false);
   const {setUser} = useContext(UserContext);
   const fullSignOut = async () => {
-    await GoogleSignin.revokeAccess(); // <- important
-    await GoogleSignin.signOut();
+    // await GoogleSignin.revokeAccess(); // <- important
+    // await GoogleSignin.signOut();
     await auth().signOut();
     setUser(null);
   };
