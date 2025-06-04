@@ -22,7 +22,11 @@ import {Camera, useCameraDevices} from 'react-native-vision-camera';
 import {useFrameProcessor} from 'react-native-vision-camera';
 import {runOnJS} from 'react-native-reanimated';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
-import {getFiltersByType} from '../utils/firestore';
+import {
+  getDesignFilters,
+  getDesigns,
+  getFiltersByType,
+} from '../utils/firestore';
 import {useTranslation} from 'react-i18next';
 import {getTextStyle} from '../utils/locale';
 import AdModal from '../components/AdModal';
@@ -44,7 +48,6 @@ const CameraScreen = () => {
     resumeCallbackRef,
   } = useContext(ARContext);
   const cameraRef = useRef(null);
-  const viewShotRef = useRef(null);
   const [hasPermission, setHasPermission] = useState(false);
   const [selectedDevice, setSelectedDevice] = useState(null);
   const [activeTab, setActiveTab] = useState(null);
@@ -191,16 +194,22 @@ const CameraScreen = () => {
         setFilters([]);
       } else {
         setActiveTab(tab);
-        const fetchedFilters = await getFiltersByType(tab);
+        let data = [];
 
-        // Prefetch images for performance
-        fetchedFilters.forEach(filter => {
-          if (filter.imageURL) {
-            Image.prefetch(filter.imageURL);
+        if (tab === 'inspiration') {
+          data = await getDesignFilters();
+          console.log(data);
+        } else {
+          data = await getFiltersByType(tab);
+        }
+
+        data.forEach(item => {
+          if (item.imageUrl) {
+            Image.prefetch(item.imageUrl);
           }
         });
 
-        setFilters(fetchedFilters);
+        setFilters(data);
       }
     },
     [activeTab],
@@ -265,15 +274,18 @@ const CameraScreen = () => {
                 }
               }}>
               <Image
-                source={{uri: item.imageURL, cache: 'force-cache'}}
-                style={styles.filterImage}
+                source={{uri: item.imageUrl, cache: 'force-cache'}}
+                style={[
+                  styles.filterImage,
+                  activeTab === 'inspiration' && styles.designImage,
+                ]}
               />
 
               <Text
                 style={[styles.filterLabel, getTextStyle()]}
                 numberOfLines={2}
                 ellipsizeMode="tail">
-                {item.name}
+                {activeTab === 'color' && item.name}
               </Text>
             </TouchableOpacity>
           )}
@@ -348,10 +360,6 @@ const CameraScreen = () => {
             </TouchableOpacity>
           </>
         ) : (
-          // <ViewShot
-          //   ref={viewShotRef}
-          //   options={{format: 'jpg', quality: 0.9, result: 'data-uri'}}
-          //   style={StyleSheet.absoluteFill}>
           <>
             <Camera
               ref={cameraRef}
@@ -537,17 +545,19 @@ const styles = StyleSheet.create({
   filterItem: {
     alignItems: 'center',
     justifyContent: 'center',
+    flexDirection: 'column',
     width: 60,
     marginHorizontal: 5,
   },
   filterLabel: {
     color: 'white',
-    fontSize: 12,
+    fontSize: 8,
     textAlign: 'center',
     marginTop: 4,
     maxWidth: 60,
     lineHeight: 11,
     height: 35,
+    // flexWrap: 'hidden',
   },
 
   filterImage: {
@@ -563,6 +573,7 @@ const styles = StyleSheet.create({
     shadowRadius: 10,
     elevation: 12, // Android
   },
+  designImage: {width: 65, height: 80, borderRadius: 0, borderWidth: 0},
   flatListWrapper: {
     alignItems: 'center',
     justifyContent: 'center',
@@ -624,14 +635,14 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '600',
   },
-  brandsWrapper: {height: '100%'},
+  brandsWrapper: {},
   brandPill: {
     paddingHorizontal: 12,
     borderRadius: 20,
     marginRight: 8,
     backgroundColor: 'white',
     textAlign: 'center',
-    paddingVertical: 5,
+    height: '100%',
   },
   brandText: {
     color: 'black',

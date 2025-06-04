@@ -322,6 +322,20 @@ export const getFiltersByType = async type => {
   }
 };
 
+export const getDesignFilters = async () => {
+  try {
+    const snap = await db
+      .collection('designs')
+      .limit(10)
+      .orderBy('createdAt', 'desc')
+      .get();
+    return snap.docs.map(doc => ({id: doc.id, ...doc.data()}));
+  } catch (error) {
+    console.error('Error fetching designs:', error);
+    return [];
+  }
+};
+
 // ---------------------------- MOODBOARDS ----------------------------
 
 export const getMoodboardTemplates = async () => {

@@ -147,6 +147,7 @@ const Header = ({isFollowing, onFollowToggle, previousScreen}) => {
         setHeaderStyle([
           generalStyles.title,
           generalStyles.titleHeader,
+          generalStyles.titleHeaderSmallest,
           getTextStyle(),
         ]);
         setHeaderIcon(backIcon);

@@ -169,9 +169,11 @@ const SingleDesignScreen = ({route, navigation}) => {
             source={{uri: item.imageUrl, cache: 'force-cache'}}
             style={styles.relatedImage}
           />
-          <View style={styles.imageIconContainer}>
+          <TouchableOpacity
+            style={styles.imageIconContainer}
+            onPress={() => navigation.navigate('ARScreen')}>
             <AppIcon iconSource={cameraIcon} size={20} color={'#C85D7C'} />
-          </View>
+          </TouchableOpacity>
         </View>
       </TouchableOpacity>
     ),
@@ -208,11 +210,14 @@ const SingleDesignScreen = ({route, navigation}) => {
                   source={{uri: currentDesign.imageUrl, cache: 'force-cache'}}
                   style={styles.image}>
                   <View style={styles.mainIconContainer}>
-                    <AppIcon
-                      iconSource={cameraIcon}
-                      style={styles.imageIcon}
-                      color={'white'}
-                    />
+                    <TouchableOpacity
+                      onPress={() => navigation.navigate('ARScreen')}>
+                      <AppIcon
+                        iconSource={cameraIcon}
+                        style={styles.imageIcon}
+                        color={'white'}
+                      />
+                    </TouchableOpacity>
                   </View>
                   <Animated.Image
                     source={filledHeartIcon}

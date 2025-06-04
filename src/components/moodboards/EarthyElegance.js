@@ -27,7 +27,13 @@ const EarthyEleganceEditor = ({
   colorPickerIndex,
   setColorPickerIndex,
 }) => {
-  const placeholders = ['Bag', 'Nails', 'Clothes', 'Shoes', 'Clothes'];
+  const placeholders = [
+    'Accessories',
+    'Nails',
+    'Clothes',
+    'Shoes',
+    'Accessories',
+  ];
 
   const pickImage = index => {
     launchImageLibrary({mediaType: 'photo'}, response => {
