@@ -1,33 +1,42 @@
-// src/context/UserContext.js
 import React, {createContext, useState, useEffect} from 'react';
 import auth from '@react-native-firebase/auth';
-import {getUserById} from '../utils/firestore';
+import firestore from '@react-native-firebase/firestore';
 import {I18nManager} from 'react-native';
 import i18n from '../i18n/i18n';
+import {getUserById} from '../utils/firestore';
 import {getAndStoreFcmToken} from '../utils/getAndStoreFcmToken';
-import messaging from '@react-native-firebase/messaging';
-import firestore from '@react-native-firebase/firestore';
 
 export const UserContext = createContext();
 
 const UserProvider = ({children}) => {
   const [user, setUser] = useState(null);
-  const [isContextReady, setIsContextReady] = useState(false);
+  const [authState, setAuthState] = useState('loading'); // 'loading' | 'unauthenticated' | 'authenticated'
 
   useEffect(() => {
     const unsubscribe = auth().onAuthStateChanged(async firebaseUser => {
       if (!firebaseUser) {
         setUser(null);
-        setIsContextReady(true);
+        setAuthState('unauthenticated');
         return;
       }
 
       try {
         const userDoc = await getUserById(firebaseUser.uid);
-        if (userDoc) {
-          setUser(userDoc);
 
-          // ✅ Set i18n language + RTL here
+        const isValid =
+          userDoc &&
+          typeof userDoc.userName === 'string' &&
+          typeof userDoc.userType === 'string' &&
+          typeof userDoc.language === 'string';
+
+        if (isValid) {
+          setUser({
+            id: firebaseUser.uid,
+            email: firebaseUser.email,
+            ...userDoc,
+          });
+          setAuthState('authenticated');
+
           const lang = userDoc.language || 'en';
           i18n.changeLanguage(lang);
 
@@ -36,30 +45,26 @@ const UserProvider = ({children}) => {
           } else if (lang !== 'he' && I18nManager.isRTL) {
             await I18nManager.forceRTL(false);
           }
-          await getAndStoreFcmToken(userDoc.id);
+
+          await getAndStoreFcmToken(firebaseUser.uid);
+        } else {
+          // Don't authenticate if doc is missing or invalid
+          setUser(null);
+          setAuthState('unauthenticated');
+          await auth().signOut(); // optional but clean
         }
-      } catch (error) {
-        console.error('Failed to load user context:', error);
-      }
-
-      setIsContextReady(true);
-    });
-
-    return () => unsubscribe();
-  }, []);
-  useEffect(() => {
-    const unsubscribe = messaging().onTokenRefresh(token => {
-      if (user?.id) {
-        firestore().collection('users').doc(user.id).update({fcmToken: token});
-        console.log('🔄 FCM token refreshed and updated');
+      } catch (err) {
+        console.error('UserContext error:', err);
+        setUser(null);
+        setAuthState('unauthenticated');
       }
     });
 
     return unsubscribe;
-  }, [user?.id]);
+  }, []);
 
   return (
-    <UserContext.Provider value={{user, setUser, isContextReady}}>
+    <UserContext.Provider value={{user, setUser, authState}}>
       {children}
     </UserContext.Provider>
   );

@@ -1,7 +1,7 @@
 import './src/i18n/i18n';
 import {I18nextProvider} from 'react-i18next';
 import i18n from './src/i18n/i18n';
-import React, {useContext, useEffect, useState} from 'react';
+import React, {useContext, useEffect} from 'react';
 import {NavigationContainer} from '@react-navigation/native';
 import {createNativeStackNavigator} from '@react-navigation/native-stack';
 import LoginScreen from './src/screens/LoginScreen';
@@ -27,29 +27,30 @@ import SplashScreen from './src/screens/SplashScreen';
 import {requestNotificationPermission} from './src/utils/notifications';
 import messaging from '@react-native-firebase/messaging';
 import notifee from '@notifee/react-native';
+import WebViewScreen from './src/screens/WebViewScreen';
+
 const Stack = createNativeStackNavigator();
 
 const App = () => {
-  const {user, isContextReady} = useContext(UserContext);
+  const {authState, user} = useContext(UserContext);
   const {setIsOnARScreen} = useContext(ARContext);
 
-  const getActiveRouteName = state => {
-    const route = state.routes[state.index];
-    if (route.state) {
-      return getActiveRouteName(route.state);
-    }
-    return route.name;
-  };
-
   const handleNavStateChange = state => {
+    const getActiveRouteName = navState => {
+      const route = navState.routes[navState.index];
+      return route.state ? getActiveRouteName(route.state) : route.name;
+    };
     const current = getActiveRouteName(state);
     setIsOnARScreen(current === 'ARScreen');
   };
+
   useEffect(() => {
     requestNotificationPermission();
   }, []);
+
   useEffect(() => {
-    // Opened from background
+    if (authState !== 'authenticated') return;
+
     const unsubscribe = messaging().onNotificationOpenedApp(remoteMessage => {
       if (remoteMessage?.data?.type === 'like') {
         const designId = remoteMessage.data.designId;
@@ -61,7 +62,6 @@ const App = () => {
       }
     });
 
-    // Opened from quit state
     messaging()
       .getInitialNotification()
       .then(remoteMessage => {
@@ -74,33 +74,29 @@ const App = () => {
       });
 
     return unsubscribe;
-  }, []);
+  }, [authState]);
+
   useEffect(() => {
     const unsubscribe = messaging().onMessage(async remoteMessage => {
       console.log('📨 Foreground FCM:', remoteMessage);
       await notifee.displayNotification({
         title: remoteMessage.notification?.title,
         body: remoteMessage.notification?.body,
-        android: {
-          channelId: 'default',
-        },
+        android: {channelId: 'default'},
       });
     });
 
     return unsubscribe;
   }, []);
 
-  if (!isContextReady) return <Spinner />;
+  if (authState === 'loading') return <Spinner />;
 
   return (
     <NavigationContainer
       ref={navigationRef}
       onStateChange={handleNavStateChange}>
       <Stack.Navigator screenOptions={{headerShown: false, animation: 'fade'}}>
-        {!isContextReady ? (
-          // 🔥 Show splash screen while bootstrapping
-          <Stack.Screen name="Splash" component={SplashScreen} />
-        ) : !user ? (
+        {authState === 'unauthenticated' && (
           <>
             <Stack.Screen name="Welcome" component={WelcomeScreen} />
             <Stack.Screen name="Login" component={LoginScreen} />
@@ -110,8 +106,11 @@ const App = () => {
               name="ForgotPassword"
               component={ForgotPasswordScreen}
             />
+            <Stack.Screen name="WebView" component={WebViewScreen} />
           </>
-        ) : (
+        )}
+
+        {authState === 'authenticated' && (
           <>
             <Stack.Screen name="Main" component={MainTabs} />
             <Stack.Screen name="Instructions" component={InstructionsScreen} />
@@ -125,6 +124,7 @@ const App = () => {
               name="UploadPreview"
               component={UploadPreviewScreen}
             />
+            <Stack.Screen name="WebView" component={WebViewScreen} />
           </>
         )}
       </Stack.Navigator>

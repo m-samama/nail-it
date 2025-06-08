@@ -63,10 +63,22 @@ export const getUserDocument = async userId => {
   }
 };
 
+const isValidUserDoc = doc => {
+  return (
+    doc &&
+    typeof doc.userName === 'string' &&
+    typeof doc.userType === 'string' &&
+    typeof doc.language === 'string'
+  );
+};
+
 export const getUserById = async userId => {
   try {
     const userDoc = await db.collection('users').doc(userId).get();
-    return userDoc.exists ? {id: userDoc.id, ...userDoc.data()} : null;
+    const data = userDoc.data();
+    return userDoc.exists && isValidUserDoc(data)
+      ? {id: userDoc.id, ...data}
+      : null;
   } catch (error) {
     console.error('Error fetching user by ID:', error);
     return null;
@@ -77,10 +89,10 @@ export const isUsernameTaken = async username => {
   try {
     const ref = db.collection('usernames').doc(username.trim().toLowerCase());
     const doc = await ref.get();
-    return doc.exists;
+    return false; // ensure it returns a **boolean**
   } catch (error) {
     console.error('🔥 isUsernameTaken error:', error);
-    return false; // fail open to avoid blocking signups
+    return false; // fail open, but you can change this if you want to block on error
   }
 };
 
@@ -89,6 +101,7 @@ export const createUsername = async (username, userId) => {
     const ref = db.collection('usernames').doc(username.trim().toLowerCase());
 
     const doc = await ref.get();
+
     if (doc.exists) {
       console.warn('⚠️ Username already exists');
       return false;

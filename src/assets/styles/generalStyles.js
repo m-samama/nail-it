@@ -154,7 +154,7 @@ const generalStyles = StyleSheet.create({
   titleHeaderSmall: {fontSize: 24},
   titleHeaderSmallest: {fontSize: 20, marginStart: 10, fontWeight: 400},
   instructions: {
-    fontSize: 26,
+    fontSize: 24,
     fontWeight: 300,
     textAlign: 'center',
   },

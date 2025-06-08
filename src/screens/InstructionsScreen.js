@@ -83,7 +83,6 @@ const InstructionsScreen = ({navigation}) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    marginTop: 32,
   },
   topContainer: {
     flex: 0.5,
@@ -95,6 +94,9 @@ const styles = StyleSheet.create({
   bottomContainer: {
     flex: 0.5,
     paddingHorizontal: 20,
+    textAlign: 'center',
+    alignItems: 'center',
+    justifyContent: 'flex-start',
   },
 });
 

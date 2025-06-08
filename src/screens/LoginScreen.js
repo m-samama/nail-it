@@ -15,16 +15,16 @@ import googleIcon from '../assets/icons/google.png';
 import appleIcon from '../assets/icons/apple.png';
 import facebookIcon from '../assets/icons/facebook.png';
 import passwordIcon from '../assets/icons/password.png';
+import backIcon from '../assets/icons/backIcon.png';
 import {auth} from '../firebase';
 import {UserContext} from '../context/UserContext';
 import generalStyles from '../assets/styles/generalStyles';
 import {getUserDocument} from '../utils/firestore';
 import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
-import {loginWithGoogle} from '../utils/auth'; // ✅ Import Google login function
-import {validate as validateEmail} from 'email-validator';
-import backIcon from '../assets/icons/backIcon.png';
+import {loginWithGoogle} from '../utils/auth';
 import {useNavigation} from '@react-navigation/native';
 import i18n from '../i18n/i18n';
+
 const LoginScreen = ({navigation}) => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -33,10 +33,8 @@ const LoginScreen = ({navigation}) => {
   const [loading, setLoading] = useState(false);
   const nav = useNavigation();
 
-  // 🔹 Handle Email/Password Login
   const handleLogin = async () => {
     setLoading(true);
-
     if (!email || !password) {
       Alert.alert('Missing Fields', 'Please enter both email and password.');
       setLoading(false);
@@ -49,78 +47,81 @@ const LoginScreen = ({navigation}) => {
         password,
       );
       const authUser = userCredential.user;
-
       const docData = await getUserDocument(authUser.uid);
-      const lang = docData?.language || 'en';
 
-      // Set language in i18n
+      if (!docData) {
+        navigation.reset({
+          index: 0,
+          routes: [
+            {
+              name: 'UserDetails',
+              params: {
+                name: authUser.displayName || '',
+                email: authUser.email,
+                profileImage: authUser.photoURL || '',
+                isSocial: false,
+                uid: authUser.uid,
+              },
+            },
+          ],
+        });
+        return;
+      }
+
+      const lang = docData.language || 'en';
       i18n.changeLanguage(lang);
-
-      // Handle RTL layout
       const shouldBeRTL = lang === 'he';
       if (I18nManager.isRTL !== shouldBeRTL) {
         I18nManager.forceRTL(shouldBeRTL);
         I18nManager.allowRTL(shouldBeRTL);
-        console.warn(
-          `App needs reload to apply ${
-            shouldBeRTL ? 'RTL' : 'LTR'
-          } layout. Restart manually.`,
-        );
       }
 
-      setUser({
-        id: authUser.uid,
-        email: authUser.email,
-        ...docData,
-      });
-
+      setUser({uid: authUser.uid, email: authUser.email, ...docData});
       Alert.alert('Success', 'Logged in successfully!');
     } catch (error) {
       console.log(error);
       Alert.alert('Error', error.message);
     }
-
     setLoading(false);
   };
 
-  // 🔹 Handle Google Login
   const handleGoogleLogin = async () => {
     setLoading(true);
     try {
       const {firebaseUser, userDoc} = await loginWithGoogle();
-      if (!userDoc) {
-        console.log('entered ');
-        setUser(null);
-        // First time login → redirect to UserDetailsScreen
-        navigation.navigate('UserDetails', {
-          name: firebaseUser.displayName || '',
-          email: firebaseUser.email,
-          profileImage: firebaseUser.photoURL,
-          isSocial: true, // flag for logic difference
+      const uid = firebaseUser.uid;
+
+      if (!userDoc?.userName) {
+        navigation.reset({
+          index: 0,
+          routes: [
+            {
+              name: 'UserDetails',
+              params: {
+                name: firebaseUser.displayName || '',
+                email: firebaseUser.email,
+                profileImage: firebaseUser.photoURL || '',
+                isSocial: true,
+                uid,
+              },
+            },
+          ],
         });
         return;
       }
 
-      const lang = userDoc?.language || 'en';
+      const lang = userDoc.language || 'en';
       i18n.changeLanguage(lang);
-
       const shouldBeRTL = lang === 'he';
       if (I18nManager.isRTL !== shouldBeRTL) {
         I18nManager.forceRTL(shouldBeRTL);
         I18nManager.allowRTL(shouldBeRTL);
-        console.warn(
-          `App needs reload to apply ${shouldBeRTL ? 'RTL' : 'LTR'} layout.`,
-        );
       }
 
-      // setUser({
-      //   id: firebaseUser.uid,
-      //   email: firebaseUser.email,
-      //   ...userDoc,
-      // });
-
+      setUser({uid, email: firebaseUser.email, ...userDoc});
       Alert.alert('Success', 'Logged in successfully!');
     } catch (error) {
+      console.log('Google login error:', error);
       Alert.alert('Error', error.message || 'Google login failed');
     }
     setLoading(false);
@@ -141,7 +142,6 @@ const LoginScreen = ({navigation}) => {
           <Text style={[generalStyles.title, styles.headerText]}>Login</Text>
         </View>
 
-        {/* Social Login Buttons */}
         <TouchableOpacity
           style={[
             generalStyles.button,
@@ -187,6 +187,7 @@ const LoginScreen = ({navigation}) => {
             </View>
           </TouchableOpacity>
         )}
+
         <View style={[generalStyles.inputContainer, generalStyles.marginTopMD]}>
           <AppIcon iconSource={hashIcon} color={'black'} size={20} />
           <TextInput
@@ -201,7 +202,6 @@ const LoginScreen = ({navigation}) => {
           />
         </View>
 
-        {/* Password Input */}
         <View style={[generalStyles.inputContainer, generalStyles.marginTopSM]}>
           <AppIcon iconSource={passwordIcon} color={'black'} size={20} />
           <TextInput
@@ -217,7 +217,6 @@ const LoginScreen = ({navigation}) => {
           />
         </View>
 
-        {/* Login Button */}
         <TouchableOpacity
           style={[
             generalStyles.button,
@@ -233,7 +232,6 @@ const LoginScreen = ({navigation}) => {
           </Text>
         </TouchableOpacity>
 
-        {/* Forgot Password */}
         <Text
           style={styles.link}
           onPress={() => navigation.navigate('ForgotPassword')}>

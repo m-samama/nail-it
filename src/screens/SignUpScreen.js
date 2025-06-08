@@ -44,7 +44,13 @@ const SignUpScreen = ({navigation}) => {
       alert("Passwords don't match!");
       return;
     }
-    navigation.navigate('UserDetails', {name, email, password});
+    navigation.navigate('UserDetails', {
+      name,
+      email,
+      password,
+      isSocial: false,
+      profileImage: '',
+    });
   };
 
   return (
@@ -138,9 +144,10 @@ const SignUpScreen = ({navigation}) => {
               <Text style={styles.termsText}>I agree to the </Text>
               <TouchableOpacity
                 onPress={() =>
-                  Linking.openURL(
-                    'https://petervol27.github.io/nailit-legal/terms',
-                  )
+                  navigation.navigate('WebView', {
+                    url: 'https://petervol27.github.io/nailit-legal/terms',
+                    title: 'Terms & Conditions',
+                  })
                 }>
                 <Text style={styles.linkText}>Terms & Conditions</Text>
               </TouchableOpacity>

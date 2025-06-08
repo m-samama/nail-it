@@ -1,23 +1,22 @@
 import {auth} from '../firebase';
-import {getUserDocument, getUserById} from './firestore';
+import {getUserDocument} from './firestore';
 import {GoogleSignin} from '../firebase';
 import i18n from '../i18n/i18n';
 import {I18nManager} from 'react-native';
 import firestore from '@react-native-firebase/firestore';
 
+// ✅ Real-time auth state listener
 export const checkUserAuth = (setUser, setIsLoading) => {
   const unsubscribe = auth().onAuthStateChanged(async currentUser => {
-    if (currentUser) {
-      try {
+    try {
+      if (currentUser) {
         const docData = await getUserDocument(currentUser.uid);
 
         if (!docData) {
-          setUser(null); // 🔥 prevent app from thinking user is onboarded
-          setIsLoading(false);
+          setUser(null);
           return;
         }
 
-        // Proceed only if doc exists
         const lang = docData.language || 'en';
         i18n.changeLanguage(lang);
 
@@ -30,28 +29,26 @@ export const checkUserAuth = (setUser, setIsLoading) => {
           );
         }
 
-        setUser({
-          uid: currentUser.uid,
-          email: currentUser.email,
-          ...docData,
-        });
-      } catch (error) {
-        console.warn('🔥 Auth error:', error);
+        setUser({uid: currentUser.uid, email: currentUser.email, ...docData});
+      } else {
         i18n.changeLanguage('en');
         I18nManager.forceRTL(false);
         setUser(null);
       }
-    } else {
+    } catch (error) {
+      console.warn('🔥 Auth error:', error);
       i18n.changeLanguage('en');
       I18nManager.forceRTL(false);
       setUser(null);
+    } finally {
+      setIsLoading(false);
     }
-    setIsLoading(false);
   });
 
   return unsubscribe;
 };
 
+// ✅ Google login with fallback Firestore doc creation
 export const loginWithGoogle = async () => {
   try {
     await GoogleSignin.hasPlayServices();
@@ -61,70 +58,66 @@ export const loginWithGoogle = async () => {
 
     const googleCredential = auth.GoogleAuthProvider.credential(idToken);
     const signInResponse = await auth().signInWithCredential(googleCredential);
-    const {user} = signInResponse;
+    const firebaseUser = signInResponse.user;
 
-    // ✅ FIXED — use Firestore directly
-    const userDocSnap = await firestore()
-      .collection('users')
-      .doc(user.uid)
-      .get();
-    const userDoc = userDocSnap.exists ? userDocSnap.data() : null;
+    const userDocRef = firestore().collection('users').doc(firebaseUser.uid);
+    const userDocSnap = await userDocRef.get();
+    let userDoc = null;
 
-    return {firebaseUser: user, userDoc};
+    if (!userDocSnap.exists) {
+      userDoc = {
+        email: firebaseUser.email,
+        profileImage: firebaseUser.photoURL || '',
+        createdAt: firestore.FieldValue.serverTimestamp(),
+      };
+      await userDocRef.set(userDoc);
+    } else {
+      userDoc = userDocSnap.data();
+    }
+
+    return {firebaseUser, userDoc};
   } catch (error) {
-    console.error('❌ Google Sign-in Error:', JSON.stringify(error, null, 2));
+    console.error('❌ Google Sign-in Error:', error);
     throw new Error(
       error?.message || 'Google Sign-in failed. Please try again.',
     );
   }
 };
 
+// ✅ One-time auth check for splash/init
 export const initUserAuth = async () => {
   return new Promise(resolve => {
     const unsubscribe = auth().onAuthStateChanged(async currentUser => {
-      unsubscribe(); // we only want to run this once in splash
+      unsubscribe();
 
-      if (currentUser) {
-        try {
-          const docData = await getUserDocument(currentUser.uid);
-          console.log(`auth: ${docData}`);
-          if (!docData) {
-            resolve(null); // 🔥 critical
-            return;
-          }
-          const lang = docData?.language || 'en';
-
-          i18n.changeLanguage(lang);
-          const shouldBeRTL = lang === 'he';
-          if (I18nManager.isRTL !== shouldBeRTL) {
-            I18nManager.forceRTL(shouldBeRTL);
-            I18nManager.allowRTL(shouldBeRTL);
-
-            console.warn(
-              `App needs reload to apply ${
-                shouldBeRTL ? 'RTL' : 'LTR'
-              } layout.`,
-            );
-          }
-
-          resolve({
-            uid: currentUser.uid,
-            email: currentUser.email,
-            ...docData,
-          });
-        } catch (err) {
-          console.warn('🔥 Error fetching user doc:', err);
+      try {
+        if (!currentUser) {
           i18n.changeLanguage('en');
           I18nManager.forceRTL(false);
-          resolve({
-            uid: currentUser.uid,
-            email: currentUser.email,
-          });
+          return resolve(null);
         }
-      } else {
+
+        const docData = await getUserDocument(currentUser.uid);
+        if (!docData) return resolve(null);
+
+        const lang = docData?.language || 'en';
+        i18n.changeLanguage(lang);
+
+        const shouldBeRTL = lang === 'he';
+        if (I18nManager.isRTL !== shouldBeRTL) {
+          I18nManager.forceRTL(shouldBeRTL);
+          I18nManager.allowRTL(shouldBeRTL);
+          console.warn(
+            `App needs reload to apply ${shouldBeRTL ? 'RTL' : 'LTR'} layout.`,
+          );
+        }
+
+        resolve({uid: currentUser.uid, email: currentUser.email, ...docData});
+      } catch (err) {
+        console.warn('🔥 Error fetching user doc:', err);
         i18n.changeLanguage('en');
         I18nManager.forceRTL(false);
-        resolve(null);
+        resolve({uid: currentUser.uid, email: currentUser.email});
       }
     });
   });

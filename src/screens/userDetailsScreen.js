@@ -8,121 +8,103 @@ import {
   TextInput,
 } from 'react-native';
 import {auth} from '../firebase';
-import {COUNTRIES, LANGUAGES} from '../utils/constants';
+import {COUNTRIES} from '../utils/constants';
 import {UserContext} from '../context/UserContext';
 import generalStyles from '../assets/styles/generalStyles';
 import DropDownPicker from 'react-native-dropdown-picker';
 import firestore from '@react-native-firebase/firestore';
+import {isUsernameTaken} from '../utils/firestore';
 
 const UserDetailsScreen = ({route, navigation}) => {
   const {
-    name,
-    email,
+    name = '',
+    email = '',
     password = null,
     isSocial = false,
-    profileImage = false,
-  } = route.params;
+    profileImage = '',
+    uid = '',
+  } = route.params || {};
+
   const [type, setType] = useState('personal');
   const [country, setCountry] = useState('');
-  const [language, setLanguage] = useState('');
   const [username, setUsername] = useState('');
-
   const {setUser} = useContext(UserContext);
+
   const [countryOpen, setCountryOpen] = useState(false);
-  const [languageOpen, setLanguageOpen] = useState(false);
   const [countries, setCountries] = useState(
-    COUNTRIES.map(count => ({
-      label: count,
-      value: count,
-    })),
+    COUNTRIES.map(c => ({label: c, value: c})),
   );
 
-  const [languages, setLanguages] = useState(
-    LANGUAGES.map(lang => {
-      const [key, label] = Object.entries(lang)[0];
-      return {label, value: key};
-    }),
-  );
   const handleSignUp = async () => {
     if (!username || !country) {
-      alert('All fields required');
+      alert('All fields are required');
       return;
     }
 
     const trimmedUsername = username.trim().toLowerCase();
-    const isValidUsername = /^[a-z0-9_]+$/.test(trimmedUsername);
-
-    if (!isValidUsername) {
-      alert(
-        'Username can only contain lowercase English letters, numbers, and underscores.',
-      );
-      return;
-    }
-
-    const usernameSnap = await firestore()
-      .collection('usernames')
-      .doc(trimmedUsername)
-      .get();
-
-    if (usernameSnap.exists()) {
-      alert('Username already taken');
+    const isValid = /^[a-z0-9_]+$/.test(trimmedUsername);
+    if (!isValid) {
+      alert('Username must be a-z, 0-9, _ only');
       return;
     }
 
     try {
-      let userId;
+      if (!isSocial && (!email || !password)) {
+        throw new Error('Email and password required');
+      }
 
-      if (isSocial) {
-        const currentUser = auth().currentUser;
-        if (!currentUser) throw new Error('No authenticated user found');
-        userId = currentUser.uid;
-      } else {
+      let finalUid = uid; // Fallback for social login
+
+      if (!isSocial) {
         const userCredential = await auth().createUserWithEmailAndPassword(
           email,
           password,
         );
-        userId = userCredential.user.uid;
+        const user = userCredential.user;
+        await user.getIdToken(true);
+        await new Promise(resolve => setTimeout(resolve, 500));
+        finalUid = user.uid; // 🔥 This was missing!
       }
+
+      if (!finalUid) throw new Error('User ID missing');
+
+      const taken = await isUsernameTaken(trimmedUsername);
+      if (taken) {
+        alert('Username is already taken');
+        return;
+      }
+      console.log(finalUid);
 
       const userData = {
         name,
         type,
         country,
-        // language,
         userName: trimmedUsername,
         hasSeenInstructions: false,
-        profileImage: profileImage,
+        profileImage,
       };
+      console.log('👤 Auth UID:', auth().currentUser?.uid);
+      console.log('📦 Final UID:', finalUid);
 
-      const batch = firestore().batch();
-      const userRef = firestore().collection('users').doc(userId);
-      const usernameRef = firestore()
-        .collection('usernames')
-        .doc(trimmedUsername);
-
-      batch.set(userRef, userData);
-      batch.set(usernameRef, {uid: userId});
-      await batch.commit();
-
-      setUser({
-        id: userId,
-        email,
-        ...userData,
+      await firestore().runTransaction(async t => {
+        const userRef = firestore().collection('users').doc(finalUid);
+        const usernameRef = firestore()
+          .collection('usernames')
+          .doc(trimmedUsername);
+        t.set(userRef, userData, {merge: true});
+        t.set(usernameRef, {uid: finalUid});
       });
-      navigation.navigate('Instructions');
-      alert('Signed up successfully!');
-    } catch (error) {
-      console.error('🔥 Sign-up error:', error);
-      alert(error.message || 'Sign-up failed');
+
+      setUser({id: finalUid, email, ...userData});
+      navigation.reset({index: 0, routes: [{name: 'Instructions'}]});
+    } catch (err) {
+      console.error('🔥 Sign-up error:', err);
+      alert(err?.message || 'Signup failed');
     }
   };
 
   return (
-    <TouchableWithoutFeedback
-      onPress={() => {
-        setCountryOpen(false);
-        setLanguageOpen(false);
-      }}>
+    <TouchableWithoutFeedback onPress={() => setCountryOpen(false)}>
       <View style={styles.container}>
         <Text style={generalStyles.title}>Sign Up</Text>
         <Text
@@ -134,6 +116,7 @@ const UserDetailsScreen = ({route, navigation}) => {
           ]}>
           Are You
         </Text>
+
         <View
           style={[
             generalStyles.buttonContainer,
@@ -147,11 +130,7 @@ const UserDetailsScreen = ({route, navigation}) => {
               styles.option,
               type === 'personal' && styles.optionSelected,
             ]}
-            onPress={() => {
-              setType('personal');
-              setCountryOpen(false);
-              setLanguageOpen(false);
-            }}>
+            onPress={() => setType('personal')}>
             <Text
               style={[
                 styles.optionText,
@@ -160,6 +139,7 @@ const UserDetailsScreen = ({route, navigation}) => {
               Personal User
             </Text>
           </TouchableOpacity>
+
           <TouchableOpacity
             style={[
               generalStyles.button,
@@ -167,11 +147,7 @@ const UserDetailsScreen = ({route, navigation}) => {
               styles.option,
               type === 'professional' && styles.optionSelected,
             ]}
-            onPress={() => {
-              setType('professional');
-              setCountryOpen(false);
-              setLanguageOpen(false);
-            }}>
+            onPress={() => setType('professional')}>
             <Text
               style={[
                 styles.optionText,
@@ -181,6 +157,7 @@ const UserDetailsScreen = ({route, navigation}) => {
             </Text>
           </TouchableOpacity>
         </View>
+
         <Text
           style={[
             generalStyles.title,
@@ -189,7 +166,6 @@ const UserDetailsScreen = ({route, navigation}) => {
           ]}>
           Username
         </Text>
-
         <View style={[styles.dropdownWrapper, styles.textInput]}>
           <TextInput
             style={styles.dropdownInput}
@@ -200,6 +176,7 @@ const UserDetailsScreen = ({route, navigation}) => {
             autoCapitalize="none"
           />
         </View>
+
         <Text
           style={[
             generalStyles.title,
@@ -212,12 +189,7 @@ const UserDetailsScreen = ({route, navigation}) => {
           open={countryOpen}
           value={country}
           items={countries}
-          setOpen={open => {
-            setCountryOpen(open);
-            if (open) {
-              setLanguageOpen(false);
-            }
-          }}
+          setOpen={setCountryOpen}
           setValue={setCountry}
           setItems={setCountries}
           placeholder="Select your country"
@@ -225,50 +197,17 @@ const UserDetailsScreen = ({route, navigation}) => {
           dropDownContainerStyle={styles.dropdownContainer}
           textStyle={styles.dropdownText}
           containerStyle={[styles.dropdownWrapper, {zIndex: 1000}]}
-          closeOnBackPressed={true}
-          closeOnBlur={true}
+          closeOnBackPressed
+          closeOnBlur
         />
-        {/* We will later return here when languages are more than one  */}
-        {/* <Text
-          style={[
-            generalStyles.title,
-            generalStyles.titleSection,
-            generalStyles.marginBtmSM,
-          ]}>
-          Language
-        </Text> */}
-        {/* <DropDownPicker
-          open={languageOpen}
-          value={language}
-          items={languages}
-          setOpen={open => {
-            setLanguageOpen(open);
-            if (open) {
-              setCountryOpen(false);
-            }
-          }}
-          setValue={setLanguage}
-          setItems={setLanguages}
-          placeholder="Select your language"
-          style={[styles.dropdown, generalStyles.marginBtmLG]}
-          dropDownContainerStyle={styles.dropdownContainer}
-          textStyle={styles.dropdownText}
-          containerStyle={[styles.dropdownWrapper, {zIndex: 999}]}
-          closeOnBackPressed={true}
-          closeOnBlur={true}
-          dropDownDirection="BOTTOM"
-        /> */}
+
         <TouchableOpacity
           style={[
             generalStyles.button,
             generalStyles.smallestButton,
             generalStyles.buttonMain,
           ]}
-          onPress={() => {
-            setCountryOpen(false);
-            setLanguageOpen(false);
-            handleSignUp();
-          }}>
+          onPress={handleSignUp}>
           <Text style={generalStyles.buttonText}>Sign Up</Text>
         </TouchableOpacity>
       </View>
@@ -287,15 +226,11 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: 10,
   },
-
   option: {
     borderWidth: 1,
     borderColor: '#C85D7C',
-    color: '#C85D7C',
   },
-
   optionSelected: {
-    borderColor: '#C85D7C',
     backgroundColor: '#C85D7C',
   },
   optionText: {
@@ -305,14 +240,10 @@ const styles = StyleSheet.create({
   optionTextSelected: {
     color: '#fff',
   },
-
   dropdown: {
     width: '100%',
     height: 51,
     borderRadius: 25,
-    justifyContent: 'center',
-    alignItems: 'center',
-    alignSelf: 'center',
     borderColor: '#ccc',
     paddingStart: 20,
   },
@@ -326,19 +257,16 @@ const styles = StyleSheet.create({
   dropdownWrapper: {
     marginBottom: 15,
     width: '100%',
-    alignSelf: 'center',
   },
   textInput: {
     zIndex: 1001,
     borderWidth: 1,
-    color: '#868e96',
     borderRadius: 25,
     borderColor: '#ccc',
     backgroundColor: 'white',
     paddingStart: 20,
     height: 51,
     justifyContent: 'center',
-    alignItems: 'start',
   },
 });
 
