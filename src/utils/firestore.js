@@ -5,24 +5,9 @@ const db = firestore();
 
 // ---------------------------- USERS ----------------------------
 
-export const createUserDocument = async (uid, userData, trimmedUsername) => {
+export const createUserDocument = async (uid, userData) => {
   try {
-    const usernameRef = firestore()
-      .collection('usernames')
-      .doc(trimmedUsername);
-    const userRef = firestore().collection('users').doc(uid);
-
-    const taken = await usernameRef.get();
-    if (taken.exists) {
-      return {success: false, message: 'Username is already taken'};
-    }
-
-    // Fire both writes in parallel (no transaction = less permission errors)
-    await Promise.all([
-      userRef.set(userData, {merge: true}),
-      usernameRef.set({uid}),
-    ]);
-
+    await db.collection('users').doc(uid).set(userData, {merge: true});
     return {success: true};
   } catch (err) {
     console.error('❌ Firestore write error:', err);
@@ -89,25 +74,31 @@ export const isUsernameTaken = async username => {
   try {
     const ref = db.collection('usernames').doc(username.trim().toLowerCase());
     const doc = await ref.get();
-    return false; // ensure it returns a **boolean**
+    return doc.exists;
   } catch (error) {
     console.error('🔥 isUsernameTaken error:', error);
-    return false; // fail open, but you can change this if you want to block on error
+    return false; // fail open if error
   }
 };
 
 export const createUsername = async (username, userId) => {
+  console.log(userId);
   try {
-    const ref = db.collection('usernames').doc(username.trim().toLowerCase());
+    const docRef = db
+      .collection('usernames')
+      .doc(username.trim().toLowerCase());
+    const snapshot = await docRef.get();
 
-    const doc = await ref.get();
+    console.log('📦 snapshot.exists:', snapshot.exists());
+    console.log('📦 snapshot.data():', snapshot.data());
 
-    if (doc.exists) {
+    if (snapshot.exists()) {
       console.warn('⚠️ Username already exists');
       return false;
     }
 
-    await ref.set({uid: userId}); // use .set, not .create
+    await docRef.set({uid: userId});
+    console.log('✅ Username reserved successfully');
     return true;
   } catch (error) {
     console.error('🔥 createUsername error:', error);

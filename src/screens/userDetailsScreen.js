@@ -12,9 +12,8 @@ import {COUNTRIES} from '../utils/constants';
 import {UserContext} from '../context/UserContext';
 import generalStyles from '../assets/styles/generalStyles';
 import DropDownPicker from 'react-native-dropdown-picker';
-import firestore from '@react-native-firebase/firestore';
-import {isUsernameTaken} from '../utils/firestore';
-import {createUserDocument} from '../utils/firestore';
+import {createUsername, createUserDocument} from '../utils/firestore';
+
 const UserDetailsScreen = ({route, navigation}) => {
   const {
     name = '',
@@ -53,7 +52,7 @@ const UserDetailsScreen = ({route, navigation}) => {
         throw new Error('Email and password required');
       }
 
-      let finalUid = uid; // Fallback for social login
+      let finalUid = uid;
 
       if (!isSocial) {
         const userCredential = await auth().createUserWithEmailAndPassword(
@@ -63,18 +62,21 @@ const UserDetailsScreen = ({route, navigation}) => {
         const user = userCredential.user;
         await user.getIdToken(true);
         await new Promise(resolve => setTimeout(resolve, 500));
-        finalUid = user.uid; // 🔥 This was missing!
+        finalUid = user.uid;
       }
 
       if (!finalUid) throw new Error('User ID missing');
 
-      const taken = await isUsernameTaken(trimmedUsername);
-      if (taken) {
-        alert('Username is already taken');
+      // ✅ Attempt to claim username atomically
+      console.log('🚀 Attempting to reserve username...');
+
+      const reserved = await createUsername(trimmedUsername, finalUid);
+      if (!reserved) {
+        alert('Username already taken by someone else. Please try another.');
         return;
       }
-      console.log(finalUid);
 
+      // ✅ Proceed with user creation
       const userData = {
         name,
         type,
@@ -83,14 +85,8 @@ const UserDetailsScreen = ({route, navigation}) => {
         hasSeenInstructions: false,
         profileImage,
       };
-      console.log('👤 Auth UID:', auth().currentUser?.uid);
-      console.log('📦 Final UID:', finalUid);
 
-      const result = await createUserDocument(
-        finalUid,
-        userData,
-        trimmedUsername,
-      );
+      const result = await createUserDocument(finalUid, userData);
       if (!result.success) {
         alert(result.message || 'Failed to create user.');
         return;

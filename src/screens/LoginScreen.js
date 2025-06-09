@@ -92,20 +92,12 @@ const LoginScreen = ({navigation}) => {
       const uid = firebaseUser.uid;
 
       if (!userDoc?.userName) {
-        navigation.reset({
-          index: 0,
-          routes: [
-            {
-              name: 'UserDetails',
-              params: {
-                name: firebaseUser.displayName || '',
-                email: firebaseUser.email,
-                profileImage: firebaseUser.photoURL || '',
-                isSocial: true,
-                uid,
-              },
-            },
-          ],
+        navigation.navigate('UserDetails', {
+          name: firebaseUser.displayName || '',
+          email: firebaseUser.email,
+          profileImage: firebaseUser.photoURL || '',
+          isSocial: true,
+          uid,
         });
         return;
       }

@@ -7,7 +7,6 @@ import {
   TouchableOpacity,
   TouchableWithoutFeedback,
   Keyboard,
-  Linking,
 } from 'react-native';
 import generalStyles from '../assets/styles/generalStyles';
 import passwordIcon from '../assets/icons/password.png';
@@ -52,6 +51,47 @@ const SignUpScreen = ({navigation}) => {
       profileImage: '',
     });
   };
+  // const handleGoogleLogin = async () => {
+  //   setLoading(true);
+  //   try {
+  //     const {firebaseUser, userDoc} = await loginWithGoogle();
+  //     const uid = firebaseUser.uid;
+
+  //     if (!userDoc?.userName) {
+  //       navigation.reset({
+  //         index: 0,
+  //         routes: [
+  //           {
+  //             name: 'UserDetails',
+  //             params: {
+  //               name: firebaseUser.displayName || '',
+  //               email: firebaseUser.email,
+  //               profileImage: firebaseUser.photoURL || '',
+  //               isSocial: true,
+  //               uid,
+  //             },
+  //           },
+  //         ],
+  //       });
+  //       return;
+  //     }
+
+  //     const lang = userDoc.language || 'en';
+  //     i18n.changeLanguage(lang);
+  //     const shouldBeRTL = lang === 'he';
+  //     if (I18nManager.isRTL !== shouldBeRTL) {
+  //       I18nManager.forceRTL(shouldBeRTL);
+  //       I18nManager.allowRTL(shouldBeRTL);
+  //     }
+
+  //     setUser({uid, email: firebaseUser.email, ...userDoc});
+  //     Alert.alert('Success', 'Logged in successfully!');
+  //   } catch (error) {
+  //     console.log('Google login error:', error);
+  //     Alert.alert('Error', error.message || 'Google login failed');
+  //   }
+  //   setLoading(false);
+  // };
 
   return (
     <KeyboardAwareScrollView
