@@ -5,28 +5,28 @@ const db = firestore();
 
 // ---------------------------- USERS ----------------------------
 
-export const createUserDocument = async (userId, userData) => {
-  const userRef = db.collection('users').doc(userId);
-
-  const defaultData = {
-    name: '',
-    type: 'personal',
-    country: '',
-    language: '',
-    bio: '',
-    profileImage: '',
-    nailCrewFollowers: [],
-    nailCrewFollowing: [],
-    savedDesigns: [],
-    myDesigns: [],
-    createdAt: firestore.FieldValue.serverTimestamp(),
-  };
-
+export const createUserDocument = async (uid, userData, trimmedUsername) => {
   try {
-    await userRef.set({...defaultData, ...userData});
-    return 'User document created successfully';
-  } catch (error) {
-    throw new Error('Error creating user document: ' + error.message);
+    const usernameRef = firestore()
+      .collection('usernames')
+      .doc(trimmedUsername);
+    const userRef = firestore().collection('users').doc(uid);
+
+    const taken = await usernameRef.get();
+    if (taken.exists) {
+      return {success: false, message: 'Username is already taken'};
+    }
+
+    // Fire both writes in parallel (no transaction = less permission errors)
+    await Promise.all([
+      userRef.set(userData, {merge: true}),
+      usernameRef.set({uid}),
+    ]);
+
+    return {success: true};
+  } catch (err) {
+    console.error('❌ Firestore write error:', err);
+    return {success: false, message: err.message};
   }
 };
 

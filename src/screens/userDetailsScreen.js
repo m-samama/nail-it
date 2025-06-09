@@ -14,7 +14,7 @@ import generalStyles from '../assets/styles/generalStyles';
 import DropDownPicker from 'react-native-dropdown-picker';
 import firestore from '@react-native-firebase/firestore';
 import {isUsernameTaken} from '../utils/firestore';
-
+import {createUserDocument} from '../utils/firestore';
 const UserDetailsScreen = ({route, navigation}) => {
   const {
     name = '',
@@ -86,14 +86,15 @@ const UserDetailsScreen = ({route, navigation}) => {
       console.log('👤 Auth UID:', auth().currentUser?.uid);
       console.log('📦 Final UID:', finalUid);
 
-      await firestore().runTransaction(async t => {
-        const userRef = firestore().collection('users').doc(finalUid);
-        const usernameRef = firestore()
-          .collection('usernames')
-          .doc(trimmedUsername);
-        t.set(userRef, userData, {merge: true});
-        t.set(usernameRef, {uid: finalUid});
-      });
+      const result = await createUserDocument(
+        finalUid,
+        userData,
+        trimmedUsername,
+      );
+      if (!result.success) {
+        alert(result.message || 'Failed to create user.');
+        return;
+      }
 
       setUser({id: finalUid, email, ...userData});
       navigation.reset({index: 0, routes: [{name: 'Instructions'}]});
