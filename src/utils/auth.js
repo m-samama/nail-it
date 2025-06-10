@@ -48,7 +48,18 @@ export const checkUserAuth = (setUser, setIsLoading) => {
   return unsubscribe;
 };
 
-// ✅ Google login with fallback Firestore doc creation
+const waitForAuthReady = async (maxRetries = 10, interval = 100) => {
+  let attempts = 0;
+  while (!auth().currentUser && attempts < maxRetries) {
+    await new Promise(res => setTimeout(res, interval));
+    attempts++;
+  }
+
+  if (!auth().currentUser) {
+    throw new Error('❌ Firebase Auth not initialized after sign-in.');
+  }
+};
+
 export const loginWithGoogle = async () => {
   try {
     await GoogleSignin.hasPlayServices();
@@ -57,8 +68,11 @@ export const loginWithGoogle = async () => {
     if (!idToken) throw new Error('No ID token returned from Google');
 
     const googleCredential = auth.GoogleAuthProvider.credential(idToken);
-    const signInResponse = await auth().signInWithCredential(googleCredential);
-    const firebaseUser = signInResponse.user;
+    await auth().signInWithCredential(googleCredential);
+
+    // ⏳ Wait for auth().currentUser to hydrate
+    await waitForAuthReady();
+    const firebaseUser = auth().currentUser;
 
     const userDocRef = firestore().collection('users').doc(firebaseUser.uid);
     const userDocSnap = await userDocRef.get();

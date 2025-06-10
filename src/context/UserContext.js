@@ -1,6 +1,5 @@
 import React, {createContext, useState, useEffect} from 'react';
 import auth from '@react-native-firebase/auth';
-import firestore from '@react-native-firebase/firestore';
 import {I18nManager} from 'react-native';
 import i18n from '../i18n/i18n';
 import {getUserById} from '../utils/firestore';

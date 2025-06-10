@@ -67,8 +67,16 @@ const UserDetailsScreen = ({route, navigation}) => {
 
       if (!finalUid) throw new Error('User ID missing');
 
-      // ✅ Attempt to claim username atomically
-      console.log('🚀 Attempting to reserve username...');
+      let retries = 0;
+      while (!auth().currentUser && retries < 10) {
+        await new Promise(resolve => setTimeout(resolve, 200));
+        retries++;
+      }
+
+      if (!auth().currentUser) {
+        console.warn('❌ Still no authenticated user');
+        return;
+      }
 
       const reserved = await createUsername(trimmedUsername, finalUid);
       if (!reserved) {
