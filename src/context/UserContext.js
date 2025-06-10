@@ -9,7 +9,7 @@ export const UserContext = createContext();
 
 const UserProvider = ({children}) => {
   const [user, setUser] = useState(null);
-  const [authState, setAuthState] = useState('loading'); // 'loading' | 'unauthenticated' | 'authenticated'
+  const [authState, setAuthState] = useState('loading'); // 'loading' | 'unauthenticated' | 'authenticated' | 'incomplete'
 
   useEffect(() => {
     const unsubscribe = auth().onAuthStateChanged(async firebaseUser => {
@@ -38,19 +38,12 @@ const UserProvider = ({children}) => {
 
           const lang = userDoc.language || 'en';
           i18n.changeLanguage(lang);
-
-          if (lang === 'he' && !I18nManager.isRTL) {
-            await I18nManager.forceRTL(true);
-          } else if (lang !== 'he' && I18nManager.isRTL) {
-            await I18nManager.forceRTL(false);
-          }
-
+          await I18nManager.forceRTL(lang === 'he');
           await getAndStoreFcmToken(firebaseUser.uid);
         } else {
-          // Don't authenticate if doc is missing or invalid
-          setUser(null);
-          setAuthState('unauthenticated');
-          await auth().signOut(); // optional but clean
+          // User exists in auth but profile is incomplete
+          setUser({id: firebaseUser.uid, email: firebaseUser.email});
+          setAuthState('incomplete');
         }
       } catch (err) {
         console.error('UserContext error:', err);

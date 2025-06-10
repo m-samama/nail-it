@@ -101,13 +101,16 @@ const App = () => {
             <Stack.Screen name="Welcome" component={WelcomeScreen} />
             <Stack.Screen name="Login" component={LoginScreen} />
             <Stack.Screen name="SignUp" component={SignUpScreen} />
-            <Stack.Screen name="UserDetails" component={UserDetailsScreen} />
             <Stack.Screen
               name="ForgotPassword"
               component={ForgotPasswordScreen}
             />
             <Stack.Screen name="WebView" component={WebViewScreen} />
           </>
+        )}
+
+        {authState === 'incomplete' && (
+          <Stack.Screen name="UserDetails" component={UserDetailsScreen} />
         )}
 
         {authState === 'authenticated' && (
