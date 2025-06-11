@@ -15,10 +15,19 @@ const NotificationScreen = () => {
   const [refreshing, setRefreshing] = useState(false);
   const {setUser} = useContext(UserContext);
   const fullSignOut = async () => {
-    await GoogleSignin.revokeAccess(); // <- important
-    await GoogleSignin.signOut();
-    await auth().signOut();
-    setUser(null);
+    try {
+      const isSignedIn = await GoogleSignin.isSignedIn();
+
+      if (isSignedIn) {
+        await GoogleSignin.revokeAccess(); // Optional, to unlink Google completely
+        await GoogleSignin.signOut(); // Clears local Google session
+      }
+
+      await auth().signOut(); // Firebase sign out
+      setUser(null); // Clear user context
+    } catch (error) {
+      console.warn('❌ Sign out failed:', error);
+    }
   };
   const onRefresh = useCallback(() => {
     if (refreshing) return;

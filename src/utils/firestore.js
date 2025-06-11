@@ -7,7 +7,7 @@ const db = firestore();
 
 export const createUserDocument = async (uid, userData) => {
   try {
-    await db.collection('users').doc(uid).set(userData, {merge: true});
+    await firestore().collection('users').doc(uid).set(userData, {merge: true});
     return {success: true};
   } catch (err) {
     console.error('❌ Firestore write error:', err);
@@ -82,15 +82,10 @@ export const isUsernameTaken = async username => {
 };
 
 export const createUsername = async (username, userId) => {
-  console.log(userId);
   try {
-    const docRef = db
-      .collection('usernames')
-      .doc(username.trim().toLowerCase());
+    const trimmed = username.trim().toLowerCase();
+    const docRef = firestore().collection('usernames').doc(trimmed);
     const snapshot = await docRef.get();
-
-    console.log('📦 snapshot.exists:', snapshot.exists());
-    console.log('📦 snapshot.data():', snapshot.data());
 
     if (snapshot.exists()) {
       console.warn('⚠️ Username already exists');

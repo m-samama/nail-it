@@ -9,7 +9,8 @@ export const UserContext = createContext();
 
 const UserProvider = ({children}) => {
   const [user, setUser] = useState(null);
-  const [authState, setAuthState] = useState('loading'); // 'loading' | 'unauthenticated' | 'authenticated' | 'incomplete'
+  const [authState, setAuthState] = useState('loading'); // 'loading' | 'unauthenticated' | 'incomplete' | 'authenticated'
+  const [onboardingParams, setOnboardingParams] = useState(null);
 
   useEffect(() => {
     const unsubscribe = auth().onAuthStateChanged(async firebaseUser => {
@@ -22,13 +23,13 @@ const UserProvider = ({children}) => {
       try {
         const userDoc = await getUserById(firebaseUser.uid);
 
-        const isValid =
+        const hasProfile =
           userDoc &&
           typeof userDoc.userName === 'string' &&
-          typeof userDoc.userType === 'string' &&
-          typeof userDoc.language === 'string';
+          typeof userDoc.country === 'string';
 
-        if (isValid) {
+        if (hasProfile) {
+          // 🎯 Fully onboarded
           setUser({
             id: firebaseUser.uid,
             email: firebaseUser.email,
@@ -38,15 +39,26 @@ const UserProvider = ({children}) => {
 
           const lang = userDoc.language || 'en';
           i18n.changeLanguage(lang);
-          await I18nManager.forceRTL(lang === 'he');
+          I18nManager.allowRTL(lang === 'he');
+          I18nManager.forceRTL(lang === 'he');
+
           await getAndStoreFcmToken(firebaseUser.uid);
-        } else {
-          // User exists in auth but profile is incomplete
-          setUser({id: firebaseUser.uid, email: firebaseUser.email});
+        } else if (onboardingParams) {
+          // 🔐 Only go to 'incomplete' if onboardingParams exist
+          setUser({
+            id: firebaseUser.uid,
+            email: firebaseUser.email,
+            displayName: firebaseUser.displayName || '',
+            photoURL: firebaseUser.photoURL || '',
+          });
           setAuthState('incomplete');
+        } else {
+          console.warn(
+            '⚠️ Incomplete profile but no onboardingParams — skipping setAuthState',
+          );
         }
-      } catch (err) {
-        console.error('UserContext error:', err);
+      } catch (error) {
+        console.error('❌ UserContext failed:', error);
         setUser(null);
         setAuthState('unauthenticated');
       }
@@ -56,7 +68,15 @@ const UserProvider = ({children}) => {
   }, []);
 
   return (
-    <UserContext.Provider value={{user, setUser, authState}}>
+    <UserContext.Provider
+      value={{
+        user,
+        setUser,
+        authState,
+        setAuthState,
+        onboardingParams,
+        setOnboardingParams,
+      }}>
       {children}
     </UserContext.Provider>
   );

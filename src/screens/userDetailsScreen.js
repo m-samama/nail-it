@@ -1,4 +1,4 @@
-import React, {useContext, useState} from 'react';
+import React, {useContext, useEffect, useState} from 'react';
 import {
   View,
   Text,
@@ -6,6 +6,9 @@ import {
   TouchableOpacity,
   TouchableWithoutFeedback,
   TextInput,
+  ActivityIndicator,
+  Keyboard,
+  Alert,
 } from 'react-native';
 import {auth} from '../firebase';
 import {COUNTRIES} from '../utils/constants';
@@ -13,8 +16,15 @@ import {UserContext} from '../context/UserContext';
 import generalStyles from '../assets/styles/generalStyles';
 import DropDownPicker from 'react-native-dropdown-picker';
 import {createUsername, createUserDocument} from '../utils/firestore';
+import firestore from '@react-native-firebase/firestore';
 
 const UserDetailsScreen = ({route, navigation}) => {
+  const [type, setType] = useState('personal');
+  const [country, setCountry] = useState('');
+  const [username, setUsername] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  const {setUser, onboardingParams, setAuthState} = useContext(UserContext);
   const {
     name = '',
     email = '',
@@ -22,19 +32,31 @@ const UserDetailsScreen = ({route, navigation}) => {
     isSocial = false,
     profileImage = '',
     uid = '',
-  } = route.params || {};
-
-  const [type, setType] = useState('personal');
-  const [country, setCountry] = useState('');
-  const [username, setUsername] = useState('');
-  const {setUser} = useContext(UserContext);
-
+  } = onboardingParams || {};
   const [countryOpen, setCountryOpen] = useState(false);
   const [countries, setCountries] = useState(
     COUNTRIES.map(c => ({label: c, value: c})),
   );
-
+  useEffect(() => {
+    if (!onboardingParams || !onboardingParams.uid) {
+      Alert.alert(
+        'Missing Info',
+        'Something went wrong. Returning to login screen...',
+        [
+          {
+            text: 'OK',
+            onPress: async () => {
+              await auth().signOut();
+              navigation.reset({index: 0, routes: [{name: 'Welcome'}]});
+            },
+          },
+        ],
+      );
+    }
+  }, []);
   const handleSignUp = async () => {
+    Keyboard.dismiss();
+
     if (!username || !country) {
       alert('All fields are required');
       return;
@@ -47,44 +69,30 @@ const UserDetailsScreen = ({route, navigation}) => {
       return;
     }
 
+    setLoading(true);
     try {
-      if (!isSocial && (!email || !password)) {
-        throw new Error('Email and password required');
-      }
-
       let finalUid = uid;
 
-      if (!isSocial) {
-        const userCredential = await auth().createUserWithEmailAndPassword(
-          email,
-          password,
-        );
-        const user = userCredential.user;
-        await user.getIdToken(true);
-        await new Promise(resolve => setTimeout(resolve, 500));
-        finalUid = user.uid;
-      }
-
-      if (!finalUid) throw new Error('User ID missing');
-
+      // Wait for currentUser to sync
       let retries = 0;
       while (!auth().currentUser && retries < 10) {
-        await new Promise(resolve => setTimeout(resolve, 200));
+        await new Promise(res => setTimeout(res, 200));
         retries++;
       }
 
-      if (!auth().currentUser) {
-        console.warn('❌ Still no authenticated user');
-        return;
-      }
+      const firebaseUser = auth().currentUser;
+      if (!firebaseUser)
+        throw new Error('Authentication failed. Please try again.');
+
+      finalUid = firebaseUser.uid;
 
       const reserved = await createUsername(trimmedUsername, finalUid);
       if (!reserved) {
-        alert('Username already taken by someone else. Please try another.');
+        alert('Username already taken. Please try another.');
         return;
       }
 
-      // ✅ Proceed with user creation
+      const language = 'en'; // Replace with dynamic language if needed
       const userData = {
         name,
         type,
@@ -92,75 +100,61 @@ const UserDetailsScreen = ({route, navigation}) => {
         userName: trimmedUsername,
         hasSeenInstructions: false,
         profileImage,
+        email: firebaseUser.email,
+        language,
+        createdAt: firestore.FieldValue.serverTimestamp(),
       };
 
       const result = await createUserDocument(finalUid, userData);
       if (!result.success) {
-        alert(result.message || 'Failed to create user.');
+        alert(result.message || 'Failed to create user profile.');
         return;
       }
 
-      setUser({id: finalUid, email, ...userData});
-      navigation.reset({index: 0, routes: [{name: 'Instructions'}]});
+      setUser({id: finalUid, ...userData});
+      setAuthState('authenticated');
     } catch (err) {
       console.error('🔥 Sign-up error:', err);
-      alert(err?.message || 'Signup failed');
+      alert(err.message || 'Sign-up failed. Try again.');
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
-    <TouchableWithoutFeedback onPress={() => setCountryOpen(false)}>
+    <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
       <View style={styles.container}>
-        <Text style={generalStyles.title}>Sign Up</Text>
+        <Text style={generalStyles.title}>Complete Your Profile</Text>
+
         <Text
           style={[
             generalStyles.title,
-            generalStyles.marginTopMD,
-            generalStyles.marginBtmSM,
             generalStyles.titleSection,
+            generalStyles.marginBtmSM,
           ]}>
           Are You
         </Text>
 
-        <View
-          style={[
-            generalStyles.buttonContainer,
-            styles.optionContainer,
-            generalStyles.marginBtmMD,
-          ]}>
-          <TouchableOpacity
-            style={[
-              generalStyles.button,
-              generalStyles.smallestButton,
-              styles.option,
-              type === 'personal' && styles.optionSelected,
-            ]}
-            onPress={() => setType('personal')}>
-            <Text
+        <View style={[generalStyles.buttonContainer, styles.optionContainer]}>
+          {['personal', 'professional'].map(t => (
+            <TouchableOpacity
+              key={t}
               style={[
-                styles.optionText,
-                type === 'personal' && styles.optionTextSelected,
-              ]}>
-              Personal User
-            </Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={[
-              generalStyles.button,
-              generalStyles.smallestButton,
-              styles.option,
-              type === 'professional' && styles.optionSelected,
-            ]}
-            onPress={() => setType('professional')}>
-            <Text
-              style={[
-                styles.optionText,
-                type === 'professional' && styles.optionTextSelected,
-              ]}>
-              Professional
-            </Text>
-          </TouchableOpacity>
+                generalStyles.button,
+                generalStyles.smallestButton,
+                styles.option,
+                type === t && styles.optionSelected,
+              ]}
+              onPress={() => setType(t)}>
+              <Text
+                style={[
+                  styles.optionText,
+                  type === t && styles.optionTextSelected,
+                ]}>
+                {t === 'personal' ? 'Personal User' : 'Professional'}
+              </Text>
+            </TouchableOpacity>
+          ))}
         </View>
 
         <Text
@@ -212,8 +206,13 @@ const UserDetailsScreen = ({route, navigation}) => {
             generalStyles.smallestButton,
             generalStyles.buttonMain,
           ]}
-          onPress={handleSignUp}>
-          <Text style={generalStyles.buttonText}>Sign Up</Text>
+          onPress={handleSignUp}
+          disabled={loading}>
+          {loading ? (
+            <ActivityIndicator color="#fff" />
+          ) : (
+            <Text style={generalStyles.buttonText}>Sign Up</Text>
+          )}
         </TouchableOpacity>
       </View>
     </TouchableWithoutFeedback>
