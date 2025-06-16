@@ -9,16 +9,23 @@ import {
   Keyboard,
   Alert,
   ActivityIndicator,
+  Platform,
+  I18nManager,
 } from 'react-native';
 import generalStyles from '../assets/styles/generalStyles';
 import passwordIcon from '../assets/icons/password.png';
 import hashIcon from '../assets/icons/hashtag.png';
+import googleIcon from '../assets/icons/google.png';
+import appleIcon from '../assets/icons/apple.png';
+import facebookIcon from '../assets/icons/facebook.png';
 import AppIcon from '../components/AppIcon';
 import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
 import backIcon from '../assets/icons/backIcon.png';
 import {useNavigation} from '@react-navigation/native';
 import {UserContext} from '../context/UserContext';
 import auth from '@react-native-firebase/auth';
+import {loginWithGoogle} from '../utils/auth';
+import i18n from '../i18n/i18n';
 
 const SignUpScreen = ({navigation}) => {
   const [email, setEmail] = useState('');
@@ -27,7 +34,7 @@ const SignUpScreen = ({navigation}) => {
   const [repeatPassword, setRepeatPassword] = useState('');
   const [agreed, setAgreed] = useState(false);
   const [loading, setLoading] = useState(false);
-  const {setOnboardingParams, setAuthState} = useContext(UserContext);
+  const {setOnboardingParams, setAuthState, setUser} = useContext(UserContext);
   const nav = useNavigation();
   const emailInputRef = useRef(null);
   const passwordInputRef = useRef(null);
@@ -102,6 +109,43 @@ const SignUpScreen = ({navigation}) => {
     }
   };
 
+  const handleGoogleLogin = async () => {
+    setLoading(true);
+    try {
+      const {firebaseUser, userDoc} = await loginWithGoogle();
+      const uid = firebaseUser.uid;
+
+      if (!userDoc?.userName || !userDoc?.country) {
+        setOnboardingParams({
+          name: firebaseUser.displayName || '',
+          email: firebaseUser.email,
+          profileImage: firebaseUser.photoURL || '',
+          isSocial: true,
+          uid,
+        });
+
+        setAuthState('incomplete');
+        return;
+      }
+
+      const lang = userDoc.language || 'en';
+      i18n.changeLanguage(lang);
+      const shouldBeRTL = lang === 'he';
+      if (I18nManager.isRTL !== shouldBeRTL) {
+        I18nManager.allowRTL(shouldBeRTL);
+        I18nManager.forceRTL(shouldBeRTL);
+      }
+
+      setUser({id: uid, email: firebaseUser.email, ...userDoc});
+      setAuthState('authenticated');
+    } catch (error) {
+      console.error('❌ Google sign-up error:', error);
+      Alert.alert('Google Sign Up Failed', error.message || 'Try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <KeyboardAwareScrollView
       contentContainerStyle={{flexGrow: 1, justifyContent: 'center'}}
@@ -121,9 +165,61 @@ const SignUpScreen = ({navigation}) => {
             </Text>
           </View>
 
+          {/* Social Buttons */}
+          <TouchableOpacity
+            style={[
+              generalStyles.button,
+              generalStyles.buttonBlack,
+              generalStyles.marginBtmSM,
+            ]}>
+            <View style={generalStyles.buttonContainer}>
+              <AppIcon iconSource={facebookIcon} color="white" social />
+              <Text style={[styles.BtnTextFlex, generalStyles.buttonText]}>
+                Sign up With Facebook
+              </Text>
+            </View>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={[
+              generalStyles.button,
+              generalStyles.buttonBlack,
+              generalStyles.marginBtmSM,
+            ]}
+            onPress={handleGoogleLogin}
+            disabled={loading}>
+            <View style={generalStyles.buttonContainer}>
+              <AppIcon iconSource={googleIcon} color="white" social />
+              <Text style={[styles.BtnTextFlex, generalStyles.buttonText]}>
+                Sign up With Google
+              </Text>
+            </View>
+          </TouchableOpacity>
+
+          {Platform.OS === 'ios' && (
+            <TouchableOpacity
+              style={[
+                generalStyles.button,
+                generalStyles.buttonBlack,
+                generalStyles.marginBtmSM,
+              ]}
+              disabled>
+              <View style={generalStyles.buttonContainer}>
+                <AppIcon iconSource={appleIcon} color="white" social />
+                <Text style={[styles.BtnTextFlex, generalStyles.buttonText]}>
+                  Sign up With Apple
+                </Text>
+              </View>
+            </TouchableOpacity>
+          )}
+
           {/* Name Input */}
           <View
-            style={[generalStyles.inputContainer, generalStyles.marginBtmSM]}>
+            style={[
+              generalStyles.inputContainer,
+              generalStyles.marginBtmSM,
+              generalStyles.marginTopMD,
+            ]}>
             <TextInput
               style={[generalStyles.marginStrtSM, generalStyles.textInput]}
               placeholder="Enter your name"
@@ -187,7 +283,7 @@ const SignUpScreen = ({navigation}) => {
             />
           </View>
 
-          {/* Checkbox for terms */}
+          {/* Checkbox */}
           <View
             style={[
               styles.checkboxRow,
@@ -213,7 +309,7 @@ const SignUpScreen = ({navigation}) => {
             </View>
           </View>
 
-          {/* Submit Button */}
+          {/* Next Button */}
           <TouchableOpacity
             style={[
               generalStyles.button,
@@ -277,7 +373,7 @@ const styles = StyleSheet.create({
   headerContainer: {
     flexDirection: 'row',
     justifyContent: 'center',
-    marginBottom: 70,
+    marginBottom: 40,
     alignItems: 'center',
   },
   headerText: {
@@ -287,6 +383,10 @@ const styles = StyleSheet.create({
     position: 'absolute',
     start: 0,
     bottom: 0,
+  },
+  BtnTextFlex: {
+    flex: 1,
+    marginEnd: 25,
   },
 });
 
