@@ -6,8 +6,7 @@ import {useNavigation} from '@react-navigation/native';
 import generalStyles from '../assets/styles/generalStyles';
 import {auth} from '../firebase';
 import {getDesigns, updateDesignTags} from '../utils/firestore';
-
-import {GoogleSignin} from '@react-native-google-signin/google-signin';
+import {GoogleSignin} from '../firebase';
 import {UserContext} from '../context/UserContext';
 
 const NotificationScreen = () => {
@@ -16,17 +15,34 @@ const NotificationScreen = () => {
   const {setUser} = useContext(UserContext);
   const fullSignOut = async () => {
     try {
-      const isSignedIn = await GoogleSignin.isSignedIn();
-
-      if (isSignedIn) {
-        await GoogleSignin.revokeAccess(); // Optional, to unlink Google completely
-        await GoogleSignin.signOut(); // Clears local Google session
+      // Try revoking Google access (ignore failure)
+      try {
+        await GoogleSignin.revokeAccess();
+      } catch (e) {
+        console.warn(
+          'Google revokeAccess failed (probably not signed in):',
+          e.message,
+        );
       }
 
-      await auth().signOut(); // Firebase sign out
-      setUser(null); // Clear user context
+      // Try signing out from Google (ignore failure)
+      try {
+        await GoogleSignin.signOut();
+      } catch (e) {
+        console.warn(
+          'Google signOut failed (probably not signed in):',
+          e.message,
+        );
+      }
+
+      // Firebase sign out always runs
+      await auth().signOut();
+
+      // Clear your app-level state
+      setUser(null);
+      console.log('✅ Full logout complete!');
     } catch (error) {
-      console.warn('❌ Sign out failed:', error);
+      console.error('❌ Sign out completely failed:', error);
     }
   };
   const onRefresh = useCallback(() => {

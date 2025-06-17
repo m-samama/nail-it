@@ -103,6 +103,7 @@ const UserDetailsScreen = ({route, navigation}) => {
         email: firebaseUser.email,
         language,
         createdAt: firestore.FieldValue.serverTimestamp(),
+        isProfileComplete: true,
       };
 
       const result = await createUserDocument(finalUid, userData);

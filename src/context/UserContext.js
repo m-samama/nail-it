@@ -22,11 +22,8 @@ const UserProvider = ({children}) => {
 
       try {
         const userDoc = await getUserById(firebaseUser.uid);
-
-        const hasProfile =
-          userDoc &&
-          typeof userDoc.userName === 'string' &&
-          typeof userDoc.country === 'string';
+        console.log('🧾 Loaded userDoc:', userDoc);
+        const hasProfile = userDoc?.isProfileComplete === true;
 
         if (hasProfile) {
           // 🎯 Fully onboarded

@@ -42,6 +42,25 @@ const SignUpScreen = ({navigation}) => {
 
   const toggleAgree = () => setAgreed(!agreed);
 
+  const validateEmail = email => {
+    const regex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+    return regex.test(email);
+  };
+
+  const validatePassword = password => {
+    const minLength = password.length >= 6;
+    const hasUppercase = /[A-Z]/.test(password);
+    const hasNumber = /[0-9]/.test(password);
+    const hasSpecialChar = /[\W_]/.test(password);
+    const isNotCommon = !['123456', 'password', 'qwerty'].includes(
+      password.toLowerCase(),
+    );
+
+    return (
+      minLength && hasUppercase && hasNumber && hasSpecialChar && isNotCommon
+    );
+  };
+
   const handleNext = async () => {
     Keyboard.dismiss();
 
@@ -57,25 +76,27 @@ const SignUpScreen = ({navigation}) => {
     const trimmedName = name.trim();
 
     if (!trimmedName || !trimmedEmail || !password || !repeatPassword) {
-      Alert.alert('Missing Info', 'Please fill in all fields.');
+      Alert.alert('Missing Info', 'All fields are required.');
       return;
     }
 
-    const isEmailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail);
-    if (!isEmailValid) {
+    if (!validateEmail(trimmedEmail)) {
       Alert.alert('Invalid Email', 'Please enter a valid email address.');
       return;
     }
 
-    if (password.length < 6) {
-      Alert.alert('Weak Password', 'Password must be at least 6 characters.');
+    if (!validatePassword(password)) {
+      Alert.alert(
+        'Weak Password',
+        'Password must be at least 6 characters and include uppercase, number, and special character.',
+      );
       return;
     }
 
     if (password !== repeatPassword) {
       Alert.alert(
         "Passwords Don't Match",
-        'Please check your passwords again.',
+        'Please make sure your passwords match.',
       );
       return;
     }

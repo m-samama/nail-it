@@ -49,18 +49,17 @@ export const getUserDocument = async userId => {
 };
 
 const isValidUserDoc = doc => {
-  return (
-    doc &&
-    typeof doc.userName === 'string' &&
-    typeof doc.userType === 'string' &&
-    typeof doc.language === 'string'
-  );
+  return doc?.isProfileComplete === true;
 };
 
 export const getUserById = async userId => {
   try {
     const userDoc = await db.collection('users').doc(userId).get();
     const data = userDoc.data();
+
+    console.log('🔍 Raw Firestore data:', data);
+    console.log('🔒 isValidUserDoc:', isValidUserDoc(data));
+
     return userDoc.exists && isValidUserDoc(data)
       ? {id: userDoc.id, ...data}
       : null;
