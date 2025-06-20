@@ -5,7 +5,7 @@ import {ScrollView, RefreshControl} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import generalStyles from '../assets/styles/generalStyles';
 import {auth} from '../firebase';
-import {getDesigns, updateDesignTags} from '../utils/firestore';
+
 import {GoogleSignin} from '../firebase';
 import {UserContext} from '../context/UserContext';
 

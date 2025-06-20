@@ -25,6 +25,7 @@ const MoodboardScreen = () => {
   const {user} = useContext(UserContext);
   const viewShotRef = useRef();
   const [uploading, setUploading] = useState(false);
+  const [layoutData, setLayoutData] = useState({});
 
   const saveMoodboard = useCallback(async () => {
     if (!auth().currentUser || !user) return Alert.alert('Please log in');
@@ -55,6 +56,8 @@ const MoodboardScreen = () => {
         templateName: 'Earthy Elegance',
         colors: colorSwatches,
         title,
+        layout: layoutData, // 🔥 ADD THIS
+        images: selectedImages, // 🔥 AND THIS
         createdAt: firestore.FieldValue.serverTimestamp(),
       });
 
@@ -89,6 +92,7 @@ const MoodboardScreen = () => {
                 colorPickerIndex={colorPickerIndex}
                 setColorPickerIndex={setColorPickerIndex}
                 error={error}
+                setLayoutData={setLayoutData} // 🔥 ADD THIS
               />
             </View>
           </ViewShot>

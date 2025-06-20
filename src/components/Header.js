@@ -176,7 +176,14 @@ const Header = ({isFollowing, onFollowToggle, previousScreen}) => {
 
   return (
     <SafeAreaView style={styles.safeContainer}>
-      <View style={[styles.container]}>
+      <View
+        style={[
+          styles.container,
+          currentScreen === 'SingleMoodboard' && {
+            height: 50,
+            paddingVertical: 10,
+          },
+        ]}>
         <View style={styles.headerContent}>
           {headerIcon && (
             <TouchableOpacity

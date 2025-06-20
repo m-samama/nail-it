@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, {useState, useEffect} from 'react';
 import {
   View,
   Text,
@@ -27,6 +27,7 @@ const EarthyEleganceEditor = ({
   colorPickerIndex,
   setColorPickerIndex,
   error,
+  setLayoutData, // new
 }) => {
   const placeholders = [
     'Accessories',
@@ -35,12 +36,24 @@ const EarthyEleganceEditor = ({
     'Shoes',
     'Accessories',
   ];
-  const [uploadModalVisible, setUploadModalVisible] = useState(false);
+
+  const [layout, setLayout] = useState({});
+  useEffect(() => {
+    if (setLayoutData) {
+      setLayoutData(layout);
+    }
+  }, [layout]);
+
+  const handleLayout = index => event => {
+    const {x, y, width, height} = event.nativeEvent.layout;
+    setLayout(prev => ({...prev, [index]: {x, y, width, height}}));
+  };
+
   const pickImage = index => {
     launchImageLibrary({mediaType: 'photo'}, response => {
       if (!response.didCancel && response.assets) {
         const newImages = [...images];
-        newImages[index] = response.assets[0].uri;
+        newImages[index] = {uri: response.assets[0].uri};
         setImages(newImages);
       }
     });
@@ -51,21 +64,22 @@ const EarthyEleganceEditor = ({
   };
 
   const displayImage = (index, style = {}) => {
-    const hasImage = !!images[index];
+    const hasImage = !!images[index]?.uri;
     const label = placeholders[index];
 
     return (
       <TouchableOpacity
         onPress={() => pickImage(index)}
+        onLayout={handleLayout(index)}
         style={[
           styles.imageWrapper,
           style,
           styles.addContainer,
-          !images[index] && error?.includes('images') && styles.inputError,
+          !hasImage && error?.includes('images') && styles.inputError,
         ]}
         activeOpacity={0.9}>
         {hasImage ? (
-          <Image source={{uri: images[index]}} style={styles.image} />
+          <Image source={{uri: images[index].uri}} style={styles.image} />
         ) : (
           <>
             <Text style={styles.placeholderText}>{label}</Text>
@@ -80,6 +94,7 @@ const EarthyEleganceEditor = ({
       </TouchableOpacity>
     );
   };
+
   const displayDot = (index, style = {}) => {
     const color = colors[index] || '#BDBDBD';
     return (
@@ -118,6 +133,7 @@ const EarthyEleganceEditor = ({
               />
             </View>
           </View>
+
           {displayDot(0, styles.dotBelowTitle)}
           {displayImage(0, styles.imgTopLeft)}
           {displayDot(1, styles.dotBelowTopLeft)}
@@ -200,7 +216,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-
   imageWrapper: {
     overflow: 'hidden',
     borderRadius: 12,
@@ -305,13 +320,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     borderRadius: 8,
   },
-  emptyContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingTop: 50,
+  placeholderText: {
+    fontSize: 20,
   },
-  placeholderText: {fontSize: 20},
   placeholderIcon: {
     justifyContent: 'center',
     alignItems: 'center',
@@ -328,25 +339,19 @@ const styles = StyleSheet.create({
     borderRadius: 6,
     flexDirection: 'row',
     alignItems: 'center',
-    // paddingHorizontal: 6,
   },
-
   iconWrapper: {
-    width: 22, // 👈 fixed width, same as icon size
+    width: 22,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 6,
   },
-
   subtitleInput: {
     flex: 1,
     fontSize: 22,
-    fontWeight: '600',
-    fontStyle: 'italic',
     color: '#444',
     fontFamily: 'GreatVibes-Regular',
     paddingHorizontal: 1,
-    // paddingStart: 6,
   },
   inputError: {
     borderWidth: 1,

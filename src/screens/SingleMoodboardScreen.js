@@ -3,51 +3,39 @@ import {
   View,
   Text,
   StyleSheet,
-  ImageBackground,
   TouchableOpacity,
   Dimensions,
-  Image,
+  ScrollView,
 } from 'react-native';
 import {UserContext} from '../context/UserContext';
 import Header from '../components/Header';
+import EarthyEleganceDisplay from '../components/moodboards/EarthyEleganceDisplay';
 
-const screenWidth = Dimensions.get('window').width;
+const CARD_WIDTH = 360;
+const CARD_HEIGHT = 540;
 
 const SingleMoodboardScreen = ({route, navigation}) => {
   const {moodboard} = route.params || {};
-  console.log(moodboard);
   const {user} = useContext(UserContext);
+
   return (
     <View style={styles.container}>
       <Header />
-      <View style={styles.imageContainer}>
-        <Image source={{uri: moodboard.imageUrl}} style={styles.image} />
-      </View>
-
-      <View style={styles.infoContainer}>
-        <Text style={styles.templateTitle}>
-          Template: {moodboard.templateName}
-        </Text>
-        {moodboard.creatorId !== 'admin' ? (
-          <TouchableOpacity
-            onPress={() =>
-              navigation.navigate(
-                moodboard.userId === user.id ? 'MyProfile' : 'UserProfile',
-                moodboard.userId === user.id
-                  ? {screen: 'Profile'}
-                  : {userId: moodboard.userId},
-              )
-            }>
-            <Text style={styles.creatorText}>
-              {moodboard.creatorName}, {moodboard.creatorCountry}
-            </Text>
-          </TouchableOpacity>
-        ) : (
-          <Text style={styles.creatorText}>
-            {moodboard.creatorName}, {moodboard.creatorCountry}
-          </Text>
-        )}
-      </View>
+      <ScrollView contentContainerStyle={styles.scrollContainer}>
+        <View style={styles.centeredMoodboard}>
+          <EarthyEleganceDisplay
+            images={moodboard.images}
+            layout={moodboard.layout}
+            title={moodboard.title}
+            colors={moodboard.colors}
+            onImagePress={index => {
+              // For now, log or alert
+              console.log(`Pressed image ${index}`);
+              // Or later: openProductModal(moodboard.products[index])
+            }}
+          />
+        </View>
+      </ScrollView>
     </View>
   );
 };
@@ -59,22 +47,19 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#fff',
   },
-  imageContainer: {
-    width: screenWidth,
-    aspectRatio: 1,
-    alignSelf: 'center',
-    backgroundColor: '#fff',
-    marginTop: 10,
-    overflow: 'hidden',
+  scrollContainer: {
+    alignItems: 'center',
+    paddingBottom: 40,
   },
-  image: {
-    width: '100%',
-    height: '100%',
-    backgroundColor: '#fff',
-    resizeMode: 'contain',
+  centeredMoodboard: {
+    width: CARD_WIDTH,
+    height: CARD_HEIGHT,
+    // marginTop: 20,
   },
   infoContainer: {
-    padding: 20,
+    paddingTop: 20,
+    paddingHorizontal: 20,
+    alignItems: 'center',
   },
   templateTitle: {
     fontSize: 20,
