@@ -216,6 +216,7 @@ export const toggleLikeDesign = async (designId, userId) => {
       likes: newLikes,
       likedBy: updatedLikedBy,
       lastLikedBy: alreadyLiked ? null : userId,
+      lastLikedAt: Date.now(),
     });
     return !alreadyLiked;
   } catch (error) {

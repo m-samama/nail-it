@@ -9,8 +9,7 @@ import {
 } from 'react-native';
 
 const CARD_WIDTH = 360;
-const CARD_HEIGHT = CARD_WIDTH * 1.5; // 540
-
+const CARD_HEIGHT = CARD_WIDTH * 1.5;
 const screenHeight = Dimensions.get('window').height;
 const reservedBottomSpace = 180;
 const availableHeight = screenHeight - reservedBottomSpace;
@@ -21,16 +20,21 @@ const scaledHeight = CARD_HEIGHT * scale;
 const COLUMN_WIDTH = (CARD_WIDTH - 30) / 2;
 
 const EarthyEleganceDisplay = ({
-  images,
-  layout,
-  title,
+  images = [],
+  layout = [],
+  title = '',
   colors = [],
   onImagePress,
 }) => {
   const renderImage = index => {
-    const img = images[index];
-    const coords = layout?.[index];
-    if (!img?.uri || !coords) return null;
+    const coords = layout[index];
+    const image = images[index];
+
+    // Safe-check
+    if (!coords || !image) return null;
+
+    const uri = typeof image === 'string' ? image : image?.uri;
+    if (!uri) return null;
 
     return (
       <TouchableOpacity
@@ -46,7 +50,7 @@ const EarthyEleganceDisplay = ({
           borderRadius: 12,
         }}>
         <Image
-          source={{uri: img.uri}}
+          source={{uri}}
           style={{
             width: '100%',
             height: '100%',
@@ -70,18 +74,14 @@ const EarthyEleganceDisplay = ({
         <Text style={[styles.titleText, {fontSize: 24 * scale}]}>{title}</Text>
       </View>
 
-      {/* Dots (unchanged positioning) */}
+      {/* Dots */}
       {renderDot(colors[0], styles.dotBelowTitle)}
       {renderDot(colors[1], styles.dotBelowTopLeft)}
       {renderDot(colors[2], styles.dotLeftOfTopRight)}
       {renderDot(colors[3], styles.dotBetweenBottom)}
 
       {/* Images */}
-      {renderImage(0)}
-      {renderImage(1)}
-      {renderImage(2)}
-      {renderImage(3)}
-      {renderImage(4)}
+      {[0, 1, 2, 3, 4].map(renderImage)}
     </View>
   );
 };
@@ -124,7 +124,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#fff',
   },
-  // DO NOT TOUCH DOT POSITIONS
   dotBelowTitle: {
     top: 0,
     right: '50%',
