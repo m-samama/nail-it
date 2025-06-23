@@ -44,7 +44,8 @@
     "permission_denied": "Permission Denied",
     "camera_required": "Camera access is required.",
     "use_this_frame": "Upload this Inspiration",
-    "cancel": "Cancel Upload"
+    "cancel": "Cancel Upload",
+    "choose_from_app": "Choose from app designs"
   },
   "CalendarScreen": {
     "who_did_your_nails": "Who did your nails?",

@@ -28,6 +28,7 @@ import {requestNotificationPermission} from './src/utils/notifications';
 import messaging from '@react-native-firebase/messaging';
 import notifee from '@notifee/react-native';
 import WebViewScreen from './src/screens/WebViewScreen';
+import DesignPickerScreen from './src/screens/DesignPickerScreen';
 
 const Stack = createNativeStackNavigator();
 
@@ -128,6 +129,10 @@ const App = () => {
               component={UploadPreviewScreen}
             />
             <Stack.Screen name="WebView" component={WebViewScreen} />
+            <Stack.Screen
+              name="DesignPickerScreen"
+              component={DesignPickerScreen}
+            />
           </>
         )}
       </Stack.Navigator>

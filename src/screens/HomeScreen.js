@@ -23,7 +23,7 @@ import {
 import {useFocusEffect, useNavigation} from '@react-navigation/native';
 import {useTranslation} from 'react-i18next';
 import {UserContext} from '../context/UserContext';
-import {getDesigns} from '../utils/firestore';
+import {getDesigns, getAllMoodboards} from '../utils/firestore';
 import Header from '../components/Header';
 import AppIcon from '../components/AppIcon';
 import Spinner from '../components/Spinner';
@@ -40,11 +40,15 @@ const tabWidth = (screenWidth - padding) / 2;
 const DesignCard = ({item, onPress}) => {
   const [isLoading, setIsLoading] = useState(true);
   const navigation = useNavigation();
+  const isMoodboard = item.type === 'moodboard';
+
   return (
-    <TouchableOpacity onPress={onPress} style={styles.designCard}>
+    <TouchableOpacity
+      onPress={onPress}
+      style={[styles.designCard, isMoodboard && styles.moodboardCard]}>
       <View style={styles.imageWrapper}>
         <Image
-          source={{uri: item.imageUrl, cache: 'force-cache'}}
+          source={{uri: item.imageUrl || item.previewUrl, cache: 'force-cache'}}
           style={styles.image}
           resizeMode="cover"
           onLoadEnd={() => setIsLoading(false)}
@@ -54,17 +58,18 @@ const DesignCard = ({item, onPress}) => {
             <Spinner size="small" />
           </View>
         )}
-        <View style={styles.iconContainer}>
-          <TouchableOpacity
-            onPress={() => {
-              navigation.navigate('ARScreen');
-            }}>
-            <AppIcon iconSource={cameraIcon} size={20} color={'#C85D7C'} />
-          </TouchableOpacity>
-        </View>
-        <View style={styles.iconContainer2}>
-          <AppIcon iconSource={heartIcon} size={20} color={'#C85D7C'} />
-        </View>
+        {!isMoodboard && (
+          <>
+            <View style={styles.iconContainer}>
+              <TouchableOpacity onPress={() => navigation.navigate('ARScreen')}>
+                <AppIcon iconSource={cameraIcon} size={20} color={'#C85D7C'} />
+              </TouchableOpacity>
+            </View>
+            <View style={styles.iconContainer2}>
+              <AppIcon iconSource={heartIcon} size={20} color={'#C85D7C'} />
+            </View>
+          </>
+        )}
       </View>
     </TouchableOpacity>
   );
@@ -83,6 +88,24 @@ const HomeScreen = ({navigation}) => {
   const underlinePosition = useRef(new Animated.Value(0)).current;
   const hasCheckedInstructions = useRef(false);
   const {t} = useTranslation();
+  const fetchFeed = async () => {
+    setLoading(true);
+    try {
+      const [designList, moodboardList] = await Promise.all([
+        getDesigns(),
+        getAllMoodboards(),
+      ]);
+
+      const combined = [...designList, ...moodboardList].sort(
+        (a, b) => b.createdAt?.toMillis?.() - a.createdAt?.toMillis?.(),
+      );
+
+      setDesigns(combined);
+    } catch (error) {
+      console.error('Error fetching feed:', error);
+    }
+    setLoading(false);
+  };
   useFocusEffect(
     useCallback(() => {
       const onBackPress = () => true; // disable Android back
@@ -104,10 +127,9 @@ const HomeScreen = ({navigation}) => {
     if (refreshing) return;
     setRefreshing(true);
     try {
-      const designList = await getDesigns();
-      setDesigns(designList);
+      await fetchFeed();
     } catch (error) {
-      console.error('Error refreshing designs:', error);
+      console.error('Error refreshing feed:', error);
     }
     setRefreshing(false);
   }, [refreshing]);
@@ -130,22 +152,11 @@ const HomeScreen = ({navigation}) => {
   }, [filterDesigns]);
 
   useEffect(() => {
-    const fetchDesigns = async () => {
-      setLoading(true);
-      try {
-        const designList = await getDesigns();
-        setDesigns(designList);
-      } catch (error) {
-        console.error('Error fetching designs:', error);
-      }
-      setLoading(false);
-    };
-
     if (user?.nailCrewFollowing && Array.isArray(user.nailCrewFollowing)) {
       setFollowing(user.nailCrewFollowing);
     }
 
-    InteractionManager.runAfterInteractions(fetchDesigns);
+    InteractionManager.runAfterInteractions(fetchFeed);
   }, [filterDesigns, user]);
 
   const filteredDesigns = useMemo(() => {
@@ -158,7 +169,12 @@ const HomeScreen = ({navigation}) => {
     ({item}) => (
       <DesignCard
         item={item}
-        onPress={() => navigation.navigate('SingleDesign', {design: item})}
+        onPress={() =>
+          navigation.navigate(
+            item.type === 'moodboard' ? 'SingleMoodboard' : 'SingleDesign',
+            {[item.type]: item},
+          )
+        }
       />
     ),
     [navigation],
@@ -339,6 +355,9 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  moodboardCard: {
+    aspectRatio: 0.5,
   },
   imageWrapper: {
     position: 'relative',

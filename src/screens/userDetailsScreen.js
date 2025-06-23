@@ -11,16 +11,17 @@ import {
   Alert,
 } from 'react-native';
 import {auth} from '../firebase';
-import {COUNTRIES} from '../utils/constants';
+
 import {UserContext} from '../context/UserContext';
 import generalStyles from '../assets/styles/generalStyles';
-import DropDownPicker from 'react-native-dropdown-picker';
+
 import {createUsername, createUserDocument} from '../utils/firestore';
 import firestore from '@react-native-firebase/firestore';
+import * as RNLocalize from 'react-native-localize';
 
 const UserDetailsScreen = ({route, navigation}) => {
   const [type, setType] = useState('personal');
-  const [country, setCountry] = useState('');
+  const [country, setCountry] = useState(RNLocalize.getCountry()); // e.g. "IL"
   const [username, setUsername] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -33,10 +34,7 @@ const UserDetailsScreen = ({route, navigation}) => {
     profileImage = '',
     uid = '',
   } = onboardingParams || {};
-  const [countryOpen, setCountryOpen] = useState(false);
-  const [countries, setCountries] = useState(
-    COUNTRIES.map(c => ({label: c, value: c})),
-  );
+
   useEffect(() => {
     if (!onboardingParams || !onboardingParams.uid) {
       Alert.alert(
@@ -176,30 +174,6 @@ const UserDetailsScreen = ({route, navigation}) => {
             autoCapitalize="none"
           />
         </View>
-
-        <Text
-          style={[
-            generalStyles.title,
-            generalStyles.titleSection,
-            generalStyles.marginBtmSM,
-          ]}>
-          Country
-        </Text>
-        <DropDownPicker
-          open={countryOpen}
-          value={country}
-          items={countries}
-          setOpen={setCountryOpen}
-          setValue={setCountry}
-          setItems={setCountries}
-          placeholder="Select your country"
-          style={[styles.dropdown, generalStyles.marginBtmSM]}
-          dropDownContainerStyle={styles.dropdownContainer}
-          textStyle={styles.dropdownText}
-          containerStyle={[styles.dropdownWrapper, {zIndex: 1000}]}
-          closeOnBackPressed
-          closeOnBlur
-        />
 
         <TouchableOpacity
           style={[

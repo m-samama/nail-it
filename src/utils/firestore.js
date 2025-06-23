@@ -182,7 +182,11 @@ export const getDesigns = async () => {
       .collection('designs')
       .orderBy('createdAt', 'desc')
       .get();
-    return snap.docs.map(doc => ({id: doc.id, ...doc.data()}));
+    return snap.docs.map(doc => ({
+      id: doc.id,
+      type: 'design',
+      ...doc.data(),
+    }));
   } catch (error) {
     console.error('Error fetching designs:', error);
     return [];
@@ -379,6 +383,48 @@ export const getUserMoodboardsList = async userId => {
   }
 };
 
+export const getAllMoodboards = async () => {
+  try {
+    const snap = await db
+      .collection('moodboards')
+      .orderBy('createdAt', 'desc')
+      .get();
+    return snap.docs.map(doc => ({
+      id: doc.id,
+      type: 'moodboard',
+      ...doc.data(),
+    }));
+  } catch (error) {
+    console.error('Error fetching moodboards:', error);
+    return [];
+  }
+};
+
+export const toggleLikeMoodboard = async (moodboardId, userId) => {
+  try {
+    const ref = db.collection('moodboards').doc(moodboardId);
+    const snap = await ref.get();
+    if (!snap.exists) return;
+
+    const data = snap.data();
+    const alreadyLiked = data.likedBy?.includes(userId);
+    const newLikes = alreadyLiked ? data.likes - 1 : data.likes + 1;
+    const updatedLikedBy = alreadyLiked
+      ? data.likedBy.filter(id => id !== userId)
+      : [...(data.likedBy || []), userId];
+
+    await ref.update({
+      likes: newLikes,
+      likedBy: updatedLikedBy,
+      lastLikedBy: alreadyLiked ? null : userId,
+    });
+
+    return !alreadyLiked;
+  } catch (error) {
+    console.error('Error toggling like on moodboard:', error);
+    return null;
+  }
+};
 // ---------------------------- DESIGN TAGS ----------------------------
 
 export const updateDesignTags = async (designId, tagsArray) => {

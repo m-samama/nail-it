@@ -16,7 +16,6 @@ const CARD_HEIGHT = 540;
 
 const SingleMoodboardScreen = ({route, navigation}) => {
   const {moodboard} = route.params || {};
-  const {user} = useContext(UserContext);
 
   return (
     <View style={styles.container}>
@@ -24,14 +23,9 @@ const SingleMoodboardScreen = ({route, navigation}) => {
       <ScrollView contentContainerStyle={styles.scrollContainer}>
         <View style={styles.centeredMoodboard}>
           <EarthyEleganceDisplay
-            images={moodboard.images}
-            layout={moodboard.layout}
-            title={moodboard.title}
-            colors={moodboard.colors}
+            moodboard={moodboard}
             onImagePress={index => {
-              // For now, log or alert
               console.log(`Pressed image ${index}`);
-              // Or later: openProductModal(moodboard.products[index])
             }}
           />
         </View>

@@ -19,13 +19,12 @@ const scaledWidth = CARD_WIDTH * scale;
 const scaledHeight = CARD_HEIGHT * scale;
 const COLUMN_WIDTH = (CARD_WIDTH - 30) / 2;
 
-const EarthyEleganceDisplay = ({
-  images = [],
-  layout = [],
-  title = '',
-  colors = [],
-  onImagePress,
-}) => {
+const EarthyEleganceDisplay = ({moodboard, onImagePress}) => {
+  const images = moodboard.images || [];
+  const layout = moodboard.layout || [];
+  const colors = moodboard.colors || [];
+  const title = moodboard.title || '';
+  console.log(images);
   const renderImage = index => {
     const coords = layout[index];
     const image = images[index];

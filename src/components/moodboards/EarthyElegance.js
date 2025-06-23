@@ -13,7 +13,7 @@ import ColorPicker from 'react-native-wheel-color-picker';
 import galleryAdd from '../../assets/icons/galleryAdd2.png';
 import editIcon from '../../assets/icons/editIcon.png';
 import AppIcon from '../AppIcon';
-
+import ImageSourceModal from '../ImageSourceModal';
 const CARD_WIDTH = 360;
 const COLUMN_WIDTH = (CARD_WIDTH - 30) / 2;
 
@@ -36,7 +36,8 @@ const EarthyEleganceEditor = ({
     'Shoes',
     'Accessories',
   ];
-
+  const [activeImageIndex, setActiveImageIndex] = useState(null);
+  const [showSourceModal, setShowSourceModal] = useState(false);
   const [layout, setLayout] = useState({});
   useEffect(() => {
     if (setLayoutData) {
@@ -69,7 +70,15 @@ const EarthyEleganceEditor = ({
 
     return (
       <TouchableOpacity
-        onPress={() => pickImage(index)}
+        onPress={() => {
+          if (index === 1) {
+            // Only nails image (index 1) gets source modal
+            setActiveImageIndex(index);
+            setShowSourceModal(true);
+          } else {
+            pickImage(index);
+          }
+        }}
         onLayout={handleLayout(index)}
         style={[
           styles.imageWrapper,
@@ -178,6 +187,16 @@ const EarthyEleganceEditor = ({
           </TouchableOpacity>
         </View>
       </Modal>
+      <ImageSourceModal
+        visible={showSourceModal}
+        onClose={() => setShowSourceModal(false)}
+        onSelect={uri => {
+          const updated = [...images];
+          updated[activeImageIndex] = {uri};
+          setImages(updated);
+          setShowSourceModal(false);
+        }}
+      />
     </View>
   );
 };
