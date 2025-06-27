@@ -19,6 +19,7 @@ import {
   Platform,
   InteractionManager,
   BackHandler,
+  Linking,
 } from 'react-native';
 import {useFocusEffect, useNavigation} from '@react-navigation/native';
 import {useTranslation} from 'react-i18next';
@@ -36,20 +37,37 @@ import firestore from '@react-native-firebase/firestore';
 const screenWidth = Dimensions.get('window').width;
 const padding = 20;
 const tabWidth = (screenWidth - padding) / 2;
-
+const cardWidth = (screenWidth - 30) / 2;
 const DesignCard = ({item, onPress}) => {
   const [isLoading, setIsLoading] = useState(true);
-  const navigation = useNavigation();
+  const [imageSize, setImageSize] = useState({width: cardWidth, height: 200});
   const isMoodboard = item.type === 'moodboard';
+  const isAd = item.type === 'ad';
+  const navigation = useNavigation();
+
+  useEffect(() => {
+    const uri = item.imageUrl || item.previewUrl;
+    if (uri) {
+      Image.getSize(
+        uri,
+        (width, height) => {
+          const ratio = height / width;
+          const calculatedHeight = cardWidth * ratio;
+          setImageSize({width: cardWidth, height: calculatedHeight});
+        },
+        () => setImageSize({width: cardWidth, height: 100}),
+      );
+    }
+  }, [item]);
 
   return (
     <TouchableOpacity
       onPress={onPress}
-      style={[styles.designCard, isMoodboard && styles.moodboardCard]}>
-      <View style={styles.imageWrapper}>
+      style={[styles.designCard, {height: imageSize.height}]}>
+      <View style={[styles.imageWrapper, {height: imageSize.height}]}>
         <Image
-          source={{uri: item.imageUrl || item.previewUrl, cache: 'force-cache'}}
-          style={styles.image}
+          source={{uri: item.imageUrl || item.previewUrl}}
+          style={[styles.image, {height: imageSize.height}]}
           resizeMode="cover"
           onLoadEnd={() => setIsLoading(false)}
         />
@@ -58,7 +76,7 @@ const DesignCard = ({item, onPress}) => {
             <Spinner size="small" />
           </View>
         )}
-        {!isMoodboard && (
+        {!isMoodboard && !isAd && (
           <>
             <View style={styles.iconContainer}>
               <TouchableOpacity onPress={() => navigation.navigate('ARScreen')}>
@@ -164,19 +182,38 @@ const HomeScreen = ({navigation}) => {
       ? designs
       : designs.filter(design => following.includes(design.creatorId));
   }, [designs, filterDesigns, following]);
-
+  const ad = {
+    imageUrl:
+      'https://ae-pic-a1.aliexpress-media.com/kf/H92758e3e2165402ca4197eebeb7942bax.jpg_960x960q75.jpg_.avif',
+    adUrl:
+      'https://he.aliexpress.com/item/2031333400.html?src=google&pdp_npi=4%40dis%21ILS%219.14%215.74%21%21%21%21%21%40%2166443253872%21ppc%21%21%21&src=google&albch=shopping&acnt=494-037-6276&isdl=y&slnk=&plac=&mtctp=&albbt=Google_7_shopping&aff_platform=google&aff_short_key=UneMJZVf&gclsrc=aw.ds&albagn=888888&ds_e_adid=&ds_e_matchtype=&ds_e_device=c&ds_e_network=x&ds_e_product_group_id=&ds_e_product_id=he2031333400&ds_e_product_merchant_id=107466647&ds_e_product_country=IL&ds_e_product_language=iw&ds_e_product_channel=online&ds_e_product_store_id=&ds_url_v=2&albcp=19374052534&albag=&isSmbAutoCall=false&needSmbHouyi=false&gad_source=1&gad_campaignid=17338778107&gbraid=0AAAAADznYb-llCeZMAedgoyA_wamJ_mnt&gclid=Cj0KCQjwlYHBBhD9ARIsALRu09psm-K7hhUMLvP74Q4XtRsV6C_PlQFSmvjHJx81QsNbfUOPVyOyeLMaAqQxEALw_wcB&gatewayAdapt=glo2isr',
+    id: 'ad1', // give it an id
+    type: 'ad',
+  };
   const renderItem = useCallback(
-    ({item}) => (
-      <DesignCard
-        item={item}
-        onPress={() =>
-          navigation.navigate(
-            item.type === 'moodboard' ? 'SingleMoodboard' : 'SingleDesign',
-            {[item.type]: item},
-          )
-        }
-      />
-    ),
+    ({item, index}) => {
+      const isAd = index % 7 === 0;
+
+      const cardItem = isAd ? ad : item;
+
+      return (
+        <DesignCard
+          item={cardItem}
+          onPress={() => {
+            if (cardItem.type === 'ad') {
+              Linking.openURL(cardItem.adUrl);
+            } else {
+              navigation.navigate(
+                cardItem.type === 'moodboard'
+                  ? 'SingleMoodboard'
+                  : 'SingleDesign',
+                {[cardItem.type]: cardItem},
+              );
+            }
+          }}
+        />
+      );
+    },
     [navigation],
   );
 
@@ -344,30 +381,24 @@ const styles = StyleSheet.create({
   },
   designCard: {
     width: '48%',
-    aspectRatio: 1,
     marginBottom: 10,
     backgroundColor: '#fff',
+    borderRadius: 10,
+    overflow: 'hidden',
     shadowColor: '#000',
     shadowOpacity: 0.15,
     shadowRadius: 5,
     shadowOffset: {width: 0, height: 4},
     elevation: 8,
-    borderRadius: 10,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  moodboardCard: {
-    aspectRatio: 0.5,
   },
   imageWrapper: {
-    position: 'relative',
     width: '100%',
-    height: '100%',
     borderRadius: 10,
+    overflow: 'hidden',
+    backgroundColor: '#eee',
   },
   image: {
     width: '100%',
-    height: '100%',
     borderRadius: 10,
   },
   imageOverlay: {
