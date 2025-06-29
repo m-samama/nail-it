@@ -281,12 +281,12 @@ const CameraScreen = () => {
                 ]}
               />
 
-              <Text
+              {/* <Text
                 style={[styles.filterLabel, getTextStyle()]}
                 numberOfLines={2}
                 ellipsizeMode="tail">
                 {activeTab === 'color' && item.name}
-              </Text>
+              </Text> */}
             </TouchableOpacity>
           )}
         />
@@ -557,6 +557,7 @@ const styles = StyleSheet.create({
     flexDirection: 'column',
     width: 60,
     marginHorizontal: 5,
+    marginBottom: 5,
   },
   filterLabel: {
     color: 'white',
