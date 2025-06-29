@@ -57,14 +57,14 @@ const CameraScreen = () => {
   const [uploadModalVisible, setUploadModalVisible] = useState(false);
   const [currentAd, setCurrentAd] = useState(null);
   const {t} = useTranslation();
-  const [brands, setBrands] = useState([
-    {id: '1', name: 'OPI'},
-    {id: '2', name: 'Essie'},
-    {id: '3', name: 'Sally Hansen'},
-    {id: '4', name: 'Chanel'},
-    {id: '5', name: 'Dior'},
-  ]);
-  const [activeBrand, setActiveBrand] = useState(null);
+  // const [brands, setBrands] = useState([
+  //   {id: '1', name: 'OPI'},
+  //   {id: '2', name: 'Essie'},
+  //   {id: '3', name: 'Sally Hansen'},
+  //   {id: '4', name: 'Chanel'},
+  //   {id: '5', name: 'Dior'},
+  // ]);
+  // const [activeBrand, setActiveBrand] = useState(null);
   const [frozenFrameUri, setFrozenFrameUri] = useState(null);
   const [canCapture, setCanCapture] = useState(false);
   const [cameraReady, setCameraReady] = useState(false);
@@ -225,39 +225,39 @@ const CameraScreen = () => {
         </Text>
       );
     }
-    const renderBrands = () => (
-      <>
-        <FlatList
-          data={brands}
-          horizontal
-          keyExtractor={brand => brand.id}
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.brandsWrapper}
-          renderItem={({item}) => (
-            <TouchableOpacity
-              style={[
-                styles.brandPill,
-                activeBrand === item && styles.activeBrandPill,
-              ]}
-              onPress={() => {
-                setActiveBrand(item);
-              }}>
-              <Text
-                style={[
-                  styles.brandText,
-                  activeBrand === item && styles.activeBrandText,
-                ]}>
-                {item.name}
-              </Text>
-            </TouchableOpacity>
-          )}
-        />
-      </>
-    );
+    // const renderBrands = () => (
+    //   <>
+    //     <FlatList
+    //       data={brands}
+    //       horizontal
+    //       keyExtractor={brand => brand.id}
+    //       showsHorizontalScrollIndicator={false}
+    //       contentContainerStyle={styles.brandsWrapper}
+    //       renderItem={({item}) => (
+    //         <TouchableOpacity
+    //           style={[
+    //             styles.brandPill,
+    //             activeBrand === item && styles.activeBrandPill,
+    //           ]}
+    //           onPress={() => {
+    //             setActiveBrand(item);
+    //           }}>
+    //           <Text
+    //             style={[
+    //               styles.brandText,
+    //               activeBrand === item && styles.activeBrandText,
+    //             ]}>
+    //             {item.name}
+    //           </Text>
+    //         </TouchableOpacity>
+    //       )}
+    //     />
+    //   </>
+    // );
 
     return (
       <>
-        {activeTab === 'color' && renderBrands()}
+        {activeTab === 'color'}
         <FlatList
           data={filters}
           keyExtractor={item => item.id}
@@ -446,6 +446,15 @@ const CameraScreen = () => {
           visible={adModalVisible}
           ad={currentAd}
           onClose={() => setAdModalVisible(false)}
+          overlayStyle={{
+            bottom: (activeTab ? EXPANDED_MENU_HEIGHT : BASE_MENU_HEIGHT) + 10,
+            left: 0,
+            right: 'auto', // avoids centering
+            top: 'auto',
+            alignItems: 'flex-start',
+            justifyContent: 'flex-end',
+            position: 'absolute',
+          }}
         />
       )}
     </View>

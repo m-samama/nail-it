@@ -231,6 +231,19 @@ const SingleDesignScreen = ({route, navigation}) => {
                 <ImageBackground
                   source={{uri: currentDesign.imageUrl, cache: 'force-cache'}}
                   style={styles.image}>
+                  <AdModal
+                    ad={currentDesign}
+                    visible={true}
+                    overlayStyle={{
+                      position: 'absolute',
+                      bottom: 0,
+                      left: 0,
+                      right: 'auto',
+                      top: 'auto',
+                      alignItems: 'flex-start',
+                      justifyContent: 'flex-end',
+                    }}
+                  />
                   <View style={styles.mainIconContainer}>
                     <TouchableOpacity
                       onPress={() => navigation.navigate('ARScreen')}>
@@ -240,7 +253,6 @@ const SingleDesignScreen = ({route, navigation}) => {
                         color={'white'}
                       />
                     </TouchableOpacity>
-                    <AdModal ad={currentDesign} visible={true} />
                   </View>
                   <Animated.Image
                     source={filledHeartIcon}

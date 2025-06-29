@@ -10,7 +10,7 @@ import {
   Linking,
 } from 'react-native';
 
-const AdModal = ({visible, ad, onClose}) => {
+const AdModal = ({visible, ad, onClose, overlayStyle}) => {
   if (!visible || !ad) return null;
 
   const handlePress = () => {
@@ -19,7 +19,7 @@ const AdModal = ({visible, ad, onClose}) => {
   };
 
   return (
-    <Pressable style={styles.modalOverlay} onPress={onClose}>
+    <Pressable style={[styles.modalOverlay, overlayStyle]} onPress={onClose}>
       <View style={styles.modalContent}>
         <TouchableOpacity style={{width: '100%'}} onPress={handlePress}>
           <Image
@@ -50,8 +50,8 @@ const styles = StyleSheet.create({
     zIndex: 999,
   },
   modalContent: {
-    width: 180,
-    height: 140,
+    width: 100,
+    height: 100,
     backgroundColor: '#fff',
     borderRadius: 12,
     padding: 12,
@@ -64,7 +64,7 @@ const styles = StyleSheet.create({
   },
   modalImage: {
     width: '100%',
-    height: 120,
+    height: 80,
     borderRadius: 8,
     marginBottom: 12,
   },
