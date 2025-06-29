@@ -17,6 +17,7 @@ import {
   Alert,
   Share,
   Animated,
+  Linking,
 } from 'react-native';
 import {UserContext} from '../context/UserContext';
 import {getDesigns, getDesignById, toggleLikeDesign} from '../utils/firestore';
@@ -34,6 +35,7 @@ import firestore from '@react-native-firebase/firestore';
 import {useTranslation} from 'react-i18next';
 import {getTextStyle} from '../utils/locale';
 import {Dimensions} from 'react-native';
+import AdModal from '../components/AdModal';
 const screenHeight = Dimensions.get('window').height;
 
 const SingleDesignScreen = ({route, navigation}) => {
@@ -238,6 +240,7 @@ const SingleDesignScreen = ({route, navigation}) => {
                         color={'white'}
                       />
                     </TouchableOpacity>
+                    <AdModal ad={currentDesign} visible={true} />
                   </View>
                   <Animated.Image
                     source={filledHeartIcon}

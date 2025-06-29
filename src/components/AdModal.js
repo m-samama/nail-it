@@ -40,7 +40,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 0,
     bottom: 0,
-    left: 0,
+    left: 100,
     right: 0,
     backgroundColor: 'transparent',
     justifyContent: 'center',

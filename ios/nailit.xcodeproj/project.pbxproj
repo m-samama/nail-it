@@ -10,7 +10,7 @@
 		066F561195244A7DAF00B2F7 /* NotoSans-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 5A3FE2DD7AD940FFAD5D9B44 /* NotoSans-Bold.ttf */; };
 		13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
 		3ED106EAB9494096AB5A3F9E /* NotoSans-Thin.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 5263B2B3BDE544F193654F24 /* NotoSans-Thin.ttf */; };
-		5F45BDFA2D8ED6CB00F5AAA2 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 5F45BDF92D8ED6CB00F5AAA2 /* GoogleService-Info.plist */; };
+		5FB4E0252E114A4400B05E1F /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 5FB4E0242E114A4400B05E1F /* GoogleService-Info.plist */; };
 		5FD213D92DECDD7E00CE2CFE /* GreatVibes-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 5FD213D82DECDD7E00CE2CFE /* GreatVibes-Regular.ttf */; };
 		679C9416AAB64A05BB3E8E81 /* NotoSans-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = EBCF227A70034D04B350A304 /* NotoSans-Regular.ttf */; };
 		6BD56B0E7D824B728911B40C /* NotoSans-Italic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 884128BAF14D46E1ADDA7B10 /* NotoSans-Italic.ttf */; };
@@ -26,19 +26,19 @@
 		13B07FB51A68108700A75B9A /* Images.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Images.xcassets; path = nailit/Images.xcassets; sourceTree = "<group>"; };
 		13B07FB61A68108700A75B9A /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = Info.plist; path = nailit/Info.plist; sourceTree = "<group>"; };
 		13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = PrivacyInfo.xcprivacy; path = nailit/PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
-		5263B2B3BDE544F193654F24 /* NotoSans-Thin.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = undefined; includeInIndex = 0; lastKnownFileType = unknown; name = "NotoSans-Thin.ttf"; path = "../src/assets/fonts/NotoSans-Thin.ttf"; sourceTree = "<group>"; };
-		5A3FE2DD7AD940FFAD5D9B44 /* NotoSans-Bold.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = undefined; includeInIndex = 0; lastKnownFileType = unknown; name = "NotoSans-Bold.ttf"; path = "../src/assets/fonts/NotoSans-Bold.ttf"; sourceTree = "<group>"; };
+		5263B2B3BDE544F193654F24 /* NotoSans-Thin.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "NotoSans-Thin.ttf"; path = "../src/assets/fonts/NotoSans-Thin.ttf"; sourceTree = "<group>"; };
+		5A3FE2DD7AD940FFAD5D9B44 /* NotoSans-Bold.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "NotoSans-Bold.ttf"; path = "../src/assets/fonts/NotoSans-Bold.ttf"; sourceTree = "<group>"; };
 		5D5F2C9872FDBDCF5063FC00 /* Pods_nailit.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_nailit.framework; sourceTree = BUILT_PRODUCTS_DIR; };
-		5F45BDF92D8ED6CB00F5AAA2 /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
+		5FB4E0242E114A4400B05E1F /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 		5FD213D82DECDD7E00CE2CFE /* GreatVibes-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = "GreatVibes-Regular.ttf"; path = "../src/assets/fonts/GreatVibes-Regular.ttf"; sourceTree = "<group>"; };
 		5FF7A7192DD5245C00D3A0D0 /* nailit.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; name = nailit.entitlements; path = nailit/nailit.entitlements; sourceTree = "<group>"; };
 		761780EC2CA45674006654EE /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppDelegate.swift; path = nailit/AppDelegate.swift; sourceTree = "<group>"; };
 		81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = LaunchScreen.storyboard; path = nailit/LaunchScreen.storyboard; sourceTree = "<group>"; };
-		884128BAF14D46E1ADDA7B10 /* NotoSans-Italic.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = undefined; includeInIndex = 0; lastKnownFileType = unknown; name = "NotoSans-Italic.ttf"; path = "../src/assets/fonts/NotoSans-Italic.ttf"; sourceTree = "<group>"; };
+		884128BAF14D46E1ADDA7B10 /* NotoSans-Italic.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "NotoSans-Italic.ttf"; path = "../src/assets/fonts/NotoSans-Italic.ttf"; sourceTree = "<group>"; };
 		97A9837DCB68E6B7967BC95E /* Pods-nailit.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-nailit.release.xcconfig"; path = "Target Support Files/Pods-nailit/Pods-nailit.release.xcconfig"; sourceTree = "<group>"; };
 		B32DC683AA0D823443071906 /* Pods-nailit.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-nailit.debug.xcconfig"; path = "Target Support Files/Pods-nailit/Pods-nailit.debug.xcconfig"; sourceTree = "<group>"; };
-		C6F323AAC0154F94B31379F2 /* PlaywriteDKLoopet-Regular.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = undefined; includeInIndex = 0; lastKnownFileType = unknown; name = "PlaywriteDKLoopet-Regular.ttf"; path = "../src/assets/fonts/PlaywriteDKLoopet-Regular.ttf"; sourceTree = "<group>"; };
-		EBCF227A70034D04B350A304 /* NotoSans-Regular.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = undefined; includeInIndex = 0; lastKnownFileType = unknown; name = "NotoSans-Regular.ttf"; path = "../src/assets/fonts/NotoSans-Regular.ttf"; sourceTree = "<group>"; };
+		C6F323AAC0154F94B31379F2 /* PlaywriteDKLoopet-Regular.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "PlaywriteDKLoopet-Regular.ttf"; path = "../src/assets/fonts/PlaywriteDKLoopet-Regular.ttf"; sourceTree = "<group>"; };
+		EBCF227A70034D04B350A304 /* NotoSans-Regular.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "NotoSans-Regular.ttf"; path = "../src/assets/fonts/NotoSans-Regular.ttf"; sourceTree = "<group>"; };
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
 /* End PBXFileReference section */
 
@@ -59,6 +59,7 @@
 			children = (
 				5FF7A7192DD5245C00D3A0D0 /* nailit.entitlements */,
 				13B07FB51A68108700A75B9A /* Images.xcassets */,
+				5FB4E0242E114A4400B05E1F /* GoogleService-Info.plist */,
 				761780EC2CA45674006654EE /* AppDelegate.swift */,
 				13B07FB61A68108700A75B9A /* Info.plist */,
 				81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */,
@@ -87,7 +88,6 @@
 			isa = PBXGroup;
 			children = (
 				5FD213D82DECDD7E00CE2CFE /* GreatVibes-Regular.ttf */,
-				5F45BDF92D8ED6CB00F5AAA2 /* GoogleService-Info.plist */,
 				13B07FAE1A68108700A75B9A /* nailit */,
 				832341AE1AAA6A7D00B99B32 /* Libraries */,
 				83CBBA001A601CBA00E9B192 /* Products */,
@@ -127,7 +127,6 @@
 				C6F323AAC0154F94B31379F2 /* PlaywriteDKLoopet-Regular.ttf */,
 			);
 			name = Resources;
-			path = "";
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -193,12 +192,12 @@
 			files = (
 				5FD213D92DECDD7E00CE2CFE /* GreatVibes-Regular.ttf in Resources */,
 				81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */,
-				5F45BDFA2D8ED6CB00F5AAA2 /* GoogleService-Info.plist in Resources */,
 				13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */,
 				9381CFBD63D8578118299034 /* PrivacyInfo.xcprivacy in Resources */,
 				066F561195244A7DAF00B2F7 /* NotoSans-Bold.ttf in Resources */,
 				6BD56B0E7D824B728911B40C /* NotoSans-Italic.ttf in Resources */,
 				679C9416AAB64A05BB3E8E81 /* NotoSans-Regular.ttf in Resources */,
+				5FB4E0252E114A4400B05E1F /* GoogleService-Info.plist in Resources */,
 				3ED106EAB9494096AB5A3F9E /* NotoSans-Thin.ttf in Resources */,
 				874EB824C21A4510A7AFEB0A /* PlaywriteDKLoopet-Regular.ttf in Resources */,
 			);
@@ -314,7 +313,7 @@
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = nailit/nailit.entitlements;
 				CURRENT_PROJECT_VERSION = 6;
-				DEVELOPMENT_TEAM = D3UGHY8T79;
+				DEVELOPMENT_TEAM = KTN5MQMLA3;
 				ENABLE_BITCODE = NO;
 				INFOPLIST_FILE = nailit/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.1;
@@ -328,7 +327,7 @@
 					"-ObjC",
 					"-lc++",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.piotr.nailit;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.nail-it.nailit";
 				PRODUCT_NAME = nailit;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
@@ -344,7 +343,7 @@
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = nailit/nailit.entitlements;
 				CURRENT_PROJECT_VERSION = 6;
-				DEVELOPMENT_TEAM = D3UGHY8T79;
+				DEVELOPMENT_TEAM = KTN5MQMLA3;
 				INFOPLIST_FILE = nailit/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.1;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -357,7 +356,7 @@
 					"-ObjC",
 					"-lc++",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.piotr.nailit;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.nail-it.nailit";
 				PRODUCT_NAME = nailit;
 				SWIFT_VERSION = 5.0;
 				VERSIONING_SYSTEM = "apple-generic";

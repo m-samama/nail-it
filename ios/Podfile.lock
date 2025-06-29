@@ -2828,7 +2828,7 @@ PODS:
     - ReactCommon/turbomodule/bridging
     - ReactCommon/turbomodule/core
     - Yoga
-  - react-native-webview (13.14.0):
+  - react-native-webview (13.15.0):
     - DoubleConversion
     - glog
     - hermes-engine
@@ -3881,7 +3881,7 @@ SPEC CHECKSUMS:
   react-native-safe-area-context: 0472f170cbc594668dc7923724f679b066ac75b7
   react-native-slider: 1e655d76622a8611de2e6f403cd206f876acc16a
   react-native-view-shot: 953665e255e264a09c921fe139901bb735c76b6c
-  react-native-webview: 8cbcc157879bb29f6bf8896966c7cfaa1111677d
+  react-native-webview: b7e7f7f6217537d0501e4403230e235373991338
   React-NativeModulesApple: ec44c21ae0bbb5f9a2df72db00294e33a00e07f0
   React-perflogger: 9e8d3c0dc0194eb932162812a168aa5dc662f418
   React-performancetimeline: 350424518f433dd43f063dc5f2cf3195c1a5b60f
