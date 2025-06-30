@@ -7,7 +7,7 @@ import {
   Dimensions,
   TouchableOpacity,
 } from 'react-native';
-
+import shoppingBag from '../../assets/icons/shoppingBag.png';
 const CARD_WIDTH = 360;
 const CARD_HEIGHT = CARD_WIDTH * 1.5;
 const screenHeight = Dimensions.get('window').height;

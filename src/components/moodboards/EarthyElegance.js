@@ -7,6 +7,7 @@ import {
   StyleSheet,
   Modal,
   Image,
+  Linking,
 } from 'react-native';
 import {launchImageLibrary} from 'react-native-image-picker';
 import ColorPicker from 'react-native-wheel-color-picker';
@@ -14,6 +15,7 @@ import galleryAdd from '../../assets/icons/galleryAdd2.png';
 import editIcon from '../../assets/icons/editIcon.png';
 import AppIcon from '../AppIcon';
 import ImageSourceModal from '../ImageSourceModal';
+import shoppingBag from '../../assets/icons/shoppingBag.png';
 const CARD_WIDTH = 360;
 const COLUMN_WIDTH = (CARD_WIDTH - 30) / 2;
 
@@ -104,14 +106,17 @@ const EarthyEleganceEditor = ({
     );
   };
 
-  const displayDot = (index, style = {}) => {
-    const color = colors[index] || '#BDBDBD';
+  const displayAdIcon = (index, style = {}) => {
+    const url = adUrls?.[index];
+
+    if (!url) return null;
+
     return (
       <TouchableOpacity
-        onPress={() => openColorPicker(index)}
-        style={[styles.dotContainer, style]}
+        onPress={() => Linking.openURL(url)}
+        style={[styles.shoppingBagContainer, style]}
         activeOpacity={0.8}>
-        <View style={[styles.dot, {backgroundColor: color}]} />
+        <Image source={shoppingBag} style={styles.shoppingBagIcon} />
       </TouchableOpacity>
     );
   };
@@ -143,15 +148,20 @@ const EarthyEleganceEditor = ({
             </View>
           </View>
 
-          {displayDot(0, styles.dotBelowTitle)}
           {displayImage(0, styles.imgTopLeft)}
-          {displayDot(1, styles.dotBelowTopLeft)}
+          {displayAdIcon(0)}
+
           {displayImage(1, styles.imgTopRightTall)}
+          {displayAdIcon(1)}
+
           {displayImage(2, styles.imgMiddleLeft)}
+          {displayAdIcon(2)}
+
           {displayImage(3, styles.imgBottomLeft)}
-          {displayDot(2, styles.dotLeftOfTopRight)}
+          {displayAdIcon(3)}
+
           {displayImage(4, styles.imgBottomRight)}
-          {displayDot(3, styles.dotBetweenBottom)}
+          {displayAdIcon(4)}
         </View>
       </View>
 
@@ -380,5 +390,27 @@ const styles = StyleSheet.create({
   underlineError: {
     borderBottomWidth: 1,
     borderBottomColor: 'red',
+  },
+  shoppingBagContainer: {
+    position: 'absolute',
+    bottom: 6,
+    right: 6,
+    width: 28,
+    height: 28,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: '#fff',
+    borderRadius: 14,
+    shadowColor: '#000',
+    shadowOpacity: 0.1,
+    shadowRadius: 3,
+    shadowOffset: {width: 0, height: 1},
+    elevation: 3,
+    zIndex: 20,
+  },
+  shoppingBagIcon: {
+    width: 18,
+    height: 18,
+    resizeMode: 'contain',
   },
 });
