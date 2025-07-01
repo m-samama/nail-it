@@ -63,33 +63,34 @@ const EarthyEleganceDisplay = ({moodboard, onImagePress}) => {
   const renderDotOrAd = (index, coords) => {
     if (!coords) return null;
 
-    const color = colors[index] || '#BDBDBD';
     const hasAd = moodboard.adUrls?.[index];
+    const color = colors[index] || '#BDBDBD';
 
-    const iconSize = 28 * scale;
-    const bagSize = 18 * scale;
+    if (hasAd) {
+      // CRM-style shopping icon
+      const iconSize = 28 * scale;
+      const bagSize = 18 * scale;
 
-    return (
-      <View
-        key={`dot-${index}`}
-        style={{
-          position: 'absolute',
-          top: coords.y * scale + coords.height * scale - iconSize,
-          left: coords.x * scale + coords.width * scale - iconSize,
-          width: iconSize,
-          height: iconSize,
-          borderRadius: iconSize / 2,
-          backgroundColor: '#fff',
-          zIndex: 10,
-          alignItems: 'center',
-          justifyContent: 'center',
-          shadowColor: '#000',
-          shadowOffset: {width: 0, height: 2},
-          shadowOpacity: 0.15,
-          shadowRadius: 4,
-          elevation: 3,
-        }}>
-        {hasAd ? (
+      return (
+        <View
+          key={`ad-${index}`}
+          style={{
+            position: 'absolute',
+            top: coords.y * scale + coords.height * scale - iconSize,
+            left: coords.x * scale + coords.width * scale - iconSize,
+            width: iconSize,
+            height: iconSize,
+            borderRadius: iconSize / 2,
+            backgroundColor: '#fff',
+            zIndex: 10,
+            alignItems: 'center',
+            justifyContent: 'center',
+            shadowColor: '#000',
+            shadowOffset: {width: 0, height: 2},
+            shadowOpacity: 0.15,
+            shadowRadius: 4,
+            elevation: 3,
+          }}>
           <View
             style={{
               width: bagSize,
@@ -110,20 +111,44 @@ const EarthyEleganceDisplay = ({moodboard, onImagePress}) => {
               }}
             />
           </View>
-        ) : (
+        </View>
+      );
+    } else {
+      // Original dot style, centered bottom right
+      const dotSize = 22;
+      return (
+        <View
+          key={`dot-${index}`}
+          style={{
+            position: 'absolute',
+            top: coords.y * scale + coords.height * scale - dotSize,
+            left: coords.x * scale + coords.width * scale - dotSize,
+            width: 24, // matches dotContainer size
+            height: 24,
+            borderRadius: 12,
+            justifyContent: 'center',
+            alignItems: 'center',
+            backgroundColor: '#fff',
+            zIndex: 10,
+            // shadowColor: '#000',
+            // shadowOffset: {width: 0, height: 2},
+            // shadowOpacity: 0.15,
+            // shadowRadius: 4,
+            // elevation: 3,
+          }}>
           <View
             style={{
-              width: bagSize,
-              height: bagSize,
-              borderRadius: bagSize / 2,
+              width: 22,
+              height: 22,
+              borderRadius: 14,
               backgroundColor: color,
               borderWidth: 1,
               borderColor: '#fff',
             }}
           />
-        )}
-      </View>
-    );
+        </View>
+      );
+    }
   };
 
   return (
