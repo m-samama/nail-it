@@ -7,7 +7,7 @@ import {
   Dimensions,
   TouchableOpacity,
 } from 'react-native';
-import shoppingBag from '../../assets/icons/shoppingBag.png';
+import shoppingBag from '../../assets/icons/shoppingBag3.png';
 const CARD_WIDTH = 360;
 const CARD_HEIGHT = CARD_WIDTH * 1.5;
 const screenHeight = Dimensions.get('window').height;
@@ -60,11 +60,71 @@ const EarthyEleganceDisplay = ({moodboard, onImagePress}) => {
     );
   };
 
-  const renderDot = (color, style) => (
-    <View style={[styles.dotContainer, style]}>
-      <View style={[styles.dot, {backgroundColor: color || '#BDBDBD'}]} />
-    </View>
-  );
+  const renderDotOrAd = (index, coords) => {
+    if (!coords) return null;
+
+    const color = colors[index] || '#BDBDBD';
+    const hasAd = moodboard.adUrls?.[index];
+
+    const iconSize = 28 * scale;
+    const bagSize = 18 * scale;
+
+    return (
+      <View
+        key={`dot-${index}`}
+        style={{
+          position: 'absolute',
+          top: coords.y * scale + coords.height * scale - iconSize,
+          left: coords.x * scale + coords.width * scale - iconSize,
+          width: iconSize,
+          height: iconSize,
+          borderRadius: iconSize / 2,
+          backgroundColor: '#fff',
+          zIndex: 10,
+          alignItems: 'center',
+          justifyContent: 'center',
+          shadowColor: '#000',
+          shadowOffset: {width: 0, height: 2},
+          shadowOpacity: 0.15,
+          shadowRadius: 4,
+          elevation: 3,
+        }}>
+        {hasAd ? (
+          <View
+            style={{
+              width: bagSize,
+              height: bagSize,
+              backgroundColor: 'black',
+              alignItems: 'center',
+              justifyContent: 'center',
+              borderRadius: bagSize / 2,
+              padding: 2,
+            }}>
+            <Image
+              source={shoppingBag}
+              style={{
+                width: bagSize - 4,
+                height: bagSize - 4,
+                resizeMode: 'contain',
+                tintColor: 'white',
+              }}
+            />
+          </View>
+        ) : (
+          <View
+            style={{
+              width: bagSize,
+              height: bagSize,
+              borderRadius: bagSize / 2,
+              backgroundColor: color,
+              borderWidth: 1,
+              borderColor: '#fff',
+            }}
+          />
+        )}
+      </View>
+    );
+  };
 
   return (
     <View style={[styles.card, {width: scaledWidth, height: scaledHeight}]}>
@@ -73,14 +133,15 @@ const EarthyEleganceDisplay = ({moodboard, onImagePress}) => {
         <Text style={[styles.titleText, {fontSize: 24 * scale}]}>{title}</Text>
       </View>
 
-      {/* Dots */}
-      {renderDot(colors[0], styles.dotBelowTitle)}
-      {renderDot(colors[1], styles.dotBelowTopLeft)}
-      {renderDot(colors[2], styles.dotLeftOfTopRight)}
-      {renderDot(colors[3], styles.dotBetweenBottom)}
-
-      {/* Images */}
-      {[0, 1, 2, 3, 4].map(renderImage)}
+      {[0, 1, 2, 3, 4].map(index => {
+        const coords = layout[index];
+        return (
+          <React.Fragment key={index}>
+            {renderImage(index)}
+            {renderDotOrAd(index, coords)}
+          </React.Fragment>
+        );
+      })}
     </View>
   );
 };

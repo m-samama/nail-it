@@ -7,7 +7,6 @@ import {
   StyleSheet,
   Modal,
   Image,
-  Linking,
 } from 'react-native';
 import {launchImageLibrary} from 'react-native-image-picker';
 import ColorPicker from 'react-native-wheel-color-picker';
@@ -15,6 +14,7 @@ import galleryAdd from '../../assets/icons/galleryAdd2.png';
 import editIcon from '../../assets/icons/editIcon.png';
 import AppIcon from '../AppIcon';
 import ImageSourceModal from '../ImageSourceModal';
+import UniversalImageSourceModal from '../UniversalImageSourceModal';
 import shoppingBag from '../../assets/icons/shoppingBag.png';
 const CARD_WIDTH = 360;
 const COLUMN_WIDTH = (CARD_WIDTH - 30) / 2;
@@ -41,6 +41,7 @@ const EarthyEleganceEditor = ({
   const [activeImageIndex, setActiveImageIndex] = useState(null);
   const [showSourceModal, setShowSourceModal] = useState(false);
   const [layout, setLayout] = useState({});
+  const [showUniversalModal, setShowUniversalModal] = useState(false);
   useEffect(() => {
     if (setLayoutData) {
       setLayoutData(layout);
@@ -70,17 +71,18 @@ const EarthyEleganceEditor = ({
     const hasImage = !!images[index]?.uri;
     const label = placeholders[index];
 
+    const handlePress = () => {
+      setActiveImageIndex(index);
+      if (index === 1) {
+        setShowSourceModal(true); // nails
+      } else {
+        setShowUniversalModal(true); // others
+      }
+    };
+
     return (
       <TouchableOpacity
-        onPress={() => {
-          if (index === 1) {
-            // Only nails image (index 1) gets source modal
-            setActiveImageIndex(index);
-            setShowSourceModal(true);
-          } else {
-            pickImage(index);
-          }
-        }}
+        onPress={handlePress}
         onLayout={handleLayout(index)}
         style={[
           styles.imageWrapper,
@@ -106,17 +108,14 @@ const EarthyEleganceEditor = ({
     );
   };
 
-  const displayAdIcon = (index, style = {}) => {
-    const url = adUrls?.[index];
-
-    if (!url) return null;
-
+  const displayDot = (index, style = {}) => {
+    const color = colors[index] || '#BDBDBD';
     return (
       <TouchableOpacity
-        onPress={() => Linking.openURL(url)}
-        style={[styles.shoppingBagContainer, style]}
+        onPress={() => openColorPicker(index)}
+        style={[styles.dotContainer, style]}
         activeOpacity={0.8}>
-        <Image source={shoppingBag} style={styles.shoppingBagIcon} />
+        <View style={[styles.dot, {backgroundColor: color}]} />
       </TouchableOpacity>
     );
   };
@@ -149,19 +148,19 @@ const EarthyEleganceEditor = ({
           </View>
 
           {displayImage(0, styles.imgTopLeft)}
-          {displayAdIcon(0)}
+          {displayDot(0, styles.dotTopLeft)}
 
           {displayImage(1, styles.imgTopRightTall)}
-          {displayAdIcon(1)}
+          {displayDot(1, styles.dotTopRight)}
 
           {displayImage(2, styles.imgMiddleLeft)}
-          {displayAdIcon(2)}
+          {displayDot(2, styles.dotMiddleLeft)}
 
           {displayImage(3, styles.imgBottomLeft)}
-          {displayAdIcon(3)}
+          {displayDot(3, styles.dotBottomLeft)}
 
           {displayImage(4, styles.imgBottomRight)}
-          {displayAdIcon(4)}
+          {displayDot(4, styles.dotBottomRight)}
         </View>
       </View>
 
@@ -205,6 +204,16 @@ const EarthyEleganceEditor = ({
           updated[activeImageIndex] = {uri};
           setImages(updated);
           setShowSourceModal(false);
+        }}
+      />
+      <UniversalImageSourceModal
+        visible={showUniversalModal}
+        onClose={() => setShowUniversalModal(false)}
+        onSelect={uri => {
+          const updated = [...images];
+          updated[activeImageIndex] = {uri};
+          setImages(updated);
+          setShowUniversalModal(false);
         }}
       />
     </View>
@@ -311,25 +320,30 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#fff',
   },
-  dotBelowTitle: {
-    top: 0,
-    right: '50%',
-    transform: [{translateX: 12}],
+  dotTopLeft: {
+    position: 'absolute',
+    top: 10 + COLUMN_WIDTH - 25, // image top + image height - dot offset
+    left: 10 + COLUMN_WIDTH - 25,
   },
-  dotBelowTopLeft: {
-    top: COLUMN_WIDTH + 3,
-    right: '50%',
-    transform: [{translateX: 12}],
+  dotTopRight: {
+    position: 'absolute',
+    top: 70 + COLUMN_WIDTH * 1.7 - 25,
+    right: 10,
   },
-  dotLeftOfTopRight: {
-    top: COLUMN_WIDTH + 178,
-    right: '50%',
-    transform: [{translateX: 12}],
+  dotMiddleLeft: {
+    position: 'absolute',
+    top: COLUMN_WIDTH + 20 + COLUMN_WIDTH - 25,
+    left: COLUMN_WIDTH - 15,
   },
-  dotBetweenBottom: {
-    top: COLUMN_WIDTH + 330,
-    right: '50%',
-    transform: [{translateX: 12}],
+  dotBottomLeft: {
+    position: 'absolute',
+    bottom: 30,
+    left: COLUMN_WIDTH - 15,
+  },
+  dotBottomRight: {
+    position: 'absolute',
+    bottom: 30,
+    right: 10,
   },
   modalOverlay: {
     flex: 1,
@@ -390,27 +404,5 @@ const styles = StyleSheet.create({
   underlineError: {
     borderBottomWidth: 1,
     borderBottomColor: 'red',
-  },
-  shoppingBagContainer: {
-    position: 'absolute',
-    bottom: 6,
-    right: 6,
-    width: 28,
-    height: 28,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: '#fff',
-    borderRadius: 14,
-    shadowColor: '#000',
-    shadowOpacity: 0.1,
-    shadowRadius: 3,
-    shadowOffset: {width: 0, height: 1},
-    elevation: 3,
-    zIndex: 20,
-  },
-  shoppingBagIcon: {
-    width: 18,
-    height: 18,
-    resizeMode: 'contain',
   },
 });
