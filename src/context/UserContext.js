@@ -2,7 +2,7 @@ import React, {createContext, useState, useEffect} from 'react';
 import auth from '@react-native-firebase/auth';
 import {I18nManager} from 'react-native';
 import i18n from '../i18n/i18n';
-import {getUserById} from '../utils/firestore';
+import {getUserById, updateUserActivity} from '../utils/firestore';
 import {getAndStoreFcmToken} from '../utils/getAndStoreFcmToken';
 
 export const UserContext = createContext();
@@ -40,6 +40,7 @@ const UserProvider = ({children}) => {
           I18nManager.forceRTL(lang === 'he');
 
           await getAndStoreFcmToken(firebaseUser.uid);
+          await updateUserActivity(firebaseUser.uid);
         } else if (onboardingParams) {
           // 🔐 Only go to 'incomplete' if onboardingParams exist
           setUser({

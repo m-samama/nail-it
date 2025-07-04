@@ -114,13 +114,13 @@ const ChatList = ({navigation}) => {
           {item.lastMessage}
         </Text>
       </View>
-      {item.unreadCount > 0 && (
+      {/* {item.unreadCount > 0 && (
         <View style={styles.unreadBadge}>
           <Text style={[styles.unreadText, getTextStyle()]}>
             {item.unreadCount}
           </Text>
         </View>
-      )}
+      )} */}
     </TouchableOpacity>
   ));
 

@@ -210,7 +210,7 @@ const EditGroupScreen = () => {
             <TouchableOpacity
               onPress={() => toggleMember(item)}
               style={[styles.userItem, selected && styles.selected]}>
-              <Text>{[item.name, getTextStyle()]}</Text>
+              <Text style={getTextStyle()}>{item.name}</Text>
             </TouchableOpacity>
           );
         }}

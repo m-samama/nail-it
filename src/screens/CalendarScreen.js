@@ -14,8 +14,12 @@ import Header from '../components/Header';
 import SearchBar from '../components/SearchBar';
 import {useTranslation} from 'react-i18next';
 import {getTextStyle} from '../utils/locale';
-import {scheduleAppointmentNotifications} from '../utils/notifications';
-import messaging from '@react-native-firebase/messaging';
+import notifee, {
+  TriggerType,
+  AndroidImportance,
+  TimestampTrigger,
+} from '@notifee/react-native';
+import {parseISO, addDays} from 'date-fns';
 
 const CalendarScreen = ({route, navigation}) => {
   const {user} = useContext(UserContext);
@@ -27,6 +31,49 @@ const CalendarScreen = ({route, navigation}) => {
   const [maker, setMaker] = useState(null);
   const [makerModalVisible, setMakerModalVisible] = useState(false);
   const [noUsersFound, setNoUsersFound] = useState(false);
+  const scheduleAppointmentNotifications = async selectedDate => {
+    const channelId = await notifee.createChannel({
+      id: 'default',
+      name: 'Default Channel',
+      importance: AndroidImportance.HIGH,
+    });
+
+    const baseTime = new Date(selectedDate).getTime();
+
+    const reminders = [
+      {
+        time: baseTime + 3 * 24 * 60 * 60 * 1000,
+        title: '💅 That mani was too cute to forget.',
+        body: 'Snap it, upload it, save it for future inspo (and bragging rights)',
+      },
+      {
+        time: baseTime + 26 * 24 * 60 * 60 * 1000,
+        title: '⏳ Your nail date’s coming!',
+        body: 'Do you even know what vibe you’re going for? Let’s find your perfect inspo before it’s mani time.',
+      },
+    ];
+
+    for (const {time, title, body} of reminders) {
+      await notifee.createTriggerNotification(
+        {
+          title,
+          body,
+          android: {
+            channelId,
+          },
+        },
+        {
+          type: TriggerType.TIMESTAMP,
+          timestamp: time,
+        },
+      );
+    }
+
+    console.log(
+      '✅ Reminders scheduled for 3 and 26 days after:',
+      selectedDate,
+    );
+  };
 
   useEffect(() => {
     const fetchMaker = async () => {
@@ -61,7 +108,7 @@ const CalendarScreen = ({route, navigation}) => {
         `${t('CalendarScreen.appointment_set')} ${selectedUser.name}`,
       );
 
-      await scheduleAppointmentNotifications(selectedDate, selectedUser.name);
+      await scheduleAppointmentNotifications(selectedDate);
     } catch (err) {
       console.error('🔥 Error saving maker:', err);
       Alert.alert('Error', 'Could not save nail artist.');

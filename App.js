@@ -24,9 +24,8 @@ import MainTabs from './src/navigation/MainTabs';
 import {navigationRef} from './src/navigation/navigationService';
 import UploadPreviewScreen from './src/screens/UploadPreviewScreen';
 import SplashScreen from './src/screens/SplashScreen';
-import {requestNotificationPermission} from './src/utils/notifications';
 import messaging from '@react-native-firebase/messaging';
-import notifee from '@notifee/react-native';
+import notifee, {AndroidImportance} from '@notifee/react-native';
 import WebViewScreen from './src/screens/WebViewScreen';
 import DesignPickerScreen from './src/screens/DesignPickerScreen';
 
@@ -44,9 +43,18 @@ const App = () => {
     const current = getActiveRouteName(state);
     setIsOnARScreen(current === 'ARScreen');
   };
-
   useEffect(() => {
-    requestNotificationPermission();
+    const setupChannel = async () => {
+      await notifee.requestPermission(); // optional but good to have
+      await notifee.createChannel({
+        id: 'default',
+        name: 'Default Channel',
+        importance: AndroidImportance.HIGH,
+      });
+      console.log('🔊 Notification channel created');
+    };
+
+    setupChannel();
   }, []);
 
   useEffect(() => {
@@ -86,7 +94,6 @@ const App = () => {
         android: {channelId: 'default'},
       });
     });
-
     return unsubscribe;
   }, []);
 

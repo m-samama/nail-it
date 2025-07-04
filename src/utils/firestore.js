@@ -434,3 +434,11 @@ export const updateDesignTags = async (designId, tagsArray) => {
     console.error('Error updating design tags:', error);
   }
 };
+
+// ---------------------------- Inactivity ----------------------------
+export const updateUserActivity = async userId => {
+  const now = new Date().toISOString();
+  await firestore().collection('users').doc(userId).update({
+    lastActive: now,
+  });
+};
