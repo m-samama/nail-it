@@ -79,7 +79,12 @@ const DesignCard = ({item, onPress}) => {
         {!isMoodboard && !isAd && (
           <>
             <View style={styles.iconContainer}>
-              <TouchableOpacity onPress={() => navigation.navigate('ARScreen')}>
+              <TouchableOpacity
+                onPress={() =>
+                  navigation.navigate('ARScreen', {
+                    design: item,
+                  })
+                }>
                 <AppIcon iconSource={cameraIcon} size={20} color={'#C85D7C'} />
               </TouchableOpacity>
             </View>

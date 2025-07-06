@@ -159,10 +159,11 @@ const CameraScreen = () => {
     if (route.params?.design) {
       const design = {
         ...route.params.design,
-        id: 'live-preview', // Ensures uniqueness in the FlatList
+        originalId: route.params.design.id,
+        id: 'live-preview',
       };
       setInjectedDesign(design);
-      setSelectedFilterId(design.id);
+      setSelectedFilterId(route.params.design.id);
 
       if (design.adUrl && design.adImage) {
         setCurrentAd(design);
@@ -225,8 +226,17 @@ const CameraScreen = () => {
 
         if (tab === 'inspiration') {
           data = await getDesignFilters();
+
           if (injectedDesign) {
-            data.unshift(injectedDesign);
+            const alreadyExists = data.some(
+              d => d.id === injectedDesign.originalId,
+            );
+
+            if (!alreadyExists) {
+              data.unshift(injectedDesign);
+            } else {
+              setInjectedDesign(null); // ✅ Clear it to avoid reinjection next time
+            }
           }
         } else {
           data = await getFiltersByType(tab);
@@ -313,7 +323,9 @@ const CameraScreen = () => {
                 style={[
                   styles.filterImage,
                   activeTab === 'inspiration' && styles.designImage,
-                  selectedFilterId === item.id && styles.selectedFilterImage, // ✅ NEW
+                  (selectedFilterId === item.id ||
+                    selectedFilterId === item.originalId) &&
+                    styles.selectedFilterImage, // ✅ NEW
                 ]}
               />
 

@@ -193,7 +193,11 @@ const SingleDesignScreen = ({route, navigation}) => {
           />
           <TouchableOpacity
             style={styles.imageIconContainer}
-            onPress={() => navigation.navigate('ARScreen')}>
+            onPress={() =>
+              navigation.navigate('ARScreen', {
+                design: item,
+              })
+            }>
             <AppIcon iconSource={cameraIcon} size={20} color={'#C85D7C'} />
           </TouchableOpacity>
         </View>
@@ -248,7 +252,11 @@ const SingleDesignScreen = ({route, navigation}) => {
                   )}
                   <View style={styles.mainIconContainer}>
                     <TouchableOpacity
-                      onPress={() => navigation.navigate('ARScreen')}>
+                      onPress={() =>
+                        navigation.navigate('ARScreen', {
+                          design: currentDesign,
+                        })
+                      }>
                       <AppIcon
                         iconSource={cameraIcon}
                         style={styles.imageIcon}
