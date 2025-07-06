@@ -342,7 +342,7 @@ const SingleDesignScreen = ({route, navigation}) => {
               ]}
               onPress={() =>
                 navigation.navigate('ARScreen', {
-                  designImage: currentDesign.imageUrl,
+                  design: currentDesign,
                 })
               }>
               <Text style={[generalStyles.buttonText, getTextStyle()]}>

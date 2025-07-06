@@ -22,23 +22,22 @@ import {Camera, useCameraDevices} from 'react-native-vision-camera';
 import {useFrameProcessor} from 'react-native-vision-camera';
 import {runOnJS} from 'react-native-reanimated';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
-import {
-  getDesignFilters,
-  getDesigns,
-  getFiltersByType,
-} from '../utils/firestore';
+import {getDesignFilters, getFiltersByType} from '../utils/firestore';
 import {useTranslation} from 'react-i18next';
 import {getTextStyle} from '../utils/locale';
 import AdModal from '../components/AdModal';
 import {ARContext} from '../context/ARContext';
 import {useFocusEffect} from '@react-navigation/native';
 import UploadModal from '../components/UploadFrameModal'; // It is the uploadFrameModal though named otherwise
-
+import {useRoute, useNavigation} from '@react-navigation/native';
 const screenHeight = Dimensions.get('window').height;
 const BASE_MENU_HEIGHT = Math.min(180, Math.max(100, screenHeight * 0.22));
 const EXPANDED_MENU_HEIGHT = BASE_MENU_HEIGHT + 130;
 
 const CameraScreen = () => {
+  const route = useRoute();
+  const {designImage} = route.params || {};
+  const navigation = useNavigation();
   const insets = useSafeAreaInsets();
   const {
     isPaused,
@@ -57,6 +56,9 @@ const CameraScreen = () => {
   const [uploadModalVisible, setUploadModalVisible] = useState(false);
   const [currentAd, setCurrentAd] = useState(null);
   const {t} = useTranslation();
+  const [injectedDesign, setInjectedDesign] = useState(null);
+  const [selectedFilterId, setSelectedFilterId] = useState(null);
+
   // const [brands, setBrands] = useState([
   //   {id: '1', name: 'OPI'},
   //   {id: '2', name: 'Essie'},
@@ -153,6 +155,31 @@ const CameraScreen = () => {
 
     requestPermission();
   }, []);
+  useEffect(() => {
+    if (route.params?.design) {
+      const design = {
+        ...route.params.design,
+        id: 'live-preview', // Ensures uniqueness in the FlatList
+      };
+      setInjectedDesign(design);
+      setSelectedFilterId(design.id);
+
+      if (design.adUrl && design.adImage) {
+        setCurrentAd(design);
+        setAdModalVisible(true);
+      }
+
+      navigation.setParams({design: null}); // clear after use
+    }
+  }, [route.params?.design]);
+
+  useEffect(() => {
+    if (injectedDesign) {
+      toggleTab('inspiration');
+      // Clear the param from route so it doesn't trigger again
+      navigation.setParams({designImage: null});
+    }
+  }, [injectedDesign]);
 
   useEffect(() => {
     if (hasPermission !== true) return; // Don't run until explicitly granted
@@ -160,7 +187,7 @@ const CameraScreen = () => {
       console.log('✅ Camera device ready:', devices[0].name);
       setSelectedDevice(devices[0]);
     } else {
-      console.error('❌ No back camera found.');
+      // console.error('❌ No back camera found.');
     }
   }, [hasPermission, devices]);
 
@@ -187,18 +214,20 @@ const CameraScreen = () => {
   };
 
   const toggleTab = useCallback(
-    async (tab, event) => {
-      event.stopPropagation();
+    async tab => {
       if (activeTab === tab) {
         setActiveTab(null);
         setFilters([]);
+        setSelectedFilterId(null); // ✅ Only clear when closing
       } else {
         setActiveTab(tab);
         let data = [];
 
         if (tab === 'inspiration') {
           data = await getDesignFilters();
-          console.log(data);
+          if (injectedDesign) {
+            data.unshift(injectedDesign);
+          }
         } else {
           data = await getFiltersByType(tab);
         }
@@ -212,7 +241,7 @@ const CameraScreen = () => {
         setFilters(data);
       }
     },
-    [activeTab],
+    [activeTab, injectedDesign],
   );
 
   const renderTabContent = () => {
@@ -271,6 +300,12 @@ const CameraScreen = () => {
                 if (item.adUrl && item.adImage) {
                   setCurrentAd(item);
                   setAdModalVisible(true);
+                  setSelectedFilterId(item.id);
+                } else {
+                  setInjectedDesign(null); // Remove injected once user taps anything else
+                  setSelectedFilterId(item.id); // 💡 Mark this one as selected
+                  setCurrentAd(null);
+                  setAdModalVisible(false);
                 }
               }}>
               <Image
@@ -278,6 +313,7 @@ const CameraScreen = () => {
                 style={[
                   styles.filterImage,
                   activeTab === 'inspiration' && styles.designImage,
+                  selectedFilterId === item.id && styles.selectedFilterImage, // ✅ NEW
                 ]}
               />
 
@@ -412,7 +448,7 @@ const CameraScreen = () => {
         ]}>
         <TouchableOpacity
           style={styles.menuButtonLeft}
-          onPress={e => toggleTab('inspiration', e)}>
+          onPress={() => toggleTab('inspiration')}>
           <Text style={[styles.menuText, getTextStyle()]}>
             {t('CameraScreen.inspiration')}
           </Text>
@@ -421,7 +457,7 @@ const CameraScreen = () => {
 
         <TouchableOpacity
           style={styles.menuButtonCenter}
-          onPress={e => toggleTab('color', e)}>
+          onPress={() => toggleTab('color')}>
           <Text style={[styles.menuText, getTextStyle()]}>
             {t('CameraScreen.color')}
           </Text>
@@ -430,7 +466,7 @@ const CameraScreen = () => {
 
         <TouchableOpacity
           style={styles.menuButtonRight}
-          onPress={e => toggleTab('element', e)}>
+          onPress={() => toggleTab('element')}>
           <Text style={[styles.menuText, getTextStyle()]}>
             {t('CameraScreen.element')}
           </Text>
@@ -687,5 +723,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     zIndex: 10,
+  },
+  selectedFilterImage: {
+    borderColor: '#C85D7C',
+    borderWidth: 3,
   },
 });
