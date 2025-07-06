@@ -203,3 +203,14 @@ export const updateGroupImage = async (chatId, imageUrl) => {
     updatedAt: firestore.FieldValue.serverTimestamp(),
   });
 };
+
+export const markMessagesAsRead = async (chatId, userId) => {
+  try {
+    await chatsRef.doc(chatId).update({
+      [`unreadCounts.${userId}`]: 0,
+      [`lastReadTimestamps.${userId}`]: firestore.FieldValue.serverTimestamp(),
+    });
+  } catch (error) {
+    console.error('❌ Error marking messages as read:', error);
+  }
+};

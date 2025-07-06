@@ -50,22 +50,11 @@ const ProfileScreen = ({navigation}) => {
     );
   }
   const isProfessional = user?.type === 'professional';
-  const tabs = useMemo(
-    () =>
-      isProfessional
-        ? [
-            t('ProfileScreen.my_art'),
-            t('ProfileScreen.my_views'),
-            t('ProfileScreen.my_designs'),
-            t('ProfileScreen.moodboards'),
-          ]
-        : [
-            t('ProfileScreen.my_views'),
-            t('ProfileScreen.my_designs'),
-            t('ProfileScreen.moodboards'),
-          ],
-    [isProfessional],
-  );
+  const tabs = [
+    t('ProfileScreen.my_views'),
+    t('ProfileScreen.my_designs'),
+    t('ProfileScreen.moodboards'),
+  ];
 
   const [activeTab, setActiveTab] = useState(tabs[0]);
   const [galleryDesigns, setGalleryDesigns] = useState([]);

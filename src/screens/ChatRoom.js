@@ -19,7 +19,7 @@ import {
 import firestore from '@react-native-firebase/firestore';
 import {getUserById} from '../utils/firestore';
 import {UserContext} from '../context/UserContext';
-import {listenToMessages} from '../utils/chatService';
+import {listenToMessages, markMessagesAsRead} from '../utils/chatService';
 import MessageInput from '../components/MessageInput';
 import MessageBubble from '../components/MessageBubble';
 import {SafeAreaView} from 'react-native-safe-area-context';
@@ -44,24 +44,11 @@ const ChatRoom = ({route}) => {
     const unsubscribe = listenToMessages(chatId, setMessages);
     return () => unsubscribe();
   }, [chatId]);
-  // useEffect(() => {
-  //   if (!chatId || !user?.id) return;
+  useEffect(() => {
+    if (!chatId || !user?.id) return;
+    markMessagesAsRead(chatId, user.id);
+  }, [chatId, user?.id]);
 
-  //   const resetUnread = async () => {
-  //     try {
-  //       await firestore()
-  //         .collection('chats')
-  //         .doc(chatId)
-  //         .update({
-  //           [`unreadCounts.${user.id}`]: 0,
-  //         });
-  //     } catch (err) {
-  //       console.error('❌ Failed to reset unread count:', err);
-  //     }
-  //   };
-
-  //   resetUnread();
-  // }, [chatId, user?.id]);
   useEffect(() => {
     if (!chatId || !user.id) return;
 

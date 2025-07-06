@@ -51,21 +51,11 @@ const UserProfileScreen = ({route, navigation}) => {
   const [isFollowing, setIsFollowing] = useState(false);
   const [userMoodboards, setUserMoodboards] = useState([]);
   const underlinePosition = useRef(new Animated.Value(0)).current;
-  const tabs = useMemo(() => {
-    const isPro = profileUser?.type === 'professional';
-    return isPro
-      ? [
-          t('ProfileScreen.my_art'),
-          t('ProfileScreen.my_views'),
-          t('ProfileScreen.my_designs'),
-          t('ProfileScreen.moodboards'),
-        ]
-      : [
-          t('ProfileScreen.my_views'),
-          t('ProfileScreen.my_designs'),
-          t('ProfileScreen.moodboards'),
-        ];
-  }, [profileUser?.type, t]);
+  const tabs = [
+    t('ProfileScreen.my_views'),
+    t('ProfileScreen.my_designs'),
+    t('ProfileScreen.moodboards'),
+  ];
   const tabWidth = (screenWidth - horizontalPadding * 2) / tabs.length;
 
   useEffect(() => {
@@ -74,7 +64,7 @@ const UserProfileScreen = ({route, navigation}) => {
       duration: 300,
       useNativeDriver: false,
     }).start();
-  }, [activeTab, tabWidth, tabs, underlinePosition]);
+  }, [activeTab, tabWidth, underlinePosition]);
 
   useFocusEffect(
     useCallback(() => {
@@ -116,17 +106,9 @@ const UserProfileScreen = ({route, navigation}) => {
   const tabData = useMemo(() => {
     if (activeTab === t('ProfileScreen.my_designs')) return galleryDesigns;
     if (activeTab === t('ProfileScreen.my_views')) return viewedDesigns;
-    if (activeTab === t('ProfileScreen.my_art')) return likedDesigns;
     if (activeTab === t('ProfileScreen.moodboards')) return userMoodboards;
     return [];
-  }, [
-    activeTab,
-    galleryDesigns,
-    viewedDesigns,
-    likedDesigns,
-    userMoodboards,
-    t,
-  ]);
+  }, [activeTab, galleryDesigns, viewedDesigns, userMoodboards, t]);
 
   if (!profileUser) {
     return (
