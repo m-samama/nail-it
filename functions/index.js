@@ -317,3 +317,59 @@ export const notifyInactiveUsers = onSchedule('every 24 hours', async event => {
     logger.error('❌ Failed to notify inactive users:', err);
   }
 });
+
+export const sendAppointmentReminders = onSchedule(
+  'every 1 hours',
+  async event => {
+    const db = getFirestore();
+    const now = Date.now();
+
+    const usersSnap = await db.collection('users').get();
+
+    for (const doc of usersSnap.docs) {
+      const user = doc.data();
+      const userId = doc.id;
+
+      const appointment = user.lastNailAppointment;
+      const fcmToken = user.fcmToken;
+
+      if (!appointment || !fcmToken) continue;
+
+      const appointmentDate = new Date(appointment).getTime();
+      const diffDays = Math.floor(
+        (now - appointmentDate) / (1000 * 60 * 60 * 24),
+      );
+
+      let notification = null;
+
+      if (diffDays === 3) {
+        notification = {
+          title: '💅 That mani was too cute to forget.',
+          body: 'Snap it, upload it, save it for future inspo (and bragging rights)',
+        };
+      } else if (diffDays === 26) {
+        notification = {
+          title: '⏳ Your nail date’s coming!',
+          body: 'Do you even know what vibe you’re going for? Let’s find your perfect inspo before it’s mani time.',
+        };
+      }
+
+      if (notification) {
+        await getMessaging().send({
+          token: fcmToken,
+          notification,
+          data: {
+            type: 'calendar',
+          },
+          android: {
+            notification: {
+              channelId: 'default',
+            },
+          },
+        });
+
+        logger.info(`📆 Sent calendar reminder to ${userId} (day ${diffDays})`);
+      }
+    }
+  },
+);

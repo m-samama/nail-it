@@ -209,161 +209,177 @@ const SingleDesignScreen = ({route, navigation}) => {
   return (
     <View style={styles.container}>
       <Header />
-      <Modal transparent animationType="fade" visible={!!downloading}>
-        <View style={styles.modalBackground}>
-          <View style={styles.modalContent}>
-            <Spinner />
-            <Text style={[styles.loadingText, getTextStyle()]}>
-              {t('singleDesign.downloading_image')}
-            </Text>
-          </View>
-        </View>
-      </Modal>
 
-      <FlatList
-        data={relatedDesigns}
-        keyExtractor={item => item.id}
-        numColumns={2}
-        columnWrapperStyle={styles.row}
-        showsVerticalScrollIndicator={false}
-        nestedScrollEnabled
-        contentContainerStyle={{backgroundColor: '#fff'}}
-        ListHeaderComponent={
-          <View style={styles.content}>
-            <View style={styles.designCard}>
-              <TouchableOpacity activeOpacity={1} onPress={handleDoubleTap}>
-                <ImageBackground
-                  source={{uri: currentDesign.imageUrl, cache: 'force-cache'}}
-                  style={styles.image}>
-                  {currentDesign.adUrl && (
-                    <AdModal
-                      ad={currentDesign}
-                      visible={true}
-                      overlayStyle={{
-                        position: 'absolute',
-                        bottom: 0,
-                        left: 0,
-                        right: 'auto',
-                        top: 'auto',
-                        alignItems: 'flex-start',
-                        justifyContent: 'flex-end',
-                      }}
-                    />
-                  )}
-                  <View style={styles.mainIconContainer}>
-                    <TouchableOpacity
-                      onPress={() =>
-                        navigation.navigate('ARScreen', {
-                          design: currentDesign,
-                        })
-                      }>
-                      <AppIcon
-                        iconSource={cameraIcon}
-                        style={styles.imageIcon}
-                        color={'white'}
-                      />
-                    </TouchableOpacity>
-                  </View>
-                  <Animated.Image
-                    source={filledHeartIcon}
-                    style={[
-                      styles.animatedHeart,
-                      {
-                        opacity: heartOpacity,
-                        transform: [
-                          {scale: heartScale},
-                          {translateY: heartPosition},
-                        ],
-                      },
-                    ]}
-                    resizeMode="contain"
-                    tintColor={'red'}
-                  />
-                </ImageBackground>
-              </TouchableOpacity>
-              <View style={styles.infoContainer}>
-                <View style={styles.textContainer}>
-                  <Text style={[styles.secondaryText, getTextStyle()]}>
-                    {likesCount} likes
-                  </Text>
-                  <Text style={[styles.title, getTextStyle()]}>
-                    {currentDesign.title}
-                  </Text>
-                  {currentDesign.creatorId !== 'admin' ? (
-                    <TouchableOpacity
-                      onPress={() =>
-                        navigation.navigate(
-                          currentDesign.creatorId === user.id
-                            ? 'MyProfile'
-                            : 'UserProfile',
-                          {userId: currentDesign.creatorId},
-                        )
-                      }>
-                      <Text style={[styles.creatorText, getTextStyle()]}>
-                        {currentDesign.creatorName},{' '}
-                        {currentDesign.creatorCountry}
-                      </Text>
-                    </TouchableOpacity>
-                  ) : (
-                    <Text style={[styles.creatorText, getTextStyle()]}>
-                      {currentDesign.creatorName},{' '}
-                      {currentDesign.creatorCountry}
-                    </Text>
-                  )}
-                  <Text style={[styles.secondaryText, getTextStyle()]}>
-                    {timeAgo(currentDesign.createdAt)}
-                  </Text>
-                </View>
-                <View style={styles.iconContainer}>
-                  <TouchableOpacity onPress={() => shareDesign(currentDesign)}>
-                    <AppIcon
-                      iconSource={shareIcon}
-                      size={20}
-                      color={'#040404'}
-                    />
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    onPress={() =>
-                      downloadImage(currentDesign.imageUrl, setDownloading)
-                    }>
-                    <AppIcon
-                      iconSource={downloadIcon}
-                      size={20}
-                      color={'#040404'}
-                    />
-                  </TouchableOpacity>
-                  <TouchableOpacity onPress={toggleLike}>
-                    <AppIcon
-                      iconSource={isLiked ? filledHeartIcon : heartIcon}
-                      size={20}
-                      color={isLiked ? 'red' : '#040404'}
-                    />
-                  </TouchableOpacity>
-                </View>
+      {!currentDesign ? (
+        <Spinner />
+      ) : (
+        <>
+          {/* Downloading modal */}
+          <Modal transparent animationType="fade" visible={!!downloading}>
+            <View style={styles.modalBackground}>
+              <View style={styles.modalContent}>
+                <Spinner />
+                <Text style={[styles.loadingText, getTextStyle()]}>
+                  {t('singleDesign.downloading_image')}
+                </Text>
               </View>
             </View>
-            <TouchableOpacity
-              style={[
-                generalStyles.button,
-                generalStyles.buttonMain,
-                generalStyles.smallerButton,
-              ]}
-              onPress={() =>
-                navigation.navigate('ARScreen', {
-                  design: currentDesign,
-                })
-              }>
-              <Text style={[generalStyles.buttonText, getTextStyle()]}>
-                {t('singleDesign.try_it_on')}
-              </Text>
-            </TouchableOpacity>
-            <Text style={[styles.sectionTitle, getTextStyle()]}>
-              {t('singleDesign.you_might_also_like')}
-            </Text>
-          </View>
-        }
-        renderItem={renderRelatedItem}
-      />
+          </Modal>
+
+          <FlatList
+            data={relatedDesigns}
+            keyExtractor={item => item.id}
+            numColumns={2}
+            columnWrapperStyle={styles.row}
+            showsVerticalScrollIndicator={false}
+            nestedScrollEnabled
+            contentContainerStyle={{backgroundColor: '#fff'}}
+            ListHeaderComponent={
+              <View style={styles.content}>
+                <View style={styles.designCard}>
+                  <TouchableOpacity activeOpacity={1} onPress={handleDoubleTap}>
+                    <ImageBackground
+                      source={{
+                        uri: currentDesign.imageUrl,
+                        cache: 'force-cache',
+                      }}
+                      style={styles.image}>
+                      {currentDesign.adUrl && (
+                        <AdModal
+                          ad={currentDesign}
+                          visible={true}
+                          overlayStyle={{
+                            position: 'absolute',
+                            bottom: 0,
+                            left: 0,
+                            right: 'auto',
+                            top: 'auto',
+                            alignItems: 'flex-start',
+                            justifyContent: 'flex-end',
+                          }}
+                        />
+                      )}
+                      <View style={styles.mainIconContainer}>
+                        <TouchableOpacity
+                          onPress={() =>
+                            navigation.navigate('ARScreen', {
+                              design: currentDesign,
+                            })
+                          }>
+                          <AppIcon
+                            iconSource={cameraIcon}
+                            style={styles.imageIcon}
+                            color={'white'}
+                          />
+                        </TouchableOpacity>
+                      </View>
+                      <Animated.Image
+                        source={filledHeartIcon}
+                        style={[
+                          styles.animatedHeart,
+                          {
+                            opacity: heartOpacity,
+                            transform: [
+                              {scale: heartScale},
+                              {translateY: heartPosition},
+                            ],
+                          },
+                        ]}
+                        resizeMode="contain"
+                        tintColor={'red'}
+                      />
+                    </ImageBackground>
+                  </TouchableOpacity>
+
+                  <View style={styles.infoContainer}>
+                    <View style={styles.textContainer}>
+                      <Text style={[styles.secondaryText, getTextStyle()]}>
+                        {likesCount} likes
+                      </Text>
+                      <Text style={[styles.title, getTextStyle()]}>
+                        {currentDesign.title}
+                      </Text>
+                      {currentDesign.creatorId !== 'admin' ? (
+                        <TouchableOpacity
+                          onPress={() =>
+                            navigation.navigate(
+                              currentDesign.creatorId === user.id
+                                ? 'MyProfile'
+                                : 'UserProfile',
+                              {userId: currentDesign.creatorId},
+                            )
+                          }>
+                          <Text style={[styles.creatorText, getTextStyle()]}>
+                            {currentDesign.creatorName},{' '}
+                            {currentDesign.creatorCountry}
+                          </Text>
+                        </TouchableOpacity>
+                      ) : (
+                        <Text style={[styles.creatorText, getTextStyle()]}>
+                          {currentDesign.creatorName},{' '}
+                          {currentDesign.creatorCountry}
+                        </Text>
+                      )}
+                      <Text style={[styles.secondaryText, getTextStyle()]}>
+                        {timeAgo(currentDesign.createdAt)}
+                      </Text>
+                    </View>
+
+                    <View style={styles.iconContainer}>
+                      <TouchableOpacity
+                        onPress={() => shareDesign(currentDesign)}>
+                        <AppIcon
+                          iconSource={shareIcon}
+                          size={20}
+                          color={'#040404'}
+                        />
+                      </TouchableOpacity>
+                      <TouchableOpacity
+                        onPress={() =>
+                          downloadImage(currentDesign.imageUrl, setDownloading)
+                        }>
+                        <AppIcon
+                          iconSource={downloadIcon}
+                          size={20}
+                          color={'#040404'}
+                        />
+                      </TouchableOpacity>
+                      <TouchableOpacity onPress={toggleLike}>
+                        <AppIcon
+                          iconSource={isLiked ? filledHeartIcon : heartIcon}
+                          size={20}
+                          color={isLiked ? 'red' : '#040404'}
+                        />
+                      </TouchableOpacity>
+                    </View>
+                  </View>
+                </View>
+
+                <TouchableOpacity
+                  style={[
+                    generalStyles.button,
+                    generalStyles.buttonMain,
+                    generalStyles.smallerButton,
+                  ]}
+                  onPress={() =>
+                    navigation.navigate('ARScreen', {
+                      design: currentDesign,
+                    })
+                  }>
+                  <Text style={[generalStyles.buttonText, getTextStyle()]}>
+                    {t('singleDesign.try_it_on')}
+                  </Text>
+                </TouchableOpacity>
+
+                <Text style={[styles.sectionTitle, getTextStyle()]}>
+                  {t('singleDesign.you_might_also_like')}
+                </Text>
+              </View>
+            }
+            renderItem={renderRelatedItem}
+          />
+        </>
+      )}
     </View>
   );
 };

@@ -61,12 +61,15 @@ const App = () => {
     if (authState !== 'authenticated') return;
 
     const unsubscribe = messaging().onNotificationOpenedApp(remoteMessage => {
-      if (remoteMessage?.data?.type === 'like') {
-        const designId = remoteMessage.data.designId;
-        if (designId) {
-          navigationRef.current?.navigate('SingleDesignRedirect', {
-            designId,
-          });
+      if (remoteMessage?.data) {
+        const {type, designId, chatId} = remoteMessage.data;
+
+        if (type === 'like' && designId) {
+          navigationRef.current?.navigate('SingleDesign', {designId});
+        } else if (type === 'chat' && chatId) {
+          navigationRef.current?.navigate('ChatRoom', {chatId});
+        } else if (type === 'inactivity') {
+          navigationRef.current?.navigate('HomeMain');
         }
       }
     });
@@ -74,10 +77,15 @@ const App = () => {
     messaging()
       .getInitialNotification()
       .then(remoteMessage => {
-        if (remoteMessage?.data?.type === 'like') {
-          const designId = remoteMessage.data.designId;
-          if (designId) {
+        if (remoteMessage?.data) {
+          const {type, designId, chatId} = remoteMessage.data;
+
+          if (type === 'like' && designId) {
             navigationRef.current?.navigate('SingleDesign', {designId});
+          } else if (type === 'chat' && chatId) {
+            navigationRef.current?.navigate('ChatRoom', {chatId});
+          } else if (type === 'inactivity') {
+            navigationRef.current?.navigate('HomeMain');
           }
         }
       });
