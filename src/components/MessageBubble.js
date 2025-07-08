@@ -11,6 +11,7 @@ import {UserContext} from '../context/UserContext';
 import {deleteMessage} from '../utils/chatService';
 import {useTranslation} from 'react-i18next';
 import {getTextStyle} from '../utils/locale';
+import {useNavigation} from '@react-navigation/native';
 const MessageBubble = ({
   message,
   isOwn,
@@ -21,6 +22,7 @@ const MessageBubble = ({
 }) => {
   const {user} = useContext(UserContext);
   const {t} = useTranslation();
+  const navigation = useNavigation();
   const currentUserId = user.id;
 
   const canDelete =
@@ -48,6 +50,52 @@ const MessageBubble = ({
         styles.messageRow,
         isOwn ? styles.messageRowOwn : styles.messageRowOther,
       ]}>
+      {message.type === 'design' ? (
+        <TouchableOpacity
+          onPress={() =>
+            navigation.navigate('SingleDesign', {
+              designId: message.designId,
+            })
+          }>
+          <Image
+            source={{
+              uri: message.imageUrl || 'https://via.placeholder.com/180',
+            }}
+            style={styles.messageImage}
+          />
+          <Text
+            style={[
+              styles.messageText,
+              getTextStyle(),
+              isOwn && {color: '#fff'},
+            ]}>
+            {t('messageBubble.shared_a_design')}
+          </Text>
+        </TouchableOpacity>
+      ) : (
+        <>
+          {message.imageUrl && onImagePress && (
+            <TouchableOpacity onPress={() => onImagePress(message.imageUrl)}>
+              <Image
+                source={{uri: message.imageUrl}}
+                style={styles.messageImage}
+              />
+            </TouchableOpacity>
+          )}
+
+          {!!message.text && (
+            <Text
+              style={[
+                styles.messageText,
+                getTextStyle(),
+                isOwn && {color: '#fff'},
+              ]}>
+              {message.text}
+            </Text>
+          )}
+        </>
+      )}
+
       {!isOwn && (
         <Image
           source={{
@@ -156,6 +204,32 @@ const styles = StyleSheet.create({
     borderBottomLeftRadius: 4,
     borderWidth: 0.5,
     borderColor: '#ccc',
+  },
+  designPreview: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  designImage: {
+    width: 60,
+    height: 60,
+    borderRadius: 8,
+    marginRight: 10,
+  },
+  designText: {
+    flexShrink: 1,
+  },
+  title: {
+    fontSize: 14,
+    fontWeight: '600',
+    marginBottom: 2,
+  },
+  creator: {
+    fontSize: 12,
+    color: '#555',
+  },
+  likes: {
+    fontSize: 11,
+    color: '#C85D7C',
   },
 });
 

@@ -36,6 +36,8 @@ import {useTranslation} from 'react-i18next';
 import {getTextStyle} from '../utils/locale';
 import {Dimensions} from 'react-native';
 import AdModal from '../components/AdModal';
+import editIcon from '../assets/icons/editIcon.png';
+import {TextInput} from 'react-native-gesture-handler';
 const screenHeight = Dimensions.get('window').height;
 
 const SingleDesignScreen = ({route, navigation}) => {
@@ -51,7 +53,9 @@ const SingleDesignScreen = ({route, navigation}) => {
   const heartScale = useRef(new Animated.Value(0)).current;
   const heartOpacity = useRef(new Animated.Value(0)).current;
   const heartPosition = useRef(new Animated.Value(0)).current;
-
+  const [editModalVisible, setEditModalVisible] = useState(false);
+  const [editTitle, setEditTitle] = useState('');
+  const [editTags, setEditTags] = useState('');
   const triggerLikeAnimation = () => {
     heartScale.setValue(0.5);
     heartOpacity.setValue(1);
@@ -168,6 +172,62 @@ const SingleDesignScreen = ({route, navigation}) => {
       console.error('Error sharing:', err);
       Alert.alert('Error', 'Could not share the design.');
     }
+  };
+
+  const handleSaveChanges = async () => {
+    try {
+      const updatedData = {
+        title: editTitle,
+        tags: editTags.split(',').map(tag => tag.trim()),
+      };
+
+      await firestore()
+        .collection('designs')
+        .doc(currentDesign.id)
+        .update(updatedData);
+
+      setCurrentDesign(prev => ({
+        ...prev,
+        ...updatedData,
+      }));
+
+      setEditModalVisible(false);
+    } catch (err) {
+      console.error('Failed to update design:', err);
+      Alert.alert('Error', 'Could not update design.');
+    }
+  };
+
+  const handleDeleteDesign = async () => {
+    Alert.alert(
+      'Delete Design',
+      'Are you sure you want to delete this design?',
+      [
+        {text: 'Cancel', style: 'cancel'},
+        {
+          text: 'Delete',
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              await firestore()
+                .collection('designs')
+                .doc(currentDesign.id)
+                .delete();
+              navigation.goBack();
+            } catch (err) {
+              console.error('Failed to delete design:', err);
+              Alert.alert('Error', 'Could not delete design.');
+            }
+          },
+        },
+      ],
+    );
+  };
+
+  const openEditModal = () => {
+    setEditTitle(currentDesign?.title || '');
+    setEditTags(currentDesign?.tags?.join(', ') || '');
+    setEditModalVisible(true);
   };
 
   const toggleLike = async () => {
@@ -292,6 +352,28 @@ const SingleDesignScreen = ({route, navigation}) => {
                   </TouchableOpacity>
 
                   <View style={styles.infoContainer}>
+                    {currentDesign.creatorId === user.id && (
+                      <TouchableOpacity
+                        onPress={openEditModal}
+                        style={{
+                          marginTop: 10,
+                          flexDirection: 'row',
+                          alignItems: 'center',
+                        }}>
+                        <AppIcon
+                          iconSource={editIcon}
+                          size={16}
+                          color={'#555'}
+                        />
+                        <Text
+                          style={[
+                            {marginStart: 5, fontSize: 14},
+                            getTextStyle(),
+                          ]}>
+                          Edit Design
+                        </Text>
+                      </TouchableOpacity>
+                    )}
                     <View style={styles.textContainer}>
                       <Text style={[styles.secondaryText, getTextStyle()]}>
                         {likesCount} likes
@@ -327,7 +409,11 @@ const SingleDesignScreen = ({route, navigation}) => {
 
                     <View style={styles.iconContainer}>
                       <TouchableOpacity
-                        onPress={() => shareDesign(currentDesign)}>
+                        onPress={() =>
+                          navigation.navigate('NewChat', {
+                            sharedDesign: currentDesign,
+                          })
+                        }>
                         <AppIcon
                           iconSource={shareIcon}
                           size={20}
@@ -374,6 +460,56 @@ const SingleDesignScreen = ({route, navigation}) => {
                 <Text style={[styles.sectionTitle, getTextStyle()]}>
                   {t('singleDesign.you_might_also_like')}
                 </Text>
+                <Modal
+                  visible={editModalVisible}
+                  transparent
+                  animationType="fade">
+                  <View style={styles.modalBackground}>
+                    <View style={[styles.modalContent, {gap: 10}]}>
+                      <Text
+                        style={[
+                          {fontWeight: 'bold', fontSize: 16},
+                          getTextStyle(),
+                        ]}>
+                        Edit Design
+                      </Text>
+                      <Text style={getTextStyle()}>Title</Text>
+                      <TextInput
+                        value={editTitle}
+                        onChangeText={setEditTitle}
+                        style={[styles.input, getTextStyle()]}
+                        placeholder="Enter new title"
+                      />
+                      <Text style={getTextStyle()}>Tags (comma separated)</Text>
+                      <TextInput
+                        value={editTags}
+                        onChangeText={setEditTags}
+                        style={[styles.input, getTextStyle()]}
+                        placeholder="e.g. abstract, pink, glitter"
+                      />
+                      <View
+                        style={{
+                          flexDirection: 'row',
+                          justifyContent: 'space-between',
+                        }}>
+                        <TouchableOpacity onPress={handleSaveChanges}>
+                          <Text style={[{color: 'green'}, getTextStyle()]}>
+                            Save
+                          </Text>
+                        </TouchableOpacity>
+                        <TouchableOpacity onPress={handleDeleteDesign}>
+                          <Text style={[{color: 'red'}, getTextStyle()]}>
+                            Delete
+                          </Text>
+                        </TouchableOpacity>
+                        <TouchableOpacity
+                          onPress={() => setEditModalVisible(false)}>
+                          <Text style={getTextStyle()}>Cancel</Text>
+                        </TouchableOpacity>
+                      </View>
+                    </View>
+                  </View>
+                </Modal>
               </View>
             }
             renderItem={renderRelatedItem}
@@ -505,5 +641,13 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     alignItems: 'center',
     width: '80%',
+  },
+  input: {
+    width: '100%',
+    borderWidth: 1,
+    borderColor: '#ccc',
+    padding: 10,
+    borderRadius: 8,
+    fontSize: 14,
   },
 });

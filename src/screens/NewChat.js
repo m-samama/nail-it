@@ -21,10 +21,14 @@ import Header from '../components/Header';
 import SearchBar from '../components/SearchBar';
 import {useTranslation} from 'react-i18next';
 import {getTextStyle} from '../utils/locale';
-const NewChat = ({navigation}) => {
+import {firestore} from '../firebase';
+import {sendMessage} from '@react-native-firebase/messaging';
+import {serverTimestamp} from '@react-native-firebase/firestore';
+const NewChat = ({navigation, route}) => {
   const {user} = useContext(UserContext);
   const [users, setUsers] = useState([]);
   const {t} = useTranslation();
+  const {sharedDesign} = route.params;
   useEffect(() => {
     const loadConnections = async () => {
       const allIds = new Set([
@@ -87,8 +91,22 @@ const NewChat = ({navigation}) => {
         onUserSelect={async userId => {
           const selectedUser = await getUserById(userId);
           if (!selectedUser) return;
+
           const chatId = await createOrGetSingleChat(user.id, selectedUser.id);
+
           if (chatId) {
+            // Check if a design was passed in
+            if (route.params?.sharedDesign) {
+              const design = route.params.sharedDesign;
+              await sendMessage(chatId, {
+                type: 'design',
+                designId: design.id,
+                imageUrl: design.imageUrl,
+                timestamp: serverTimestamp(),
+                senderId: user.id,
+              });
+            }
+
             navigation.navigate('ChatRoom', {
               chatId,
               chatName: selectedUser.name,
