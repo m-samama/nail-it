@@ -352,7 +352,7 @@ const SingleDesignScreen = ({route, navigation}) => {
                   </TouchableOpacity>
 
                   <View style={styles.infoContainer}>
-                    {currentDesign.creatorId === user.id && (
+                    {/* {currentDesign.creatorId === user.id && (
                       <TouchableOpacity
                         onPress={openEditModal}
                         style={{
@@ -373,7 +373,7 @@ const SingleDesignScreen = ({route, navigation}) => {
                           Edit Design
                         </Text>
                       </TouchableOpacity>
-                    )}
+                    )} */}
                     <View style={styles.textContainer}>
                       <Text style={[styles.secondaryText, getTextStyle()]}>
                         {likesCount} likes

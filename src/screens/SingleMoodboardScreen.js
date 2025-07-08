@@ -85,13 +85,13 @@ const SingleMoodboardScreen = ({route, navigation}) => {
     <View style={styles.container}>
       <Header />
       <ScrollView contentContainerStyle={styles.scrollContainer}>
-        {isCreator && (
+        {/* {isCreator && (
           <TouchableOpacity
             style={styles.editBtn}
             onPress={() => setModalVisible(true)}>
             <Image source={editIcon} style={{width: 24, height: 24}} />
           </TouchableOpacity>
-        )}
+        )} */}
         <View style={styles.centeredMoodboard}>
           <EarthyEleganceDisplay
             moodboard={{...moodboard, images}}
