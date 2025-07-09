@@ -6,8 +6,7 @@ import {Timestamp} from '@react-native-firebase/firestore';
 import {Platform, PermissionsAndroid, Alert} from 'react-native';
 import {check, request, PERMISSIONS, RESULTS} from 'react-native-permissions';
 import RNFS from 'react-native-fs';
-import CameraRoll from '@react-native-camera-roll/camera-roll';
-
+import Share from 'react-native-share';
 /*********************
  * GENERAL
  *********************/
@@ -53,6 +52,10 @@ export const timeAgo = timestamp => {
   return `${diffDays} day${diffDays !== 1 ? 's' : ''} ago`;
 };
 
+/*********************
+ * Permissions
+ *********************/
+
 export const requestStoragePermission = async () => {
   if (Platform.OS === 'android') {
     if (Platform.Version >= 33) {
@@ -70,36 +73,50 @@ export const requestStoragePermission = async () => {
   }
 };
 
-export const downloadImage = async (imageUrl, setLoading = () => {}) => {
+/*********************
+ * Gallery
+ *********************/
+export const saveImageToGallery = async (imageUrl, setLoading = () => {}) => {
   try {
-    const hasPermission = await requestStoragePermission();
-    if (!hasPermission) {
-      Alert.alert('Permission denied', 'Cannot save image without permission.');
-      return;
-    }
+    if (Platform.OS !== 'android') return;
 
     setLoading(true);
 
-    const fileName = imageUrl.substring(imageUrl.lastIndexOf('/') + 1);
-    const filePath = `${RNFS.CachesDirectoryPath}/${fileName}`;
+    const version = Platform.constants?.Release || Platform.Version;
 
-    const downloadResult = await RNFS.downloadFile({
+    let hasPermission = true;
+
+    if (parseInt(version) < 13) {
+      const permission = await PermissionsAndroid.request(
+        PermissionsAndroid.PERMISSIONS.WRITE_EXTERNAL_STORAGE,
+      );
+
+      hasPermission = permission === PermissionsAndroid.RESULTS.GRANTED;
+    }
+
+    if (!hasPermission) {
+      Alert.alert('Permission Denied', 'Cannot save image without permission.');
+      return;
+    }
+
+    const fileName = imageUrl.split('/').pop()?.split('?')[0] || 'nail.jpg';
+    const destPath = `${
+      RNFS.DownloadDirectoryPath
+    }/NailIt_${Date.now()}_${fileName}`;
+
+    const res = await RNFS.downloadFile({
       fromUrl: imageUrl,
-      toFile: filePath,
+      toFile: destPath,
     }).promise;
 
-    if (downloadResult.statusCode === 200) {
-      await CameraRoll.save(filePath, {
-        type: 'photo',
-        album: 'NailIt',
-      });
-      Alert.alert('Saved', 'Image has been saved to your gallery.');
+    if (res.statusCode === 200) {
+      Alert.alert('Saved', 'Image saved to Downloads folder!');
     } else {
-      Alert.alert('Download failed', 'Unable to download image.');
+      Alert.alert('Error', 'Download failed.');
     }
-  } catch (err) {
-    console.error('Download error:', err);
-    Alert.alert('Error', 'An error occurred while saving the image.');
+  } catch (e) {
+    console.error('Error saving image:', e);
+    Alert.alert('Error', 'Could not save image.');
   } finally {
     setLoading(false);
   }

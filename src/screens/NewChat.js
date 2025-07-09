@@ -16,19 +16,19 @@ import {
 } from 'react-native';
 import {UserContext} from '../context/UserContext';
 import {getUserById} from '../utils/firestore';
-import {createOrGetSingleChat} from '../utils/chatService';
+import {createOrGetSingleChat, sendMessage} from '../utils/chatService';
 import Header from '../components/Header';
 import SearchBar from '../components/SearchBar';
 import {useTranslation} from 'react-i18next';
 import {getTextStyle} from '../utils/locale';
 import {firestore} from '../firebase';
-import {sendMessage} from '@react-native-firebase/messaging';
 import {serverTimestamp} from '@react-native-firebase/firestore';
 const NewChat = ({navigation, route}) => {
   const {user} = useContext(UserContext);
   const [users, setUsers] = useState([]);
   const {t} = useTranslation();
-  const {sharedDesign} = route.params;
+  // const {sharedDesign} = route.params;
+
   useEffect(() => {
     const loadConnections = async () => {
       const allIds = new Set([
@@ -93,25 +93,37 @@ const NewChat = ({navigation, route}) => {
           if (!selectedUser) return;
 
           const chatId = await createOrGetSingleChat(user.id, selectedUser.id);
+          if (!chatId) return;
 
-          if (chatId) {
-            // Check if a design was passed in
-            if (route.params?.sharedDesign) {
-              const design = route.params.sharedDesign;
-              await sendMessage(chatId, {
-                type: 'design',
-                designId: design.id,
-                imageUrl: design.imageUrl,
-                timestamp: serverTimestamp(),
-                senderId: user.id,
-              });
+          // SHARE DESIGN IF IT EXISTS
+          if (route.params?.sharedDesign) {
+            const design = route.params.sharedDesign;
+
+            try {
+              console.log('Sending shared design:', design);
+
+              await firestore()
+                .collection('chats')
+                .doc(chatId)
+                .collection('messages')
+                .add({
+                  type: 'design',
+                  designId: design.id,
+                  imageUrl: design.imageUrl,
+                  timestamp: firestore.FieldValue.serverTimestamp(),
+                  senderId: user.id,
+                });
+
+              console.log('✅ Design shared in chat:', chatId);
+            } catch (err) {
+              console.error('❌ Failed to send design:', err);
             }
-
-            navigation.navigate('ChatRoom', {
-              chatId,
-              chatName: selectedUser.name,
-            });
           }
+
+          navigation.navigate('ChatRoom', {
+            chatId,
+            chatName: selectedUser.name,
+          });
         }}
       />
       <FlatList

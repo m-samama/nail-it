@@ -28,7 +28,7 @@ import downloadIcon from '../assets/icons/downloadIcon.png';
 import heartIcon from '../assets/icons/heart.png';
 import filledHeartIcon from '../assets/icons/filledHeart.png';
 import Header from '../components/Header';
-import {timeAgo, downloadImage} from '../helpers';
+import {timeAgo, saveImageToGallery} from '../helpers';
 import generalStyles from '../assets/styles/generalStyles';
 import Spinner from '../components/Spinner';
 import firestore from '@react-native-firebase/firestore';
@@ -422,7 +422,10 @@ const SingleDesignScreen = ({route, navigation}) => {
                       </TouchableOpacity>
                       <TouchableOpacity
                         onPress={() =>
-                          downloadImage(currentDesign.imageUrl, setDownloading)
+                          saveImageToGallery(
+                            currentDesign.imageUrl,
+                            setDownloading,
+                          )
                         }>
                         <AppIcon
                           iconSource={downloadIcon}
