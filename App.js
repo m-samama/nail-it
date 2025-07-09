@@ -28,6 +28,7 @@ import messaging from '@react-native-firebase/messaging';
 import notifee, {AndroidImportance} from '@notifee/react-native';
 import WebViewScreen from './src/screens/WebViewScreen';
 import DesignPickerScreen from './src/screens/DesignPickerScreen';
+import {GestureHandlerRootView} from 'react-native-gesture-handler';
 
 const Stack = createNativeStackNavigator();
 
@@ -156,13 +157,15 @@ const App = () => {
 };
 
 const RootApp = () => (
-  <I18nextProvider i18n={i18n}>
-    <UserProvider>
-      <ARProvider>
-        <App />
-      </ARProvider>
-    </UserProvider>
-  </I18nextProvider>
+  <GestureHandlerRootView style={{flex: 1}}>
+    <I18nextProvider i18n={i18n}>
+      <UserProvider>
+        <ARProvider>
+          <App />
+        </ARProvider>
+      </UserProvider>
+    </I18nextProvider>
+  </GestureHandlerRootView>
 );
 
 export default RootApp;

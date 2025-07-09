@@ -319,6 +319,17 @@ const SingleDesignScreen = ({route, navigation}) => {
                           }}
                         />
                       )}
+                      {currentDesign.creatorId === user.id && (
+                        <View style={styles.editIconContainer}>
+                          <TouchableOpacity onPress={openEditModal}>
+                            <AppIcon
+                              iconSource={editIcon}
+                              style={styles.imageIcon}
+                              color={'white'}
+                            />
+                          </TouchableOpacity>
+                        </View>
+                      )}
                       <View style={styles.mainIconContainer}>
                         <TouchableOpacity
                           onPress={() =>
@@ -352,28 +363,6 @@ const SingleDesignScreen = ({route, navigation}) => {
                   </TouchableOpacity>
 
                   <View style={styles.infoContainer}>
-                    {/* {currentDesign.creatorId === user.id && (
-                      <TouchableOpacity
-                        onPress={openEditModal}
-                        style={{
-                          marginTop: 10,
-                          flexDirection: 'row',
-                          alignItems: 'center',
-                        }}>
-                        <AppIcon
-                          iconSource={editIcon}
-                          size={16}
-                          color={'#555'}
-                        />
-                        <Text
-                          style={[
-                            {marginStart: 5, fontSize: 14},
-                            getTextStyle(),
-                          ]}>
-                          Edit Design
-                        </Text>
-                      </TouchableOpacity>
-                    )} */}
                     <View style={styles.textContainer}>
                       <Text style={[styles.secondaryText, getTextStyle()]}>
                         {likesCount} likes
@@ -495,19 +484,45 @@ const SingleDesignScreen = ({route, navigation}) => {
                           flexDirection: 'row',
                           justifyContent: 'space-between',
                         }}>
-                        <TouchableOpacity onPress={handleSaveChanges}>
-                          <Text style={[{color: 'green'}, getTextStyle()]}>
+                        <TouchableOpacity
+                          onPress={handleSaveChanges}
+                          style={[
+                            generalStyles.button,
+                            {
+                              width: '30%',
+                              marginEnd: 3,
+                              backgroundColor: 'green',
+                            },
+                          ]}>
+                          <Text style={[{color: 'white'}, getTextStyle()]}>
                             Save
                           </Text>
                         </TouchableOpacity>
-                        <TouchableOpacity onPress={handleDeleteDesign}>
-                          <Text style={[{color: 'red'}, getTextStyle()]}>
+                        <TouchableOpacity
+                          onPress={handleDeleteDesign}
+                          style={[
+                            generalStyles.button,
+                            // generalStyles.buttonMain,
+                            {
+                              width: '30%',
+                              marginEnd: 3,
+                              backgroundColor: 'red',
+                            },
+                          ]}>
+                          <Text style={[{color: 'white'}, getTextStyle()]}>
                             Delete
                           </Text>
                         </TouchableOpacity>
                         <TouchableOpacity
-                          onPress={() => setEditModalVisible(false)}>
-                          <Text style={getTextStyle()}>Cancel</Text>
+                          onPress={() => setEditModalVisible(false)}
+                          style={[
+                            generalStyles.button,
+                            {width: '30%'},
+                            generalStyles.buttonMain,
+                          ]}>
+                          <Text style={[getTextStyle(), {color: 'white'}]}>
+                            Cancel
+                          </Text>
                         </TouchableOpacity>
                       </View>
                     </View>
@@ -576,7 +591,18 @@ const styles = StyleSheet.create({
     borderTopStartRadius: 20,
     borderBottomStartRadius: 20,
     zIndex: 999,
-    elevation: 10,
+    // elevation: 10,
+  },
+  editIconContainer: {
+    position: 'absolute',
+    top: 0,
+    end: 0,
+    backgroundColor: '#C85D7C',
+    padding: 10,
+    borderTopStartRadius: 20,
+    borderBottomStartRadius: 20,
+    zIndex: 999,
+    // elevation: 10,
   },
   animatedHeart: {
     position: 'absolute',
