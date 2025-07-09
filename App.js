@@ -29,6 +29,7 @@ import notifee, {AndroidImportance} from '@notifee/react-native';
 import WebViewScreen from './src/screens/WebViewScreen';
 import DesignPickerScreen from './src/screens/DesignPickerScreen';
 import {GestureHandlerRootView} from 'react-native-gesture-handler';
+import EditMoodboardScreen from './src/screens/EditMoodboardScreen';
 
 const Stack = createNativeStackNavigator();
 
@@ -140,6 +141,10 @@ const App = () => {
             <Stack.Screen name="CreateGroup" component={CreateGroupScreen} />
             <Stack.Screen name="EditGroup" component={EditGroupScreen} />
             <Stack.Screen name="MoodboardScreen" component={MoodboardScreen} />
+            <Stack.Screen
+              name="EditMoodboard"
+              component={EditMoodboardScreen}
+            />
             <Stack.Screen
               name="UploadPreview"
               component={UploadPreviewScreen}

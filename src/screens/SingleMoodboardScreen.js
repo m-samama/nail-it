@@ -25,7 +25,7 @@ const CARD_HEIGHT = 540;
 const SingleMoodboardScreen = ({route, navigation}) => {
   const {user} = useContext(UserContext);
   const {moodboard} = route.params || {};
-  const isCreator = user?.id === moodboard?.creatorId;
+  const isCreator = user?.id === moodboard?.userId;
 
   const [modalVisible, setModalVisible] = useState(false);
   const [editedTitle, setEditedTitle] = useState(moodboard?.title || '');
@@ -88,7 +88,7 @@ const SingleMoodboardScreen = ({route, navigation}) => {
         {isCreator && (
           <TouchableOpacity
             style={styles.editBtn}
-            onPress={() => setModalVisible(true)}>
+            onPress={() => navigation.navigate('EditMoodboard', {moodboard})}>
             <Image source={editIcon} style={{width: 24, height: 24}} />
           </TouchableOpacity>
         )}

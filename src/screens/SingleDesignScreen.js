@@ -186,10 +186,12 @@ const SingleDesignScreen = ({route, navigation}) => {
         .doc(currentDesign.id)
         .update(updatedData);
 
-      setCurrentDesign(prev => ({
-        ...prev,
-        ...updatedData,
-      }));
+      const latestDesign = await getDesignById(currentDesign.id);
+      if (latestDesign) {
+        setCurrentDesign(latestDesign);
+        setLikesCount(latestDesign.likes);
+        setIsLiked(latestDesign.likedBy?.includes(user.id));
+      }
 
       setEditModalVisible(false);
     } catch (err) {
