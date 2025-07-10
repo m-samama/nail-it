@@ -323,6 +323,7 @@ export const sendAppointmentReminders = onSchedule(
   async event => {
     const db = getFirestore();
     const now = Date.now();
+    const today = new Date().toISOString().split('T')[0]; // e.g., "2025-07-02"
 
     const usersSnap = await db.collection('users').get();
 
@@ -341,20 +342,26 @@ export const sendAppointmentReminders = onSchedule(
       );
 
       let notification = null;
+      let reminderType = null;
 
       if (diffDays === 3) {
+        reminderType = '3day';
         notification = {
           title: '💅 That mani was too cute to forget.',
           body: 'Snap it, upload it, save it for future inspo (and bragging rights)',
         };
       } else if (diffDays === 26) {
+        reminderType = '26day';
         notification = {
           title: '⏳ Your nail date’s coming!',
           body: 'Do you even know what vibe you’re going for? Let’s find your perfect inspo before it’s mani time.',
         };
       }
 
-      if (notification) {
+      if (
+        notification &&
+        user.lastReminderSent?.[reminderType] !== today // hasn't sent today
+      ) {
         await getMessaging().send({
           token: fcmToken,
           notification,
@@ -369,6 +376,14 @@ export const sendAppointmentReminders = onSchedule(
         });
 
         logger.info(`📆 Sent calendar reminder to ${userId} (day ${diffDays})`);
+
+        // Update lastReminderSent.<type> field
+        await db
+          .collection('users')
+          .doc(userId)
+          .update({
+            [`lastReminderSent.${reminderType}`]: today,
+          });
       }
     }
   },

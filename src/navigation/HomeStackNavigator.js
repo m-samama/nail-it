@@ -8,6 +8,7 @@ import UploadPreviewScreen from '../screens/UploadPreviewScreen';
 import CameraScreen from '../screens/CameraScreen';
 import CalendarScreen from '../screens/CalendarScreen';
 import SingleMoodboardScreen from '../screens/SingleMoodboardScreen';
+import EditMoodboardScreen from '../screens/EditMoodboardScreen';
 // import ProfessionalSchedulerHubScreen from '../screens/ProfessionalSchedulerHubScreen';
 // import ProfessionalScheduleSetupScreen from '../screens/ProfessionalScheduleSetupScreen';
 // import DailyScheduleEditorScreen from '../screens/DailyScheduleEditorScreen';
@@ -28,7 +29,7 @@ const HomeStackNavigator = () => {
       <Stack.Screen name="ARScreen" component={CameraScreen} />
       <Stack.Screen name="Calendar" component={CalendarScreen} />
       <Stack.Screen name="SingleMoodboard" component={SingleMoodboardScreen} />
-
+      <Stack.Screen name="EditMoodboard" component={EditMoodboardScreen} />
       {/* <Stack.Screen
         name="ProfessionalSchedulerHub"
         component={ProfessionalSchedulerHubScreen}

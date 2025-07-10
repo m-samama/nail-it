@@ -171,6 +171,16 @@ const Header = ({isFollowing, onFollowToggle, previousScreen}) => {
         ]);
         setHeaderIcon(backIcon);
         break;
+      case 'EditMoodboard':
+        // setHeaderText(t('Header.my_moodboards'));
+        setHeaderText('Edit moodboard');
+        setHeaderStyle([
+          generalStyles.title,
+          generalStyles.titleHeader,
+          getTextStyle(),
+        ]);
+        setHeaderIcon(backIcon);
+        break;
     }
   }, [currentScreen]);
 

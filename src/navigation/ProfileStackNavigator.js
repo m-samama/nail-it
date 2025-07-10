@@ -8,6 +8,7 @@ import UserProfileScreen from '../screens/UserProfileScreen';
 import CalendarScreen from '../screens/CalendarScreen';
 import SingleMoodboardScreen from '../screens/SingleMoodboardScreen';
 import CameraScreen from '../screens/CameraScreen';
+import EditMoodboardScreen from '../screens/EditMoodboardScreen';
 
 const Stack = createNativeStackNavigator();
 
@@ -24,6 +25,7 @@ const ProfileStackNavigator = () => {
       <Stack.Screen name="Calendar" component={CalendarScreen} />
       <Stack.Screen name="SingleMoodboard" component={SingleMoodboardScreen} />
       <Stack.Screen name="ARScreen" component={CameraScreen} />
+      <Stack.Screen name="EditMoodboard" component={EditMoodboardScreen} />
     </Stack.Navigator>
   );
 };

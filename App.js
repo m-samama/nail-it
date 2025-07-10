@@ -141,10 +141,7 @@ const App = () => {
             <Stack.Screen name="CreateGroup" component={CreateGroupScreen} />
             <Stack.Screen name="EditGroup" component={EditGroupScreen} />
             <Stack.Screen name="MoodboardScreen" component={MoodboardScreen} />
-            <Stack.Screen
-              name="EditMoodboard"
-              component={EditMoodboardScreen}
-            />
+
             <Stack.Screen
               name="UploadPreview"
               component={UploadPreviewScreen}

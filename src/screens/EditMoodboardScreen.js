@@ -5,6 +5,7 @@ import storage from '@react-native-firebase/storage';
 import EarthyElegance from '../components/moodboards/EarthyElegance';
 import {UserContext} from '../context/UserContext';
 import Header from '../components/Header';
+import {ScrollView} from 'react-native';
 
 const EditMoodboardScreen = ({route, navigation}) => {
   const {moodboard} = route.params;
@@ -19,35 +20,74 @@ const EditMoodboardScreen = ({route, navigation}) => {
   const [colors, setColors] = useState(moodboard.colors || []);
   const [colorPickerIndex, setColorPickerIndex] = useState(null);
   const [error, setError] = useState([]);
+  const handleDelete = () => {
+    Alert.alert(
+      'Delete Moodboard',
+      'Are you sure you want to permanently delete this moodboard?',
+      [
+        {text: 'Cancel', style: 'cancel'},
+        {
+          text: 'Delete',
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              // Delete each image from storage
+              await Promise.all(
+                images.map(async (img, index) => {
+                  if (img?.uri && !img.uri.startsWith('http')) return; // Skip invalid
+
+                  const filename = `img${index}.jpg`;
+                  const ref = storage().ref(
+                    `moodboards/${user.id}/${filename}`,
+                  );
+                  try {
+                    await ref.delete(); // try to delete, ignore if not found
+                  } catch (err) {
+                    console.warn(
+                      `Couldn't delete image ${filename}:`,
+                      err?.message,
+                    );
+                  }
+                }),
+              );
+
+              // Delete the moodboard document
+              await firestore()
+                .collection('moodboards')
+                .doc(moodboard.id)
+                .delete();
+
+              // Navigate back
+              navigation.navigate('Profile');
+            } catch (e) {
+              console.error(e);
+              Alert.alert('Error', 'Failed to delete moodboard.');
+            }
+          },
+        },
+      ],
+    );
+  };
 
   const handleSave = async () => {
-    const validationErrors = [];
-    if (!title.trim()) validationErrors.push('title');
-    if (images.filter(img => img?.uri).length < 5)
-      validationErrors.push('images');
-    if (colors.length < 4) validationErrors.push('colors');
-
-    if (validationErrors.length) {
-      setError(validationErrors);
-      Alert.alert('Missing fields', 'Fill in all required fields');
-      return;
-    }
-
     try {
       const uploaded = await Promise.all(
         images.map(async (img, index) => {
+          if (!img?.uri) return null;
           if (img.uri.startsWith('http')) return img.uri;
-          const ref = storage().ref(
-            `moodboards/${moodboard.id}/img${index}.jpg`,
-          );
+          const ref = storage().ref(`moodboards/${user.id}/img${index}.jpg`);
           await ref.putFile(img.uri);
           return await ref.getDownloadURL();
         }),
       );
 
+      const finalImages = uploaded.map(
+        (img, index) => img || moodboard.images?.[index] || null,
+      );
+
       await firestore().collection('moodboards').doc(moodboard.id).update({
         title,
-        images: uploaded,
+        images: finalImages,
         colors,
       });
 
@@ -55,7 +95,7 @@ const EditMoodboardScreen = ({route, navigation}) => {
         moodboard: {
           ...moodboard,
           title,
-          images: uploaded,
+          images: finalImages,
           colors,
         },
       });
@@ -66,7 +106,7 @@ const EditMoodboardScreen = ({route, navigation}) => {
   };
 
   return (
-    <View style={styles.container}>
+    <ScrollView contentContainerStyle={styles.scrollContainer}>
       <Header />
       <EarthyElegance
         title={title}
@@ -82,7 +122,10 @@ const EditMoodboardScreen = ({route, navigation}) => {
       <TouchableOpacity style={styles.saveButton} onPress={handleSave}>
         <Text style={styles.saveButtonText}>Save Moodboard</Text>
       </TouchableOpacity>
-    </View>
+      <TouchableOpacity style={styles.deleteButton} onPress={handleDelete}>
+        <Text style={styles.deleteButtonText}>Delete Moodboard</Text>
+      </TouchableOpacity>
+    </ScrollView>
   );
 };
 
@@ -105,5 +148,22 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontSize: 16,
     fontWeight: 'bold',
+  },
+  deleteButton: {
+    marginTop: 10,
+    marginHorizontal: 40,
+    backgroundColor: '#f44336',
+    paddingVertical: 14,
+    borderRadius: 10,
+    alignItems: 'center',
+  },
+  deleteButtonText: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: 'bold',
+  },
+  scrollContainer: {
+    paddingBottom: 60,
+    backgroundColor: '#fff',
   },
 });
