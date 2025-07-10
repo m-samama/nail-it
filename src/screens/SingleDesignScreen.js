@@ -56,6 +56,7 @@ const SingleDesignScreen = ({route, navigation}) => {
   const [editModalVisible, setEditModalVisible] = useState(false);
   const [editTitle, setEditTitle] = useState('');
   const [editTags, setEditTags] = useState('');
+
   const triggerLikeAnimation = () => {
     heartScale.setValue(0.5);
     heartOpacity.setValue(1);
@@ -91,7 +92,7 @@ const SingleDesignScreen = ({route, navigation}) => {
 
   useEffect(() => {
     const loadDesignIfNeeded = async () => {
-      let designToUse = initialDesign;
+      let designToUse = currentDesign || initialDesign;
 
       if (!designToUse && designId) {
         try {
@@ -113,13 +114,16 @@ const SingleDesignScreen = ({route, navigation}) => {
       const saveViewedDesign = async () => {
         try {
           const userId = user.id;
+          console.log(userId);
           const viewedRef = firestore()
             .collection('users')
             .doc(userId)
             .collection('viewedDesigns')
             .doc(designToUse.id);
+          console.log(viewedRef);
           const doc = await viewedRef.get();
-          if (!doc.exists) {
+          console.log(doc);
+          if (!doc.exists()) {
             await viewedRef.set({
               designId: designToUse.id,
               viewedAt: firestore.FieldValue.serverTimestamp(),
