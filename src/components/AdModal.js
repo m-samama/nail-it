@@ -10,7 +10,6 @@ import {
   Platform,
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
-import glow from '../assets/images/glow2.png';
 
 const AdModal = ({visible, ad, onClose, overlayStyle}) => {
   if (!visible || !ad) return null;
