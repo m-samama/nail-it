@@ -1,60 +1,65 @@
+// components/AdModal.js
 import React from 'react';
 import {
+  Modal,
+  Pressable,
   View,
-  TouchableOpacity,
   Image,
-  Dimensions,
+  TouchableOpacity,
   StyleSheet,
   Linking,
 } from 'react-native';
 
-const cardWidth = (Dimensions.get('window').width - 30) / 2;
-
-const AdCard = ({ad, style}) => {
-  if (!ad || !ad.adImage) return null;
+const AdModal = ({visible, ad, onClose, overlayStyle}) => {
+  if (!visible || !ad) return null;
 
   const handlePress = () => {
+    onClose();
     if (ad.adUrl) Linking.openURL(ad.adUrl);
   };
 
   return (
-    <TouchableOpacity style={[styles.designCard, style]} onPress={handlePress}>
-      <View style={[styles.imageWrapper]}>
+    <Pressable style={[styles.modalOverlay, overlayStyle]} onPress={onClose}>
+      <TouchableOpacity style={styles.glowBox} onPress={handlePress}>
         <Image
           source={{uri: ad.adImage}}
-          style={styles.image}
+          style={styles.modalImage}
           resizeMode="cover"
         />
-      </View>
-    </TouchableOpacity>
+      </TouchableOpacity>
+    </Pressable>
   );
 };
 
-export default AdCard;
+export default AdModal;
 
 const styles = StyleSheet.create({
-  designCard: {
-    width: '48%',
-    marginBottom: 10,
-    backgroundColor: '#fff',
-    borderRadius: 10,
-    overflow: 'hidden',
-    shadowColor: '#000',
-    shadowOpacity: 0.15,
-    shadowRadius: 5,
-    shadowOffset: {width: 0, height: 4},
-    elevation: 8,
-    marginHorizontal: 15,
+  modalOverlay: {
+    position: 'absolute',
+    top: 0,
+    bottom: 0,
+    left: 0,
+    right: 0,
+    backgroundColor: 'transparent',
+    justifyContent: 'center',
+    alignItems: 'center',
+    zIndex: 999,
   },
-  imageWrapper: {
-    width: '100%',
-    borderRadius: 10,
-    overflow: 'hidden',
-    backgroundColor: '#eee',
+  glowBox: {
+    borderWidth: 2,
+    borderColor: '#C85D7C',
+    borderRadius: 20,
+    padding: 4,
+    shadowColor: '#C85D7C',
+    shadowOpacity: 1,
+    shadowOffset: {width: 0, height: 0},
+    shadowRadius: 20,
+    elevation: 20,
+    backgroundColor: 'rgba(200, 93, 124, 0.2)',
   },
-  image: {
-    width: '100%',
-    aspectRatio: 1,
-    borderRadius: 10,
+  modalImage: {
+    width: 300,
+    height: 300,
+    borderRadius: 16,
   },
 });

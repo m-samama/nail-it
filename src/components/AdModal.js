@@ -1,13 +1,12 @@
-// components/AdModal.js
 import React from 'react';
 import {
-  Modal,
   Pressable,
   View,
   Image,
   TouchableOpacity,
   StyleSheet,
   Linking,
+  Text,
 } from 'react-native';
 
 const AdModal = ({visible, ad, onClose, overlayStyle}) => {
@@ -21,12 +20,18 @@ const AdModal = ({visible, ad, onClose, overlayStyle}) => {
   return (
     <Pressable style={[styles.modalOverlay, overlayStyle]} onPress={onClose}>
       <View style={styles.modalContent}>
-        <TouchableOpacity style={{width: '100%'}} onPress={handlePress}>
+        <TouchableOpacity style={styles.fakeGlowWrapper} onPress={handlePress}>
+          <View style={styles.absoluteGlow}>
+            <Text style={styles.fakeGlowText}>⬛</Text>
+          </View>
+
           <Image
             source={{uri: ad.adImage}}
             style={styles.modalImage}
-            resizeMode="contain"
+            resizeMode="cover"
           />
+
+          <Text style={styles.adText}>I WANT IT ☝🏾</Text>
         </TouchableOpacity>
       </View>
     </Pressable>
@@ -40,32 +45,55 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 0,
     bottom: 0,
-    left: 100,
+    left: 0,
     right: 0,
     backgroundColor: 'transparent',
     justifyContent: 'center',
-    alignItems: 'flex-start',
-    paddingTop: 80,
-    paddingRight: 10,
+    alignItems: 'center',
     zIndex: 999,
   },
   modalContent: {
+    alignItems: 'center',
+  },
+  fakeGlowWrapper: {
     width: 100,
     height: 100,
-    backgroundColor: '#fff',
-    borderRadius: 12,
-    padding: 12,
     alignItems: 'center',
-    shadowColor: '#000',
-    shadowOpacity: 0.2,
-    shadowOffset: {width: 0, height: 4},
-    shadowRadius: 6,
-    elevation: 10,
+    justifyContent: 'flex-start',
+    position: 'relative',
+  },
+
+  absoluteGlow: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    width: 102,
+    height: 102,
+    alignItems: 'center',
+    justifyContent: 'center',
+    zIndex: -1,
+  },
+
+  fakeGlowText: {
+    fontSize: 100,
+    textShadowColor: '#FF5C8D',
+    textShadowOffset: {width: 0, height: 0},
+    textShadowRadius: 20,
+    color: 'transparent',
   },
   modalImage: {
-    width: '100%',
-    height: 80,
-    borderRadius: 8,
-    marginBottom: 12,
+    width: 100,
+    height: 100,
+    borderRadius: 18,
+    zIndex: 1,
+  },
+  adText: {
+    marginTop: 6,
+    fontSize: 14,
+    fontWeight: 'bold',
+    color: '#C85D7C',
+    textShadowColor: '#C85D7C',
+    textShadowOffset: {width: 0, height: 0},
+    textShadowRadius: 8,
   },
 });

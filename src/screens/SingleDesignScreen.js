@@ -317,7 +317,7 @@ const SingleDesignScreen = ({route, navigation}) => {
                           overlayStyle={{
                             position: 'absolute',
                             bottom: 0,
-                            left: 0,
+                            left: 3,
                             right: 'auto',
                             top: 'auto',
                             alignItems: 'flex-start',
