@@ -29,8 +29,7 @@ import notifee, {AndroidImportance} from '@notifee/react-native';
 import WebViewScreen from './src/screens/WebViewScreen';
 import DesignPickerScreen from './src/screens/DesignPickerScreen';
 import {GestureHandlerRootView} from 'react-native-gesture-handler';
-import EditMoodboardScreen from './src/screens/EditMoodboardScreen';
-
+import {EventType} from '@notifee/react-native';
 const Stack = createNativeStackNavigator();
 
 const App = () => {
@@ -101,12 +100,32 @@ const App = () => {
       await notifee.displayNotification({
         title: remoteMessage.notification?.title,
         body: remoteMessage.notification?.body,
+        data: remoteMessage.data, // 👈 pass this explicitly
         android: {channelId: 'default'},
       });
     });
     return unsubscribe;
   }, []);
+  useEffect(() => {
+    const unsubscribe = notifee.onForegroundEvent(({type, detail}) => {
+      if (type === EventType.PRESS) {
+        const data = detail.notification?.data;
+        if (!data) return;
 
+        const {type, designId, chatId} = data;
+
+        if (type === 'like' && designId) {
+          navigationRef.current?.navigate('SingleDesign', {designId});
+        } else if (type === 'chat' && chatId) {
+          navigationRef.current?.navigate('ChatRoom', {chatId});
+        } else if (type === 'inactivity') {
+          navigationRef.current?.navigate('HomeMain');
+        }
+      }
+    });
+
+    return () => unsubscribe();
+  }, []);
   if (authState === 'loading') return <Spinner />;
 
   return (

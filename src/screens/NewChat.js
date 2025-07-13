@@ -49,14 +49,39 @@ const NewChat = ({navigation, route}) => {
   const handleUserPress = useCallback(
     async selectedUser => {
       const chatId = await createOrGetSingleChat(user.id, selectedUser.id);
-      if (chatId) {
-        navigation.navigate('ChatRoom', {
-          chatId,
-          chatName: selectedUser.name,
-        });
+      if (!chatId) return;
+
+      // SHARE DESIGN IF IT EXISTS
+      if (route.params?.sharedDesign) {
+        const design = route.params.sharedDesign;
+
+        try {
+          console.log('Sending shared design (from list):', design);
+
+          await firestore()
+            .collection('chats')
+            .doc(chatId)
+            .collection('messages')
+            .add({
+              type: 'design',
+              designId: design.id,
+              imageUrl: design.imageUrl,
+              timestamp: firestore.FieldValue.serverTimestamp(),
+              senderId: user.id,
+            });
+
+          console.log('✅ Design shared in chat:', chatId);
+        } catch (err) {
+          console.error('❌ Failed to send design:', err);
+        }
       }
+
+      navigation.navigate('ChatRoom', {
+        chatId,
+        chatName: selectedUser.name,
+      });
     },
-    [navigation, user.id],
+    [navigation, user.id, route.params?.sharedDesign],
   );
 
   const renderItem = useCallback(
