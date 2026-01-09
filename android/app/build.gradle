@@ -5,11 +5,12 @@ apply plugin: 'com.google.gms.google-services'
 
 def enableProguardInReleaseBuilds = false
 def jscFlavor = 'io.github.react-native-community:jsc-android:2026004.+'
+def hermesEnabled = project.hasProperty("hermesEnabled") ? project.hermesEnabled : false
 
 android {
-    ndkVersion rootProject.ext.ndkVersion
-    buildToolsVersion rootProject.ext.buildToolsVersion
     compileSdk rootProject.ext.compileSdkVersion
+    buildToolsVersion rootProject.ext.buildToolsVersion
+    ndkVersion rootProject.ext.ndkVersion
 
     namespace "com.nailit"
 
@@ -20,13 +21,6 @@ android {
         versionCode 1
         versionName "1.0"
         multiDexEnabled true
-
-        // ✅ Required for VisionCamera + worklets
-        // externalNativeBuild {
-        //     cmake {
-        //         cppFlags "-DENABLE_FRAME_PROCESSORS=ON"
-        //     }
-        // }
     }
 
     signingConfigs {
@@ -46,15 +40,42 @@ android {
             signingConfig signingConfigs.debug
             minifyEnabled enableProguardInReleaseBuilds
             proguardFiles getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro"
+            if (hermesEnabled.toBoolean()) {
+                jniDebuggable true
+            }
         }
     }
 
-    // ✅ Point CMake to VisionCamera’s native code
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    kotlinOptions {
+        jvmTarget = '17'
+    }
+
     // externalNativeBuild {
     //     cmake {
-    //         path "../../node_modules/react-native-vision-camera/android/CMakeLists.txt"
+    //         path "CMakeLists.txt"
+    //         version "3.22.1"
     //     }
     // }
+
+    packagingOptions {
+        resources {
+            excludes += [
+                "META-INF/DEPENDENCIES",
+                "META-INF/LICENSE",
+                "META-INF/LICENSE.txt",
+                "META-INF/license.txt",
+                "META-INF/NOTICE",
+                "META-INF/NOTICE.txt",
+                "META-INF/notice.txt",
+                "META-INF/ASL2.0"
+            ]
+        }
+    }
 }
 
 react {
@@ -65,24 +86,29 @@ dependencies {
     // React Native core
     implementation("com.facebook.react:react-android")
 
-    // Native modules
+    // AndroidX & Core
     implementation "androidx.core:core:1.13.1"
+    implementation "androidx.multidex:multidex:2.0.1"
+
+    // Google services / Firebase
     implementation "com.google.android.gms:play-services-auth:21.3.0"
-    implementation(platform("com.google.firebase:firebase-bom:33.9.0"))
+    implementation platform("com.google.firebase:firebase-bom:33.9.0")
     implementation 'com.google.firebase:firebase-auth'
     implementation 'com.google.firebase:firebase-firestore'
     implementation 'com.google.firebase:firebase-storage'
 
-
-    // Optional - if you use Hermes
+    // Hermes (optional)
     if (hermesEnabled.toBoolean()) {
         implementation("com.facebook.react:hermes-android")
     } else {
         implementation jscFlavor
     }
 
-    // Force specific versions if needed
+    // Force versions to avoid conflicts
     configurations.all {
-        resolutionStrategy.force "androidx.core:core:1.13.1"
+        resolutionStrategy {
+            force "androidx.core:core:1.13.1"
+            force "androidx.multidex:multidex:2.0.1"
+        }
     }
 }

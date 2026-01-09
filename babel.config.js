@@ -9,5 +9,6 @@ module.exports = {
         allowUndefined: false,
       },
     ],
+    'react-native-reanimated/plugin', // 🔹 Must be last
   ],
 };
